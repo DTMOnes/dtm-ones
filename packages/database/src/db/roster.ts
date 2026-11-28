@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ilike, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNotNull, sql } from "drizzle-orm";
 
 import type { Database } from "./client";
 import {
@@ -6,6 +6,7 @@ import {
   rosterAwards,
   rosterCareerEntries,
   rosterGalleryImages,
+  rosterNationalTeams,
   rosterVideos,
   type SeasonStats,
 } from "./schema";
@@ -50,6 +51,14 @@ export type RosterPlayer = {
     detail: string | null;
     year: string | null;
     kind: "team" | "individual";
+  }[];
+  /** Ongoing first, then newest. `toYear` null = Present. */
+  nationalTeams: {
+    id: string;
+    countryCode: string;
+    team: string;
+    fromYear: number;
+    toYear: number | null;
   }[];
 };
 
@@ -139,6 +148,7 @@ export async function listPublicRosterPlayers(
     videos: [],
     career: [],
     awards: [],
+    nationalTeams: [],
   }));
 }
 
@@ -208,6 +218,21 @@ export async function getPublicRosterPlayer(
     .where(eq(rosterAwards.clientId, id))
     .orderBy(asc(rosterAwards.sortOrder));
 
+  const nationalTeams = await db
+    .select({
+      id: rosterNationalTeams.id,
+      countryCode: rosterNationalTeams.countryCode,
+      team: rosterNationalTeams.team,
+      fromYear: rosterNationalTeams.fromYear,
+      toYear: rosterNationalTeams.toYear,
+    })
+    .from(rosterNationalTeams)
+    .where(eq(rosterNationalTeams.clientId, id))
+    .orderBy(
+      sql`${rosterNationalTeams.toYear} IS NULL DESC`,
+      desc(rosterNationalTeams.fromYear),
+    );
+
   return {
     ...row,
     name: row.name ?? "",
@@ -218,6 +243,7 @@ export async function getPublicRosterPlayer(
     videos,
     career,
     awards,
+    nationalTeams,
   };
 }
 

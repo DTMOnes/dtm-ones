@@ -15,6 +15,8 @@ import {
   formatHeight,
   formatLeague,
   formatStat,
+  nationalTeamTag,
+  nationalTeamYears,
   positionLabel,
   previousLeagues,
   splitName,
@@ -26,6 +28,20 @@ import ProfilePhoto from "./ProfilePhoto";
 import ShowMore from "./ShowMore";
 import WatchHighlightsLink from "./WatchHighlightsLink";
 import styles from "./styles.module.scss";
+
+/** flag-icons 4:3, shown as is (same proportion for every country). */
+function Flag({ code, size }: { code: string; size: number }) {
+  return (
+    <Image
+      src={`/assets/flags-4x3/${code}.svg`}
+      alt=""
+      width={Math.round((size * 4) / 3)}
+      height={size}
+      unoptimized
+      className={styles.flag}
+    />
+  );
+}
 
 const STAT_LABELS: Array<{
   key: Exclude<keyof PublicRosterSeasonStats, "season">;
@@ -60,7 +76,11 @@ export default function Profile({
     ? STAT_LABELS.filter(({ key }) => stats[key] != null)
     : [];
   const hasAbout = Boolean(client.bio?.trim()) || client.strengths.length > 0;
-  const hasCareer = client.career.length > 0 || client.awards.length > 0;
+  const hasCareer =
+    client.career.length > 0 ||
+    client.awards.length > 0 ||
+    client.national_teams.length > 0;
+  const nationalTag = nationalTeamTag(client.national_teams);
 
   return (
     <main className={styles.main}>
@@ -124,6 +144,12 @@ export default function Profile({
                 ) : null}
               </ul>
               <ul className={styles.tags}>
+                {nationalTag ? (
+                  <li className={`${styles.tag} ${styles.tagNational}`}>
+                    <Flag code={client.national_teams[0]!.country_code} size={14} />
+                    {nationalTag}
+                  </li>
+                ) : null}
                 {client.league || client.last_club ? (
                   <li className={`${styles.tag} ${styles.tagCurrent}`}>
                     {client.league ? formatLeague(client.league) : client.last_club}
@@ -209,10 +235,34 @@ export default function Profile({
           {/* career + titles & awards */}
           {hasCareer ? (
             <section className={`${styles.section} ${styles.career}`}>
-              {client.career.length > 0 ? (
+              {client.career.length > 0 || client.national_teams.length > 0 ? (
                 <div>
                   <h2 className="kicker">Career</h2>
+                  {client.national_teams.length > 0 ? (
+                    <div className={styles.national}>
+                      <p className={styles.nationalKicker}>National team</p>
+                      <ul className={styles.nationalList}>
+                        {client.national_teams.map((period) => (
+                          <li key={period.id}>
+                            <span className={styles.season}>
+                              {nationalTeamYears(period)}
+                            </span>
+                            <div className={styles.clubRow}>
+                              <span className={styles.nationalName}>
+                                <Flag code={period.country_code} size={24} />
+                                <span className={styles.nationalTeam}>{period.team}</span>
+                              </span>
+                              {period.to_year === null ? (
+                                <span className={styles.currentBadge}>Current</span>
+                              ) : null}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                   {/* Eight clubs at first; "See more" adds four at a time. */}
+                  {client.career.length > 0 ? (
                   <ShowMore
                     list="ol"
                     className={styles.timeline}
@@ -238,6 +288,7 @@ export default function Profile({
                       </li>
                     ))}
                   />
+                  ) : null}
                 </div>
               ) : null}
               {client.awards.length > 0 ? (

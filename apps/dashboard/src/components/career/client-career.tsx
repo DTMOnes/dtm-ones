@@ -20,6 +20,7 @@ import {
   updateAwardAction,
   updateCareerEntryAction,
 } from "@/actions/clients/career";
+import { NationalTeams } from "@/components/career/national-teams";
 import { ProfileSection } from "@/components/clients/editor-layout";
 import { RowMenu } from "@/components/form/row-menu";
 import SelectField from "@/components/form/select-field";
@@ -43,6 +44,7 @@ import {
   updateCareerEntrySchema,
 } from "@/lib/validation/career";
 import type { Award, CareerEntry } from "@/utils/career";
+import type { NationalTeamPeriod } from "@/utils/national-teams";
 
 const AWARD_KINDS = [
   { id: "team", name: "Team title (trophy)" },
@@ -187,10 +189,12 @@ function CareerCard({
   clientId,
   career,
   number,
+  nationalTeams,
 }: {
   clientId: string;
   career: CareerEntry[];
   number: number;
+  nationalTeams?: NationalTeamPeriod[];
 }) {
   const router = useRouter();
   const empty = { clientId, season: "", club: "", league: "", country: "" };
@@ -227,6 +231,9 @@ function CareerCard({
       description="Clubs and seasons, in any order: the profile sorts them by season, newest first, and marks the newest as current. A season can be a range, such as 2020-2025. If two clubs share the latest season, tick the current one."
     >
       <div className="flex flex-col gap-4">
+        {nationalTeams ? (
+          <NationalTeams clientId={clientId} periods={nationalTeams} />
+        ) : null}
         {tied.size > 0 && !career.some((entry) => tied.has(entry.id) && entry.isCurrent) ? (
           <p className="border-primary/30 bg-accent text-accent-foreground border px-3 py-2 text-sm">
             Two or more clubs share the latest season. Tick &quot;Current team&quot; on the
@@ -418,16 +425,24 @@ export function ClientCareer({
   career,
   awards,
   firstNumber,
+  nationalTeams,
 }: {
   clientId: string;
   career: CareerEntry[];
   awards: Award[];
+  /** Players only: their national team stints, shown at the top of Career. */
+  nationalTeams?: NationalTeamPeriod[];
   /** Section number of Career in the editor; Titles follows it. */
   firstNumber: number;
 }) {
   return (
     <div className="grid gap-6 2xl:grid-cols-2">
-      <CareerCard clientId={clientId} career={career} number={firstNumber} />
+      <CareerCard
+        clientId={clientId}
+        career={career}
+        number={firstNumber}
+        nationalTeams={nationalTeams}
+      />
       <AwardsCard clientId={clientId} awards={awards} number={firstNumber + 1} />
     </div>
   );

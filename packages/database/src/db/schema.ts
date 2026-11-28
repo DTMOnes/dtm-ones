@@ -173,6 +173,37 @@ export const clientCareerEntries = pgTable("client_career_entries", {
     .defaultNow(),
 });
 
+/**
+ * A Player's stint with a national team (senior or youth). No `toYear` means it is
+ * ongoing ("Present"); at most one ongoing stint per Client. `countryCode` is the
+ * flag-icons code ("bs", "gb-eng").
+ */
+export const clientNationalTeams = pgTable(
+  "client_national_teams",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    countryCode: text("country_code").notNull(),
+    team: text("team").notNull(),
+    fromYear: integer("from_year").notNull(),
+    toYear: integer("to_year"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "client_national_teams_years",
+      sql`${table.toYear} IS NULL OR ${table.toYear} >= ${table.fromYear}`,
+    ),
+    uniqueIndex("client_national_teams_one_ongoing")
+      .on(table.clientId)
+      .where(sql`${table.toYear} IS NULL`),
+  ],
+);
+
 export const clientAwards = pgTable("client_awards", {
   id: uuid("id").primaryKey().defaultRandom(),
   clientId: uuid("client_id")
@@ -261,6 +292,21 @@ export const rosterCareerEntries = pgView("roster_career_entries").as((qb) =>
     })
     .from(clientCareerEntries)
     .innerJoin(clients, eq(clientCareerEntries.clientId, clients.id))
+    .where(and(eq(clients.visibility, "public"), isNull(clients.trashedAt))),
+);
+
+export const rosterNationalTeams = pgView("roster_national_teams").as((qb) =>
+  qb
+    .select({
+      id: clientNationalTeams.id,
+      clientId: clientNationalTeams.clientId,
+      countryCode: clientNationalTeams.countryCode,
+      team: clientNationalTeams.team,
+      fromYear: clientNationalTeams.fromYear,
+      toYear: clientNationalTeams.toYear,
+    })
+    .from(clientNationalTeams)
+    .innerJoin(clients, eq(clientNationalTeams.clientId, clients.id))
     .where(and(eq(clients.visibility, "public"), isNull(clients.trashedAt))),
 );
 
@@ -403,6 +449,7 @@ export const clientsRelations = relations(clients, ({ one, many }) => ({
   galleryImages: many(playerGalleryImages),
   videos: many(playerVideos),
   careerEntries: many(clientCareerEntries),
+  nationalTeams: many(clientNationalTeams),
   awards: many(clientAwards),
 }));
 
@@ -411,6 +458,16 @@ export const clientCareerEntriesRelations = relations(
   ({ one }) => ({
     client: one(clients, {
       fields: [clientCareerEntries.clientId],
+      references: [clients.id],
+    }),
+  }),
+);
+
+export const clientNationalTeamsRelations = relations(
+  clientNationalTeams,
+  ({ one }) => ({
+    client: one(clients, {
+      fields: [clientNationalTeams.clientId],
       references: [clients.id],
     }),
   }),

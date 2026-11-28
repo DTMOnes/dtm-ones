@@ -47,6 +47,16 @@ export type PublicRosterAward = {
   kind: "team" | "individual";
 };
 
+/** A national team stint. `to_year` null = Present. */
+export type PublicNationalTeam = {
+  id: string;
+  /** flag-icons code ("bs", "gb-eng"): /assets/flags-4x3/{code}.svg */
+  country_code: string;
+  team: string;
+  from_year: number;
+  to_year: number | null;
+};
+
 export type PublicRosterPlayer = {
   id: string;
   kind: "player" | "coach";
@@ -68,6 +78,8 @@ export type PublicRosterPlayer = {
   videos: PublicRosterVideo[];
   career: PublicRosterCareerEntry[];
   awards: PublicRosterAward[];
+  /** Ongoing first, then newest. */
+  national_teams: PublicNationalTeam[];
 };
 
 export type PublicRosterCategory = {

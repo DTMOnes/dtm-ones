@@ -61,7 +61,7 @@ export async function grantLandingPrivileges(
   );
   await ownerDb.execute(
     sql.raw(
-      `GRANT SELECT ON roster, roster_gallery_images, roster_videos, roster_career_entries, roster_awards TO ${role}`,
+      `GRANT SELECT ON roster, roster_gallery_images, roster_videos, roster_career_entries, roster_awards, roster_national_teams TO ${role}`,
     ),
   );
   // Only the hash: the readable password column is for the dashboard (Owner) alone.
