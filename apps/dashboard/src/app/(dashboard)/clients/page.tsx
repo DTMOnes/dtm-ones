@@ -1,9 +1,13 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { asc } from "drizzle-orm";
+import { schema } from "@dtm/database";
 import { UsersIcon } from "@phosphor-icons/react/ssr";
 
 import { CreateClientDialog } from "@/components/clients/create-client-dialog";
 import { ParamFilter } from "@/components/clients/param-filter";
+import { ViewToggle } from "@/components/clients/view-toggle";
 import {
   ListEmpty,
   ListRowAvatar,
@@ -18,10 +22,10 @@ import {
   Item,
   ItemActions,
   ItemContent,
+  ItemDescription,
   ItemGroup,
   ItemTitle,
 } from "@/components/ui/item";
-import { Separator } from "@/components/ui/separator";
 import { db } from "@/lib/db";
 import {
   clientDisplayName,
@@ -29,12 +33,19 @@ import {
   listClients,
   type ClientKind,
 } from "@/utils/clients";
-import { visibilityLabel } from "@/utils/list-row";
+import { personInitials, visibilityLabel } from "@/utils/list-row";
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; kind?: string; visibility?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    kind?: string;
+    visibility?: string;
+    category?: string;
+    sort?: string;
+    view?: string;
+  }>;
 }) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
@@ -44,11 +55,22 @@ export default async function Page({
     sp.visibility === "public" || sp.visibility === "private"
       ? sp.visibility
       : undefined;
+  const grid = sp.view === "grid";
+
+  const categories = await db.query.categories.findMany({
+    columns: { id: true, name: true },
+    orderBy: [asc(schema.categories.name)],
+  });
+  const categoryId = categories.some((category) => category.id === sp.category)
+    ? sp.category
+    : undefined;
 
   const clients = await listClients(db, {
     kind,
     visibility,
+    categoryId,
     q: q || undefined,
+    order: sp.sort === "oldest" ? "oldest" : "newest",
   });
 
   return (
@@ -60,7 +82,7 @@ export default async function Page({
           actions={<CreateClientDialog />}
         />
         <PageToolbar>
-          <div className="min-w-0 flex-1 basis-48">
+          <div className="min-w-0 flex-1 basis-56">
             <Suspense>
               <SearchBar placeholder="Search clients by name..." />
             </Suspense>
@@ -69,22 +91,37 @@ export default async function Page({
             <ParamFilter
               param="kind"
               label="Type"
+              allLabel="All"
               options={[
                 { value: "player", label: "Player" },
                 { value: "coach", label: "Coach" },
               ]}
             />
-          </Suspense>
-          <Separator orientation="vertical" className="mx-1" />
-          <Suspense>
             <ParamFilter
               param="visibility"
               label="Visibility"
+              allLabel="All"
               options={[
                 { value: "public", label: "Public" },
                 { value: "private", label: "Private" },
               ]}
             />
+            <ParamFilter
+              param="category"
+              label="Category"
+              allLabel="All"
+              options={categories.map((category) => ({
+                value: category.id,
+                label: category.name,
+              }))}
+            />
+            <ParamFilter
+              param="sort"
+              label="Added"
+              allLabel="Newest first"
+              options={[{ value: "oldest", label: "Oldest first" }]}
+            />
+            <ViewToggle />
           </Suspense>
         </PageToolbar>
       </div>
@@ -95,6 +132,53 @@ export default async function Page({
           title="No Clients found"
           description='Create a Client with the "New Client" button.'
         />
+      ) : grid ? (
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+          {clients.map((client) => {
+            const name = clientDisplayName(client.kind, client.name);
+            return (
+              <li key={client.id}>
+                <Link
+                  href={`/clients/${client.id}`}
+                  className="group bg-card ring-foreground/10 hover:ring-primary flex h-full flex-col overflow-hidden ring-1 transition-shadow"
+                >
+                  <div className="bg-secondary relative aspect-[4/5] overflow-hidden">
+                    {client.presentationImageUrl ? (
+                      <Image
+                        src={client.presentationImageUrl}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1536px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <span className="text-primary/60 font-heading absolute inset-0 flex items-center justify-center text-4xl">
+                        {personInitials(client.name)}
+                      </span>
+                    )}
+                    <span
+                      className={
+                        client.visibility === "public"
+                          ? "bg-primary text-primary-foreground absolute top-2 left-2 px-2 py-0.5 text-xs font-medium"
+                          : "bg-card text-muted-foreground absolute top-2 left-2 px-2 py-0.5 text-xs font-medium"
+                      }
+                    >
+                      {visibilityLabel(client.visibility)}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-0.5 p-3">
+                    <span className="truncate text-sm font-medium">{name}</span>
+                    <span className="text-muted-foreground truncate text-xs">
+                      {[kindLabel(client.kind), client.categoryName]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <ItemGroup>
           {clients.map((client) => (
@@ -105,6 +189,9 @@ export default async function Page({
                   <ItemTitle>
                     {clientDisplayName(client.kind, client.name)}
                   </ItemTitle>
+                  {client.categoryName ? (
+                    <ItemDescription>{client.categoryName}</ItemDescription>
+                  ) : null}
                 </ItemContent>
                 <ItemActions>
                   <ListRowMeta>{kindLabel(client.kind)}</ListRowMeta>
