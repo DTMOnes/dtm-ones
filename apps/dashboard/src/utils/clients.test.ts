@@ -125,6 +125,31 @@ test("Staff can filter the list by Player or Coach", async () => {
   );
 });
 
+test("Staff can filter by Category and list oldest first", async () => {
+  const [guards] = await db
+    .insert(schema.categories)
+    .values({ name: "Guards", slug: "guards" })
+    .returning({ id: schema.categories.id });
+  const older = await createClient(db, { kind: "player" });
+  const newer = await createClient(db, { kind: "player" });
+  await db
+    .update(schema.clients)
+    .set({ createdAt: new Date("2026-01-01T00:00:00.000Z"), categoryId: guards!.id })
+    .where(eq(schema.clients.id, older.id));
+  await db
+    .update(schema.clients)
+    .set({ createdAt: new Date("2026-02-01T00:00:00.000Z") })
+    .where(eq(schema.clients.id, newer.id));
+
+  const inGuards = await listClients(db, { categoryId: guards!.id });
+  assert.deepEqual(inGuards.map((client) => client.id), [older.id]);
+  assert.equal(inGuards[0]?.categoryName, "Guards");
+  assert.deepEqual(
+    (await listClients(db, { order: "oldest" })).map((client) => client.id),
+    [older.id, newer.id],
+  );
+});
+
 test("Staff can filter the list by Public or Private", async () => {
   const hidden = await createClient(db, { kind: "player" });
   const shown = await createClient(db, { kind: "coach" });

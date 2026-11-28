@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, isNull, like } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNull, like } from "drizzle-orm";
 import { schema, type Database } from "@dtm/database";
 
 import { slugify } from "@/utils/categories";
@@ -85,31 +85,54 @@ export async function assignClientSlug(db: Database, id: string): Promise<void> 
     .where(and(eq(schema.clients.id, id), isNull(schema.clients.slug)));
 }
 
+/** A Clients list row: what the list and grid views show. */
+export type ClientListRow = ClientListItem & {
+  presentationImageUrl: string | null;
+  categoryName: string | null;
+};
+
 export async function listClients(
   db: Database,
   options: {
     kind?: ClientKind;
     visibility?: ClientListItem["visibility"];
+    categoryId?: string;
     q?: string;
+    /** By date added; newest first unless "oldest". */
+    order?: "newest" | "oldest";
   } = {},
-): Promise<ClientListItem[]> {
+): Promise<ClientListRow[]> {
   const q = options.q?.trim();
 
-  return db.query.clients.findMany({
+  const rows = await db.query.clients.findMany({
     columns: {
       id: true,
       kind: true,
       name: true,
       visibility: true,
+      presentationImageUrl: true,
     },
+    with: { category: { columns: { name: true } } },
     where: and(
       isNull(schema.clients.trashedAt),
       options.kind ? eq(schema.clients.kind, options.kind) : undefined,
       options.visibility
         ? eq(schema.clients.visibility, options.visibility)
         : undefined,
+      options.categoryId
+        ? eq(schema.clients.categoryId, options.categoryId)
+        : undefined,
       q ? ilike(schema.clients.name, `%${q}%`) : undefined,
     ),
-    orderBy: [desc(schema.clients.createdAt)],
+    orderBy: [
+      options.order === "oldest"
+        ? asc(schema.clients.createdAt)
+        : desc(schema.clients.createdAt),
+    ],
   });
+
+  return rows.map(({ category, ...row }) => ({
+    ...row,
+    categoryName: category?.name ?? null,
+  }));
 }
