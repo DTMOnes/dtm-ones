@@ -133,7 +133,7 @@ export default async function Page({
           description='Create a Client with the "New Client" button.'
         />
       ) : grid ? (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6">
           {clients.map((client) => {
             const name = clientDisplayName(client.kind, client.name);
             return (
@@ -148,26 +148,26 @@ export default async function Page({
                         src={client.presentationImageUrl}
                         alt=""
                         fill
-                        sizes="(min-width: 1536px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        sizes="(min-width: 1536px) 17vw, (min-width: 1024px) 20vw, (min-width: 640px) 25vw, 33vw"
                         className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <span className="text-primary/60 font-heading absolute inset-0 flex items-center justify-center text-4xl">
+                      <span className="text-primary/60 font-heading absolute inset-0 flex items-center justify-center text-3xl">
                         {personInitials(client.name)}
                       </span>
                     )}
                     <span
                       className={
                         client.visibility === "public"
-                          ? "bg-primary text-primary-foreground absolute top-2 left-2 px-2 py-0.5 text-xs font-medium"
-                          : "bg-card text-muted-foreground absolute top-2 left-2 px-2 py-0.5 text-xs font-medium"
+                          ? "bg-primary text-primary-foreground absolute top-1.5 left-1.5 px-1.5 py-px text-[11px] font-medium"
+                          : "bg-card text-muted-foreground absolute top-1.5 left-1.5 px-1.5 py-px text-[11px] font-medium"
                       }
                     >
                       {visibilityLabel(client.visibility)}
                     </span>
                   </div>
-                  <div className="flex flex-col gap-0.5 p-3">
-                    <span className="truncate text-sm font-medium">{name}</span>
+                  <div className="flex flex-col gap-0.5 px-2.5 py-2">
+                    <span className="truncate text-[13px] font-medium">{name}</span>
                     <span className="text-muted-foreground truncate text-xs">
                       {[kindLabel(client.kind), client.categoryName]
                         .filter(Boolean)
