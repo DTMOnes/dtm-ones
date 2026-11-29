@@ -194,6 +194,8 @@
 /* National team: the one tag in red, with its flag. */
 .tagNational {
   gap: 8px;
+  padding-block: 7px;
+  line-height: 1.45;
   border-color: var(--red-500);
   color: var(--color-white);
 }
@@ -776,12 +778,21 @@
   list-style: none;
 
   li {
-    display: grid;
-    grid-template-columns: 136px minmax(0, 1fr);
-    gap: 20px;
-    align-items: center;
-    padding: 0 0 14px;
+    padding: 0 0 18px;
   }
+}
+
+/* One stint never breaks across lines ("2024 – Present"). */
+.nationalPeriod {
+  white-space: nowrap;
+}
+
+/* A team's stints, oldest to newest: "2015 · 2018 · 2024 – Present". */
+.nationalYears {
+  margin: 6px 0 0 42px;
+  font: 500 16px var(--font-body);
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
 /* Flag and team name never split across lines; the Current badge may wrap. */
@@ -974,10 +985,13 @@
     gap: 12px;
   }
 
-  .timeline li,
-  .nationalList li {
+  .timeline li {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+
+  .nationalYears {
+    font-size: 14px;
   }
 
   .national {
