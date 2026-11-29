@@ -21,6 +21,7 @@ import { db } from "@/lib/db";
 import { getClientCareer } from "@/utils/career";
 import { coachCompletenessGaps, getCoach } from "@/utils/coaches";
 import { clientDisplayName } from "@/utils/clients";
+import { listNationalTeams } from "@/utils/national-teams";
 import { getPlayer, playerCompletenessChecks } from "@/utils/players";
 
 export default async function Page({
@@ -47,7 +48,7 @@ export default async function Page({
   }
 
   if (row.kind === "player") {
-    const [player, categories, { career, awards }] = await Promise.all([
+    const [player, categories, { career, awards }, nationalTeams] = await Promise.all([
       getPlayer(db, id),
       db.query.categories.findMany({
         columns: {
@@ -57,6 +58,7 @@ export default async function Page({
         orderBy: [asc(schema.categories.name)],
       }),
       getClientCareer(db, id),
+      listNationalTeams(db, id),
     ]);
 
     if (!player) {
@@ -131,6 +133,7 @@ export default async function Page({
                 career={career}
                 awards={awards}
                 firstNumber={5}
+                nationalTeams={nationalTeams}
               />
               <PlayerVisibilityCard player={player} checks={checks} number={7} />
               <RemoveToTrashCard clientId={player.id} kind="player" />

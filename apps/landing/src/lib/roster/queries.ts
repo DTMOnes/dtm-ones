@@ -73,6 +73,13 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
     })),
     career: sortCareer(player.career),
     awards: sortAwardsByYear(player.awards),
+    national_teams: player.nationalTeams.map((period) => ({
+      id: period.id,
+      country_code: period.countryCode,
+      team: period.team,
+      from_year: period.fromYear,
+      to_year: period.toYear,
+    })),
   };
 }
 

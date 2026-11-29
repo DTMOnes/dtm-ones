@@ -191,6 +191,20 @@
   color: var(--color-white);
 }
 
+/* National team: the one tag in red, with its flag. */
+.tagNational {
+  gap: 8px;
+  border-color: var(--red-500);
+  color: var(--color-white);
+}
+
+/* flag-icons are 4:3; width and height come from the element, never stretched. */
+.flag {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+
 /* scout band */
 .scout {
   padding: 24px 36px 32px;
@@ -740,6 +754,49 @@
   background: var(--red-500);
 }
 
+/* National team stints, above the clubs. */
+.national {
+  margin: 24px 0 0;
+  padding: 18px 22px 4px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red-500);
+  background: var(--navy-950);
+}
+
+.nationalKicker {
+  @include type.label(10px, 0.2em);
+  margin: 0 0 12px;
+  font-weight: 700;
+  color: var(--red-500);
+}
+
+.nationalList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+    padding: 0 0 14px;
+  }
+}
+
+/* Flag and team name never split across lines; the Current badge may wrap. */
+.nationalName {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.nationalTeam {
+  @include type.display(24px);
+  line-height: 1.05;
+}
+
 .clubMeta {
   @include type.label(11px, 0.18em);
   margin: 5px 0 0;
@@ -917,9 +974,18 @@
     gap: 12px;
   }
 
-  .timeline li {
+  .timeline li,
+  .nationalList li {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+
+  .national {
+    padding: 16px 16px 2px;
+  }
+
+  .nationalTeam {
+    font-size: 20px;
   }
 
   .club {

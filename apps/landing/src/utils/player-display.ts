@@ -114,3 +114,33 @@ export function pickFeatured<T extends { id: string }>(
 export function formatLeague(value: string): string {
   return value.trim().replace(/\s+[-–—|]\s*|\s*[-–—|]\s+/g, " · ");
 }
+
+/** "2015 – 2018", "2023 – Present", "2019" for a single year. */
+export function nationalTeamYears(period: {
+  from_year: number;
+  to_year: number | null;
+}): string {
+  if (period.to_year === null) return `${period.from_year} – Present`;
+  if (period.to_year === period.from_year) return String(period.from_year);
+  return `${period.from_year} – ${period.to_year}`;
+}
+
+/**
+ * The header tag: the latest team with all its stints, short years
+ * ("Bahamas National Team · 2015–18, 2023–Present"). Older youth teams stay in Career.
+ */
+export function nationalTeamTag(
+  periods: { team: string; from_year: number; to_year: number | null }[],
+): string | null {
+  const latest = periods[0];
+  if (!latest) return null;
+  const years = periods
+    .filter((period) => period.team === latest.team)
+    .sort((a, b) => a.from_year - b.from_year)
+    .map((period) => {
+      if (period.to_year === null) return `${period.from_year}–Present`;
+      if (period.to_year === period.from_year) return String(period.from_year);
+      return `${period.from_year}–${String(period.to_year).slice(-2)}`;
+    });
+  return `${latest.team} · ${years.join(", ")}`;
+}
