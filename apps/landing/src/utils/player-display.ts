@@ -138,9 +138,36 @@ export function nationalTeamTag(
     .filter((period) => period.team === latest.team)
     .sort((a, b) => a.from_year - b.from_year)
     .map((period) => {
-      if (period.to_year === null) return `${period.from_year}–Present`;
+      // U+2060 (word joiner) keeps "2024–Present" on one line when the tag wraps.
+      if (period.to_year === null) return `${period.from_year}–⁠Present`;
       if (period.to_year === period.from_year) return String(period.from_year);
-      return `${period.from_year}–${String(period.to_year).slice(-2)}`;
+      return `${period.from_year}–⁠${String(period.to_year).slice(-2)}`;
     });
   return `${latest.team} · ${years.join(", ")}`;
+}
+
+/**
+ * One line per team ("Bahamas National Team", "Bahamas U17") with its stints oldest
+ * to newest ("2015 · 2018 · 2020 – 2022 · 2024 – Present"). Teams keep the input
+ * order (ongoing first, then newest), so the current team leads.
+ */
+export function groupNationalTeams(
+  periods: { country_code: string; team: string; from_year: number; to_year: number | null }[],
+): { key: string; country_code: string; team: string; current: boolean; years: string[] }[] {
+  const groups = new Map<string, { country_code: string; team: string; periods: typeof periods }>();
+  for (const period of periods) {
+    const key = `${period.country_code}|${period.team.trim().toLowerCase()}`;
+    const group = groups.get(key) ?? { country_code: period.country_code, team: period.team, periods: [] };
+    group.periods.push(period);
+    groups.set(key, group);
+  }
+  return [...groups].map(([key, group]) => ({
+    key,
+    country_code: group.country_code,
+    team: group.team,
+    current: group.periods.some((period) => period.to_year === null),
+    years: [...group.periods]
+      .sort((a, b) => a.from_year - b.from_year)
+      .map(nationalTeamYears),
+  }));
 }

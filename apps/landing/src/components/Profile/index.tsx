@@ -16,7 +16,7 @@ import {
   formatLeague,
   formatStat,
   nationalTeamTag,
-  nationalTeamYears,
+  groupNationalTeams,
   positionLabel,
   previousLeagues,
   splitName,
@@ -242,20 +242,25 @@ export default function Profile({
                     <div className={styles.national}>
                       <p className={styles.nationalKicker}>National team</p>
                       <ul className={styles.nationalList}>
-                        {client.national_teams.map((period) => (
-                          <li key={period.id}>
-                            <span className={styles.season}>
-                              {nationalTeamYears(period)}
-                            </span>
+                        {groupNationalTeams(client.national_teams).map((group) => (
+                          <li key={group.key}>
                             <div className={styles.clubRow}>
                               <span className={styles.nationalName}>
-                                <Flag code={period.country_code} size={24} />
-                                <span className={styles.nationalTeam}>{period.team}</span>
+                                <Flag code={group.country_code} size={24} />
+                                <span className={styles.nationalTeam}>{group.team}</span>
                               </span>
-                              {period.to_year === null ? (
+                              {group.current ? (
                                 <span className={styles.currentBadge}>Current</span>
                               ) : null}
                             </div>
+                            <p className={styles.nationalYears}>
+                              {group.years.map((years, index) => (
+                                <span key={years}>
+                                  {index > 0 ? " · " : null}
+                                  <span className={styles.nationalPeriod}>{years}</span>
+                                </span>
+                              ))}
+                            </p>
                           </li>
                         ))}
                       </ul>
