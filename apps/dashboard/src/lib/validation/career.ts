@@ -16,6 +16,11 @@ export const addCareerEntrySchema = z.object({
   country: optionalText,
 });
 
+/** The Add club form: "Set as current team" picks it right away (latest season only). */
+export const addCareerEntryFormSchema = addCareerEntrySchema.extend({
+  makeCurrent: z.boolean().optional(),
+});
+
 export const removeCareerEntrySchema = z.object({
   clientId: z.uuid(),
   entryId: z.uuid(),

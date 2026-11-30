@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { staffActionClient } from "@/lib/safe-action";
 import {
   addAwardSchema,
-  addCareerEntrySchema,
+  addCareerEntryFormSchema,
   addNationalTeamSchema,
   removeAwardSchema,
   removeCareerEntrySchema,
@@ -33,10 +33,10 @@ import {
 
 export const addCareerEntryAction = staffActionClient
   .metadata({ actionName: "addCareerEntry" })
-  .inputSchema(addCareerEntrySchema)
+  .inputSchema(addCareerEntryFormSchema)
   .action(async ({ parsedInput }) => {
-    const { clientId, ...entry } = parsedInput;
-    await addCareerEntry(db, clientId, entry);
+    const { clientId, makeCurrent, ...entry } = parsedInput;
+    await addCareerEntry(db, clientId, entry, { makeCurrent });
 
     revalidatePath(`/clients/${clientId}`);
 

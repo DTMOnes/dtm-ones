@@ -11,14 +11,26 @@ export function seasonEndYear(season: string): number {
   return Number(century + last);
 }
 
+/** Ids of every entry in the latest season: only one of these can be the current club. */
+export function latestSeasonIds(career: { id: string; season: string }[]): Set<string> {
+  if (career.length === 0) return new Set();
+  const latest = Math.max(...career.map((entry) => seasonEndYear(entry.season)));
+  return new Set(
+    career
+      .filter((entry) => seasonEndYear(entry.season) === latest)
+      .map((entry) => entry.id),
+  );
+}
+
 /**
- * Ids of the entries that share the latest season, when there are two or more:
- * only then does Staff have to say which club is the current one.
+ * The current club: the one Staff picked, and only while it is still in the latest
+ * season. null = no current club (the profile shows none).
  */
-export function latestSeasonTies(career: { id: string; season: string }[]): Set<string> {
-  const latest = Math.max(0, ...career.map((entry) => seasonEndYear(entry.season)));
-  const tied = career.filter((entry) => seasonEndYear(entry.season) === latest);
-  return new Set(tied.length > 1 ? tied.map((entry) => entry.id) : []);
+export function currentEntryId(
+  career: { id: string; season: string; isCurrent: boolean }[],
+): string | null {
+  const latest = latestSeasonIds(career);
+  return career.find((entry) => entry.isCurrent && latest.has(entry.id))?.id ?? null;
 }
 
 /**
