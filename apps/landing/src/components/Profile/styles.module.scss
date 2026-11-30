@@ -698,17 +698,19 @@
   }
 
   li {
+    /* Height of the first line (the club name): the season and the dot are centred on it. */
+    --row-h: calc(32px * 1.05);
     position: relative;
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 132px minmax(0, 1fr);
     gap: 20px;
-    align-items: baseline;
+    align-items: start;
     padding: 0 0 28px 40px;
 
     &::before {
       content: "";
       position: absolute;
-      top: 7px;
+      top: calc((var(--row-h) - 16px) / 2);
       left: 0;
       width: 16px;
       height: 16px;
@@ -735,7 +737,10 @@
 
 .season {
   font: 500 18px var(--font-body);
+  line-height: var(--row-h, 1.4);
   color: var(--ink-2);
+  /* "2022 - 2026" stays on one line. */
+  white-space: nowrap;
 }
 
 .clubRow {
@@ -986,6 +991,8 @@
   }
 
   .timeline li {
+    /* The season sits on its own line above the club: centre the dot on it. */
+    --row-h: 26px;
     grid-template-columns: 1fr;
     gap: 4px;
   }
