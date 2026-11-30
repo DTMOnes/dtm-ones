@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
@@ -9,7 +9,11 @@ import { toast } from "sonner";
 import type { z } from "zod";
 
 import { PlusIcon, TrophyIcon, TreeStructureIcon } from "@phosphor-icons/react";
-import { latestSeasonTies, sortAwardsByYear } from "@dtm/database/career";
+import {
+  currentEntryId,
+  latestSeasonIds,
+  sortAwardsByYear,
+} from "@dtm/database/career";
 
 import {
   addAwardAction,
@@ -39,7 +43,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import {
   addAwardSchema,
-  addCareerEntrySchema,
+  addCareerEntryFormSchema,
   updateAwardSchema,
   updateCareerEntrySchema,
 } from "@/lib/validation/career";
@@ -197,9 +201,16 @@ function CareerCard({
   nationalTeams?: NationalTeamPeriod[];
 }) {
   const router = useRouter();
-  const empty = { clientId, season: "", club: "", league: "", country: "" };
-  const methods = useForm<z.input<typeof addCareerEntrySchema>>({
-    resolver: zodResolver(addCareerEntrySchema),
+  const empty = {
+    clientId,
+    season: "",
+    club: "",
+    league: "",
+    country: "",
+    makeCurrent: false,
+  };
+  const methods = useForm<z.input<typeof addCareerEntryFormSchema>>({
+    resolver: zodResolver(addCareerEntryFormSchema),
     defaultValues: empty,
   });
 
@@ -208,7 +219,11 @@ function CareerCard({
       methods.reset(empty);
       router.refresh();
     },
-    onError: onServerError,
+    onError: (result) => {
+      onServerError(result);
+      // "Club added, but ...": the club was saved, so show it.
+      router.refresh();
+    },
   });
   const remove = useAction(removeCareerEntryAction, {
     onSuccess: () => router.refresh(),
@@ -219,8 +234,56 @@ function CareerCard({
     onError: onServerError,
   });
   const [editingId, setEditingId] = useState<string | null>(null);
-  // Two clubs in the latest season (a mid-season move): Staff picks the current one.
-  const tied = latestSeasonTies(career);
+  // Staff picks the current team among the clubs of the latest season, or none.
+  const latest = latestSeasonIds(career);
+  const currentId = currentEntryId(career);
+  const latestEntries = career.filter((entry) => latest.has(entry.id));
+  const olderEntries = career.filter((entry) => !latest.has(entry.id));
+
+  const row = (entry: CareerEntry, pickable: boolean) =>
+    editingId === entry.id ? (
+      <CareerEntryEditor
+        clientId={clientId}
+        entry={entry}
+        onDone={() => setEditingId(null)}
+      />
+    ) : (
+      <Item variant="muted" className={pickable ? "bg-card items-center" : "items-center"}>
+        {pickable ? (
+          <input
+            type="radio"
+            name={`current-${clientId}`}
+            aria-label={`${entry.club} is the current team`}
+            className="accent-primary size-4 shrink-0 cursor-pointer"
+            checked={entry.id === currentId}
+            disabled={setCurrent.isExecuting}
+            onChange={() => setCurrent.execute({ clientId, entryId: entry.id })}
+          />
+        ) : null}
+        <ItemContent className="min-w-0">
+          <ItemTitle>
+            {entry.season} · {entry.club}
+            {entry.id === currentId ? (
+              <span className="bg-primary text-primary-foreground ml-2 px-1.5 py-px text-[11px] font-medium">
+                Current
+              </span>
+            ) : null}
+          </ItemTitle>
+          <ItemDescription>
+            {[entry.league, entry.country].filter(Boolean).join(" · ") ||
+              "No league or country"}
+          </ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <RowMenu
+            label={entry.club}
+            busy={remove.isExecuting}
+            onEdit={() => setEditingId(entry.id)}
+            onDelete={() => remove.execute({ clientId, entryId: entry.id })}
+          />
+        </ItemActions>
+      </Item>
+    );
 
   return (
     <ProfileSection
@@ -228,70 +291,41 @@ function CareerCard({
       number={number}
       title="Career"
       icon={<TreeStructureIcon />}
-      description="Clubs and seasons, in any order: the profile sorts them by season, newest first, and marks the newest as current. A season can be a range, such as 2020-2025. If two clubs share the latest season, tick the current one."
+      description="Clubs and seasons, in any order: the profile sorts them by season, newest first. A season can be a range, such as 2020-2025. Pick the current team among the clubs of the latest season, or None if the player is not at a club: only the picked one shows as Current on the profile."
     >
       <div className="flex flex-col gap-4">
         {nationalTeams ? (
           <NationalTeams clientId={clientId} periods={nationalTeams} />
         ) : null}
-        {tied.size > 0 && !career.some((entry) => tied.has(entry.id) && entry.isCurrent) ? (
-          <p className="border-primary/30 bg-accent text-accent-foreground border px-3 py-2 text-sm">
-            Two or more clubs share the latest season. Tick &quot;Current team&quot; on the
-            club the player is at now.
-          </p>
-        ) : null}
-        {career.length > 0 ? (
-          <ul className="flex flex-col gap-2">
-            {career.map((entry) => (
-              <li key={entry.id}>
-                {editingId === entry.id ? (
-                  <CareerEntryEditor
-                    clientId={clientId}
-                    entry={entry}
-                    onDone={() => setEditingId(null)}
+        {latestEntries.length > 0 ? (
+          <div className="border-primary/40 bg-secondary/40 flex flex-col gap-2 border p-3">
+            <p className="text-primary text-xs font-semibold tracking-wide uppercase">
+              Latest season · {latestEntries[0]!.season} — current team
+            </p>
+            <ul className="flex flex-col gap-2">
+              {latestEntries.map((entry) => (
+                <li key={entry.id}>{row(entry, true)}</li>
+              ))}
+              <li>
+                <label className="border-input text-muted-foreground flex cursor-pointer items-center gap-3 border border-dashed px-3.5 py-3 text-sm">
+                  <input
+                    type="radio"
+                    name={`current-${clientId}`}
+                    className="accent-primary size-4 shrink-0 cursor-pointer"
+                    checked={currentId === null}
+                    disabled={setCurrent.isExecuting}
+                    onChange={() => setCurrent.execute({ clientId, entryId: null })}
                   />
-                ) : (
-                  <Item variant="muted" className="items-center">
-                    <ItemContent className="min-w-0">
-                      <ItemTitle>
-                        {entry.season} · {entry.club}
-                      </ItemTitle>
-                      <ItemDescription>
-                        {[entry.league, entry.country].filter(Boolean).join(" · ") ||
-                          "No league or country"}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      {tied.has(entry.id) ? (
-                        <div className="flex items-center gap-2">
-                          <Checkbox
-                            id={`current-${entry.id}`}
-                            checked={entry.isCurrent}
-                            disabled={setCurrent.isExecuting}
-                            onCheckedChange={(checked) =>
-                              setCurrent.execute({
-                                clientId,
-                                entryId: checked === true ? entry.id : null,
-                              })
-                            }
-                          />
-                          <Label htmlFor={`current-${entry.id}`} className="text-sm whitespace-nowrap">
-                            Current team
-                          </Label>
-                        </div>
-                      ) : null}
-                      <RowMenu
-                        label={entry.club}
-                        busy={remove.isExecuting}
-                        onEdit={() => setEditingId(entry.id)}
-                        onDelete={() =>
-                          remove.execute({ clientId, entryId: entry.id })
-                        }
-                      />
-                    </ItemActions>
-                  </Item>
-                )}
+                  None — not at a club right now
+                </label>
               </li>
+            </ul>
+          </div>
+        ) : null}
+        {olderEntries.length > 0 ? (
+          <ul className="flex flex-col gap-2">
+            {olderEntries.map((entry) => (
+              <li key={entry.id}>{row(entry, false)}</li>
             ))}
           </ul>
         ) : null}
@@ -309,7 +343,24 @@ function CareerCard({
               <TextField name="league" label="League (optional)" placeholder="League" disabled={add.isExecuting} />
               <TextField name="country" label="Country (optional)" placeholder="Country" disabled={add.isExecuting} />
             </div>
-            <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Controller
+                name="makeCurrent"
+                control={methods.control}
+                render={({ field }) => (
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={`make-current-${clientId}`}
+                      checked={field.value === true}
+                      disabled={add.isExecuting}
+                      onCheckedChange={(checked) => field.onChange(checked === true)}
+                    />
+                    <Label htmlFor={`make-current-${clientId}`} className="text-sm">
+                      Set as current team
+                    </Label>
+                  </div>
+                )}
+              />
               <SubmitButton label="Add club" icon={<PlusIcon />} isExecuting={add.isExecuting} />
             </div>
           </form>

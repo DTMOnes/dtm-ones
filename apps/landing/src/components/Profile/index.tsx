@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { currentEntryId } from "@dtm/database/career";
 import Link from "next/link";
 
 import {
@@ -81,6 +82,8 @@ export default function Profile({
     client.awards.length > 0 ||
     client.national_teams.length > 0;
   const nationalTag = nationalTeamTag(client.national_teams);
+  // Only the club Staff picked (from the latest season) is Current; none picked = none shown.
+  const currentId = currentEntryId(client.career);
 
   return (
     <main className={styles.main}>
@@ -151,7 +154,7 @@ export default function Profile({
                   </li>
                 ) : null}
                 {client.league || client.last_club ? (
-                  <li className={`${styles.tag} ${styles.tagCurrent}`}>
+                  <li className={currentId ? `${styles.tag} ${styles.tagCurrent}` : styles.tag}>
                     {client.league ? formatLeague(client.league) : client.last_club}
                   </li>
                 ) : null}
@@ -271,16 +274,16 @@ export default function Profile({
                   <ShowMore
                     list="ol"
                     className={styles.timeline}
-                    items={client.career.map((entry, index) => (
+                    items={client.career.map((entry) => (
                       <li
                         key={entry.id}
-                        className={index === 0 ? styles.timelineCurrent : undefined}
+                        className={entry.id === currentId ? styles.timelineCurrent : undefined}
                       >
                         <span className={styles.season}>{entry.season}</span>
                         <div>
                           <div className={styles.clubRow}>
                             <span className={styles.club}>{entry.club}</span>
-                            {index === 0 ? (
+                            {entry.id === currentId ? (
                               <span className={styles.currentBadge}>Current</span>
                             ) : null}
                           </div>
