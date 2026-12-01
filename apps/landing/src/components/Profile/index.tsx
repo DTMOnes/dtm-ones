@@ -39,6 +39,7 @@ function Flag({ code, size }: { code: string; size: number }) {
       width={Math.round((size * 4) / 3)}
       height={size}
       unoptimized
+      draggable={false}
       className={styles.flag}
     />
   );

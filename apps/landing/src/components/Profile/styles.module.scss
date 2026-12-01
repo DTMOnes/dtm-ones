@@ -205,6 +205,11 @@
   display: block;
   flex: none;
   object-fit: contain;
+  /* Not a target: no "Open image" / "Save image" menu, no drag, no long-press save. */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 /* scout band */
