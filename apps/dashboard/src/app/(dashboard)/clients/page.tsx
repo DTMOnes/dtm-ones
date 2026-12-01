@@ -72,6 +72,22 @@ export default async function Page({
     q: q || undefined,
     order: sp.sort === "oldest" ? "oldest" : "newest",
   });
+  // Totals ignore the filters: every Client not in Trash.
+  const filtered = Boolean(kind || visibility || categoryId || q);
+  const all = filtered ? await listClients(db) : clients;
+  const totals = [
+    { label: "Total", value: all.length },
+    { label: "Players", value: all.filter((c) => c.kind === "player").length },
+    { label: "Coaches", value: all.filter((c) => c.kind === "coach").length },
+    {
+      label: "Public",
+      value: all.filter((c) => c.visibility === "public").length,
+    },
+    {
+      label: "Private",
+      value: all.filter((c) => c.visibility === "private").length,
+    },
+  ];
 
   return (
     <PageShell>
@@ -81,6 +97,25 @@ export default async function Page({
           description="Players and Coaches the agency represents."
           actions={<CreateClientDialog />}
         />
+        <dl className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {totals.map((total, i) => (
+            <div
+              key={total.label}
+              className={
+                i === 0
+                  ? "bg-card ring-foreground/10 border-primary border-l-3 px-3 py-2 ring-1"
+                  : "bg-card ring-foreground/10 px-3 py-2 ring-1"
+              }
+            >
+              <dt className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
+                {total.label}
+              </dt>
+              <dd className="font-heading text-2xl tabular-nums">
+                {total.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
         <PageToolbar>
           <div className="min-w-0 flex-1 basis-56">
             <Suspense>
@@ -167,7 +202,9 @@ export default async function Page({
                     </span>
                   </div>
                   <div className="flex flex-col gap-0.5 px-2.5 py-2">
-                    <span className="truncate text-[13px] font-medium">{name}</span>
+                    <span className="truncate text-[13px] font-medium">
+                      {name}
+                    </span>
                     <span className="text-muted-foreground truncate text-xs">
                       {[kindLabel(client.kind), client.categoryName]
                         .filter(Boolean)
