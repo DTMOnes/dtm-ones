@@ -1,15 +1,18 @@
 import { headers } from "next/headers";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
 import { getPublicRosterPlayer } from "@/lib/roster/queries";
 import { positionLabel, splitName } from "@/utils/player-display";
 
 // The picture a shared profile link shows (WhatsApp, Instagram...): the player's photo
-// on the left, name, position, height and nationality on the right.
+// on the left, name, position, height and nationality on the right. Sent as a JPEG:
+// WhatsApp only shows the large preview for light images (about 300 KB), and a PNG
+// with a photo weighs more.
 
 export const alt = "DTMones player profile";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 const NAVY_950 = "#050b1c";
 const NAVY_800 = "#0e2147";
@@ -98,7 +101,7 @@ export default async function Image({
     },
   ].filter((font) => font !== null);
 
-  return new ImageResponse(
+  const png = new ImageResponse(
     <div
       style={{
         display: "flex",
@@ -201,4 +204,13 @@ export default async function Image({
     </div>,
     { ...size, fonts },
   );
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "content-type": contentType,
+      "cache-control": png.headers.get("cache-control") ?? "public, max-age=3600",
+    },
+  });
 }
