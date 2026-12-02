@@ -7,11 +7,13 @@ import { staffActionClient } from "@/lib/safe-action";
 import {
   addPlayerVideoSchema,
   removePlayerVideoSchema,
+  reorderPlayerVideosSchema,
   updatePlayerVideoSchema,
 } from "@/lib/validation/players";
 import {
   addPlayerVideo,
   removePlayerVideo,
+  reorderPlayerVideos,
   updatePlayerVideo,
 } from "@/utils/players";
 
@@ -53,6 +55,17 @@ export const removePlayerVideoAction = staffActionClient
   .inputSchema(removePlayerVideoSchema)
   .action(async ({ parsedInput }) => {
     await removePlayerVideo(db, parsedInput.playerId, parsedInput.videoId);
+
+    revalidatePath(`/clients/${parsedInput.playerId}`);
+
+    return { ok: true as const };
+  });
+
+export const reorderPlayerVideosAction = staffActionClient
+  .metadata({ actionName: "reorderPlayerVideos" })
+  .inputSchema(reorderPlayerVideosSchema)
+  .action(async ({ parsedInput }) => {
+    await reorderPlayerVideos(db, parsedInput.playerId, parsedInput.videoIds);
 
     revalidatePath(`/clients/${parsedInput.playerId}`);
 

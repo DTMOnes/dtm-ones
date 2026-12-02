@@ -1,4 +1,13 @@
-import { and, asc, desc, eq, ilike, inArray, isNotNull, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
 
 import type { Database } from "./client";
 import {
@@ -190,8 +199,8 @@ export async function getPublicRosterPlayer(
     })
     .from(rosterVideos)
     .where(eq(rosterVideos.clientId, id))
-    // Newest highlights first.
-    .orderBy(desc(rosterVideos.createdAt), desc(rosterVideos.sortOrder));
+    // Staff's order (dashboard); ties: newest first.
+    .orderBy(asc(rosterVideos.sortOrder), desc(rosterVideos.createdAt));
 
   const career = await db
     .select({

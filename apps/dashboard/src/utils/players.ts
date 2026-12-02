@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { schema, type Database, type SeasonStats } from "@dtm/database";
 
 import type { Coach } from "@/types/coach";
@@ -6,10 +6,7 @@ import type { PlayerDetail, PlayerVisibility } from "@/types/player";
 import { assignClientSlug } from "./clients";
 import { getCoach, isCoachComplete } from "./coaches";
 import { ConflictError, NotFoundError } from "./errors";
-import {
-  isClientBlobPathname,
-  type ClientBlobKind,
-} from "./player-blob-path";
+import { isClientBlobPathname, type ClientBlobKind } from "./player-blob-path";
 
 export type DeleteBlobs = (keys: string[]) => Promise<void>;
 
@@ -149,9 +146,10 @@ export async function getPlayer(
           youtubeUrl: true,
           title: true,
         },
+        // Staff's order; ties: newest first (same as the landing).
         orderBy: [
           asc(schema.playerVideos.sortOrder),
-          asc(schema.playerVideos.createdAt),
+          desc(schema.playerVideos.createdAt),
         ],
       },
     },
@@ -340,7 +338,8 @@ export async function addPlayerVideo(
       clientKind: "player",
       youtubeUrl,
       title,
-      sortOrder: existing.videos.length,
+      // New videos go first; Staff can drag them down.
+      sortOrder: sql`(select coalesce(min(${schema.playerVideos.sortOrder}), 1) - 1 from ${schema.playerVideos} where ${schema.playerVideos.clientId} = ${playerId})`,
     })
     .returning({
       id: schema.playerVideos.id,
@@ -408,6 +407,47 @@ export async function removePlayerVideo(
   if (!row) {
     throw new NotFoundError("Video");
   }
+}
+
+/**
+ * Saves the order Staff dragged the videos into: `videoIds[0]` shows first on the
+ * profile. The ids must be exactly the Player's videos.
+ */
+export async function reorderPlayerVideos(
+  db: Database,
+  playerId: string,
+  videoIds: string[],
+): Promise<void> {
+  const existing = await getPlayer(db, playerId);
+  if (!existing) {
+    throw new NotFoundError("Player");
+  }
+  const current = new Set(existing.videos.map((video) => video.id));
+  if (
+    videoIds.length !== current.size ||
+    new Set(videoIds).size !== videoIds.length ||
+    !videoIds.every((id) => current.has(id))
+  ) {
+    throw new ConflictError(
+      "The videos changed. Reload the page and try again.",
+    );
+  }
+  if (videoIds.length === 0) return;
+
+  // One statement, so the order is never half saved.
+  const position = sql.join(
+    videoIds.map((id, index) => sql`when ${id}::uuid then ${index}::integer`),
+    sql` `,
+  );
+  await db
+    .update(schema.playerVideos)
+    .set({ sortOrder: sql`case ${schema.playerVideos.id} ${position} end` })
+    .where(
+      and(
+        eq(schema.playerVideos.clientId, playerId),
+        inArray(schema.playerVideos.id, videoIds),
+      ),
+    );
 }
 
 function imageBlobKind(
