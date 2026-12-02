@@ -204,13 +204,17 @@ export default async function Image({
     </div>,
     { ...size, fonts },
   );
+  // Baseline (not progressive) JPEG with its length declared, cached at the CDN so
+  // WhatsApp gets it at once: like a plain image file, which it shows large.
   const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
-    .jpeg({ quality: 82, mozjpeg: true })
+    .jpeg({ quality: 82, progressive: false })
     .toBuffer();
   return new Response(new Uint8Array(jpeg), {
     headers: {
       "content-type": contentType,
-      "cache-control": png.headers.get("cache-control") ?? "public, max-age=3600",
+      "content-length": String(jpeg.length),
+      "cache-control":
+        "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }
