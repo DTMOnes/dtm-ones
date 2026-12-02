@@ -221,3 +221,14 @@ export function groupNationalTeams(
       .map(nationalTeamYears),
   }));
 }
+
+/** Shared-link text: `Guard · 5'9" (175 cm) · Argentina` (missing parts left out). */
+export function profileSummary(client: PublicRosterPlayer): string {
+  return [
+    positionLabel(client),
+    formatHeight(client.height_cm),
+    client.nationality,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

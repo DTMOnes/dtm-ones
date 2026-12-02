@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { listAgencyPosts, postsWithHashtag } from "@/lib/instagram";
 import { getPublicRosterPlayer } from "@/lib/roster/queries";
 import Profile from "@/components/Profile";
+import { profileSummary } from "@/utils/player-display";
 import type { NewsPost } from "@/types/roster";
 
 export async function generateMetadata({
@@ -18,9 +19,23 @@ export async function generateMetadata({
     return { title: "Roster | DTMones" };
   }
 
+  // Shared links (WhatsApp, Instagram...) show the player, not the agency card.
+  // The image is ./opengraph-image.tsx.
+  const title = `${client.full_name} | DTMones`;
+  const description =
+    profileSummary(client) || `Profile for ${client.full_name} at DTMones.`;
   return {
-    title: `${client.full_name} | DTMones`,
-    description: `Profile for ${client.full_name} at DTMones.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: "DTMones",
+      type: "profile",
+      locale: "en_US",
+      url: `/roster/${client.slug}`,
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
