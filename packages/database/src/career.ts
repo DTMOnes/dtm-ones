@@ -12,9 +12,13 @@ export function seasonEndYear(season: string): number {
 }
 
 /** Ids of every entry in the latest season: only one of these can be the current club. */
-export function latestSeasonIds(career: { id: string; season: string }[]): Set<string> {
+export function latestSeasonIds(
+  career: { id: string; season: string }[],
+): Set<string> {
   if (career.length === 0) return new Set();
-  const latest = Math.max(...career.map((entry) => seasonEndYear(entry.season)));
+  const latest = Math.max(
+    ...career.map((entry) => seasonEndYear(entry.season)),
+  );
   return new Set(
     career
       .filter((entry) => seasonEndYear(entry.season) === latest)
@@ -30,14 +34,37 @@ export function currentEntryId(
   career: { id: string; season: string; isCurrent: boolean }[],
 ): string | null {
   const latest = latestSeasonIds(career);
-  return career.find((entry) => entry.isCurrent && latest.has(entry.id))?.id ?? null;
+  return (
+    career.find((entry) => entry.isCurrent && latest.has(entry.id))?.id ?? null
+  );
 }
 
 /**
  * Titles newest first by year ("2026", "2025-26" → 2026). Ones without a year go
  * last; ties keep the order Staff entered them in.
  */
-export function sortAwardsByYear<T extends { year: string | null }>(awards: T[]): T[] {
+export function sortAwardsByYear<T extends { year: string | null }>(
+  awards: T[],
+): T[] {
   const yearOf = (award: T) => (award.year ? seasonEndYear(award.year) : 0);
   return [...awards].sort((a, b) => yearOf(b) - yearOf(a));
+}
+
+// A club can play several leagues in one season. They live in one text column,
+// separated by " / " (how Staff already typed them).
+
+/** "Liga A / Copa B" → ["Liga A", "Copa B"]. Empty or null → []. */
+export function splitLeagues(value: string | null | undefined): string[] {
+  return (value ?? "")
+    .split("/")
+    .map((league) => league.trim())
+    .filter(Boolean);
+}
+
+/** ["Liga A", "Copa B"] → "Liga A / Copa B"; no leagues → "". */
+export function joinLeagues(leagues: string[]): string {
+  return leagues
+    .map((league) => league.trim())
+    .filter(Boolean)
+    .join(" / ");
 }

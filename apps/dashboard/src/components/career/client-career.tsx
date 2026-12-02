@@ -13,6 +13,7 @@ import {
   currentEntryId,
   latestSeasonIds,
   sortAwardsByYear,
+  splitLeagues,
 } from "@dtm/database/career";
 
 import {
@@ -29,6 +30,7 @@ import { ProfileSection } from "@/components/clients/editor-layout";
 import { RowMenu } from "@/components/form/row-menu";
 import SelectField from "@/components/form/select-field";
 import SubmitButton from "@/components/form/submit-button";
+import LeaguesField from "@/components/form/leagues-field";
 import TextField from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -129,7 +131,7 @@ function CareerEntryEditor({
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={save.isExecuting} />
           <TextField name="club" label="Club" placeholder="Club name" disabled={save.isExecuting} />
-          <TextField name="league" label="League (optional)" placeholder="League" disabled={save.isExecuting} />
+          <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={save.isExecuting} />
           <TextField name="country" label="Country (optional)" placeholder="Country" disabled={save.isExecuting} />
         </div>
         <EditActions isExecuting={save.isExecuting} onCancel={onDone} />
@@ -270,7 +272,7 @@ function CareerCard({
             ) : null}
           </ItemTitle>
           <ItemDescription>
-            {[entry.league, entry.country].filter(Boolean).join(" · ") ||
+            {[...splitLeagues(entry.league), entry.country].filter(Boolean).join(" · ") ||
               "No league or country"}
           </ItemDescription>
         </ItemContent>
@@ -340,7 +342,7 @@ function CareerCard({
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={add.isExecuting} />
               <TextField name="club" label="Club" placeholder="Club name" disabled={add.isExecuting} />
-              <TextField name="league" label="League (optional)" placeholder="League" disabled={add.isExecuting} />
+              <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={add.isExecuting} />
               <TextField name="country" label="Country (optional)" placeholder="Country" disabled={add.isExecuting} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
