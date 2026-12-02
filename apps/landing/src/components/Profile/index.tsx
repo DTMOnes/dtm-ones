@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { currentEntryId } from "@dtm/database/career";
+import { currentEntryId, splitLeagues } from "@dtm/database/career";
 import Link from "next/link";
 
 import {
@@ -14,7 +14,7 @@ import type { PublicRosterPlayer, PublicRosterSeasonStats } from "@/types/roster
 import {
   ageFrom,
   formatHeight,
-  formatLeague,
+  currentLeagues,
   formatStat,
   nationalTeamTag,
   groupNationalTeams,
@@ -154,11 +154,19 @@ export default function Profile({
                     {nationalTag}
                   </li>
                 ) : null}
-                {client.league || client.last_club ? (
-                  <li className={currentId ? `${styles.tag} ${styles.tagCurrent}` : styles.tag}>
-                    {client.league ? formatLeague(client.league) : client.last_club}
-                  </li>
-                ) : null}
+                {(client.league
+                    ? currentLeagues(client.league)
+                    : client.last_club
+                      ? [client.last_club]
+                      : []
+                  ).map((label) => (
+                    <li
+                      key={label}
+                      className={currentId ? `${styles.tag} ${styles.tagCurrent}` : styles.tag}
+                    >
+                      {label}
+                    </li>
+                  ))}
                 {prevLeagues.map((league) => (
                   <li key={league} className={styles.tag}>
                     {league}
@@ -290,7 +298,7 @@ export default function Profile({
                           </div>
                           {entry.league || entry.country ? (
                             <p className={styles.clubMeta}>
-                              {[entry.league, entry.country].filter(Boolean).join(" · ")}
+                              {[...splitLeagues(entry.league), entry.country].filter(Boolean).join(" · ")}
                             </p>
                           ) : null}
                         </div>

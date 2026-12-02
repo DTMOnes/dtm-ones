@@ -20,6 +20,7 @@ import { updatePlayerAction } from "@/actions/players/updatePlayer";
 import { ProfileSection } from "@/components/clients/editor-layout";
 import OptionsField from "@/components/form/options-field";
 import TextareaField from "@/components/form/textarea-field";
+import LeaguesField from "@/components/form/leagues-field";
 import TextField from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -167,9 +168,9 @@ export function EditPlayerForm({
                 placeholder="Club"
                 disabled={isExecuting}
               />
-              <TextField
+              <LeaguesField
                 name="league"
-                label="Last league"
+                label="Last leagues"
                 placeholder="League - Country"
                 disabled={isExecuting}
               />

@@ -5,7 +5,7 @@ import { ArrowRightIcon } from "@/components/icons";
 import type { PublicRosterPlayer } from "@/types/roster";
 import {
   formatHeight,
-  formatLeague,
+  currentLeagues,
   formatStat,
   positionLabel,
   splitName,
@@ -21,10 +21,19 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
 
   const facts = [
     { label: "Team", value: player.last_club },
-    { label: "League", value: player.league && formatLeague(player.league) },
+    {
+      label: "League",
+      value: currentLeagues(player.league).map((league) => (
+        <span key={league} className={styles.league}>
+          {league}
+        </span>
+      )),
+    },
     { label: "Country", value: player.nationality },
     { label: "Height", value: formatHeight(player.height_cm) },
-  ].filter((fact) => Boolean(fact.value));
+  ].filter((fact) =>
+    Array.isArray(fact.value) ? fact.value.length > 0 : Boolean(fact.value),
+  );
 
   return (
     <article className={styles.card}>

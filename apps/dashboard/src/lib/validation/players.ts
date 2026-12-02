@@ -31,7 +31,7 @@ const optionalUrl = z.preprocess(
 
 const optionalText = z.preprocess(
   (value) =>
-    typeof value === "string" && value.trim() === "" ? null : value ?? null,
+    typeof value === "string" && value.trim() === "" ? null : (value ?? null),
   z.string().trim().nullable(),
 );
 
@@ -111,9 +111,7 @@ export const youtubeUrlSchema = z
 
     const host = new URL(value).hostname.replace(/^www\./, "").toLowerCase();
     return (
-      host === "youtube.com" ||
-      host === "m.youtube.com" ||
-      host === "youtu.be"
+      host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be"
     );
   }, "Enter a YouTube URL.");
 
@@ -151,6 +149,11 @@ export const updatePlayerVideoSchema = addPlayerVideoSchema.extend({
 export const removePlayerVideoSchema = z.object({
   playerId: z.uuid(),
   videoId: z.uuid(),
+});
+
+export const reorderPlayerVideosSchema = z.object({
+  playerId: z.uuid(),
+  videoIds: z.array(z.uuid()).max(100),
 });
 
 export const playerBlobClientPayloadSchema = z.object({

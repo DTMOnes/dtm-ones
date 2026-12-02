@@ -1,6 +1,9 @@
-import { seasonEndYear } from "@dtm/database/career";
+import { seasonEndYear, splitLeagues } from "@dtm/database/career";
 
-import type { PublicRosterCareerEntry, PublicRosterPlayer } from "@/types/roster";
+import type {
+  PublicRosterCareerEntry,
+  PublicRosterPlayer,
+} from "@/types/roster";
 
 /** Two-level name from the feed posters: light first name over a condensed surname. */
 export function splitName(fullName: string): { first: string; last: string } {
@@ -18,7 +21,10 @@ export function formatHeight(cm: number | null): string | null {
 }
 
 /** Whole years between an ISO birth date and `now`. */
-export function ageFrom(birthDate: string | null, now = new Date()): number | null {
+export function ageFrom(
+  birthDate: string | null,
+  now = new Date(),
+): number | null {
   if (!birthDate) return null;
   const [year, month, day] = birthDate.split("-").map(Number);
   if (!year || !month || !day) return null;
@@ -34,7 +40,10 @@ export function positionLabel(client: PublicRosterPlayer): string | null {
 }
 
 /** Per-game average or shooting percentage; `—` when missing. */
-export function formatStat(value: number | null | undefined, percent = false): string {
+export function formatStat(
+  value: number | null | undefined,
+  percent = false,
+): string {
   if (value == null) return "—";
   const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
   return percent ? `${text}%` : text;
@@ -63,9 +72,30 @@ export function sortCareer<
   );
 }
 
-/** "League · Country" of a career entry (either part may be missing). */
-function leagueLabel(entry: { league: string | null; country: string | null }): string {
-  return [entry.league?.trim(), entry.country?.trim()].filter(Boolean).join(" · ");
+/** "League · Country" for each league of a career entry; just the country if no league. */
+function leagueLabels(entry: {
+  league: string | null;
+  country: string | null;
+}): string[] {
+  const country = entry.country?.trim();
+  const leagues = splitLeagues(entry.league);
+  if (leagues.length === 0) return country ? [country] : [];
+  return leagues.map((league) => [league, country].filter(Boolean).join(" · "));
+}
+
+/**
+ * The player's current leagues ("League - Country" each), one label per league.
+ * "Liga A / Copa B - Argentina" gives both the country: ["Liga A · Argentina", "Copa B · Argentina"].
+ */
+export function currentLeagues(value: string | null): string[] {
+  const labels = splitLeagues(value).map(formatLeague);
+  const country = labels
+    .findLast((label) => label.includes(" · "))
+    ?.split(" · ")
+    .at(-1);
+  return labels.map((label) =>
+    label.includes(" · ") || !country ? label : `${label} · ${country}`,
+  );
 }
 
 /** Same label whatever the separator or case: "LNBP - Mexico" = "lnbp · mexico". */
@@ -80,13 +110,15 @@ function labelKey(label: string): string {
  */
 export function previousLeagues(client: PublicRosterPlayer): string[] {
   const current = new Set(
-    [client.league ?? "", client.career[0] ? leagueLabel(client.career[0]) : ""]
+    [
+      ...currentLeagues(client.league),
+      ...(client.career[0] ? leagueLabels(client.career[0]) : []),
+    ]
       .map(labelKey)
       .filter(Boolean),
   );
   const byKey = new Map<string, string>();
-  for (const entry of client.career.slice(1)) {
-    const label = leagueLabel(entry);
+  for (const label of client.career.slice(1).flatMap(leagueLabels)) {
     const key = labelKey(label);
     if (key && !current.has(key) && !byKey.has(key)) {
       byKey.set(key, label);
@@ -152,12 +184,30 @@ export function nationalTeamTag(
  * order (ongoing first, then newest), so the current team leads.
  */
 export function groupNationalTeams(
-  periods: { country_code: string; team: string; from_year: number; to_year: number | null }[],
-): { key: string; country_code: string; team: string; current: boolean; years: string[] }[] {
-  const groups = new Map<string, { country_code: string; team: string; periods: typeof periods }>();
+  periods: {
+    country_code: string;
+    team: string;
+    from_year: number;
+    to_year: number | null;
+  }[],
+): {
+  key: string;
+  country_code: string;
+  team: string;
+  current: boolean;
+  years: string[];
+}[] {
+  const groups = new Map<
+    string,
+    { country_code: string; team: string; periods: typeof periods }
+  >();
   for (const period of periods) {
     const key = `${period.country_code}|${period.team.trim().toLowerCase()}`;
-    const group = groups.get(key) ?? { country_code: period.country_code, team: period.team, periods: [] };
+    const group = groups.get(key) ?? {
+      country_code: period.country_code,
+      team: period.team,
+      periods: [],
+    };
     group.periods.push(period);
     groups.set(key, group);
   }
@@ -170,4 +220,15 @@ export function groupNationalTeams(
       .sort((a, b) => a.from_year - b.from_year)
       .map(nationalTeamYears),
   }));
+}
+
+/** Shared-link text: `Guard · 5'9" (175 cm) · Argentina` (missing parts left out). */
+export function profileSummary(client: PublicRosterPlayer): string {
+  return [
+    positionLabel(client),
+    formatHeight(client.height_cm),
+    client.nationality,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
