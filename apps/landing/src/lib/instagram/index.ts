@@ -19,8 +19,8 @@ type MediaItem = {
 };
 
 const FIELDS = "id,caption,media_type,media_url,thumbnail_url,permalink";
-// ponytail: scans the latest 4 × 100 posts; older tagged posts drop off the feeds.
-const MAX_PAGES = 4;
+// ponytail: scans the latest 6 × 100 posts; older tagged posts drop off the feeds.
+const MAX_PAGES = 6;
 /** Instagram data is cached for an hour: fresh enough, far below the API rate limit. */
 const REVALIDATE_SECONDS = 3600;
 
