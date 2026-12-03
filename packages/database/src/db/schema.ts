@@ -19,7 +19,10 @@ import {
 
 export const clientKind = pgEnum("client_kind", ["player", "coach"]);
 
-export const clientVisibility = pgEnum("client_visibility", ["public", "private"]);
+export const clientVisibility = pgEnum("client_visibility", [
+  "public",
+  "private",
+]);
 
 export const contactRequestReason = pgEnum("contact_request_reason", [
   "seeking_representation",
@@ -92,6 +95,8 @@ export const clients = pgTable(
     instagramHashtag: text("instagram_hashtag"),
     /** Profile link (/roster/<slug>), from the name the first time the Client goes public; then fixed. */
     slug: text("slug").unique("clients_slug_key"),
+    /** Players only: shows in the landing's DTM Argentina tab instead of Worldwide. */
+    dtmArgentina: boolean("dtm_argentina").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -107,6 +112,10 @@ export const clients = pgTable(
         ${table.heightCm} IS NULL
         AND ${table.categoryId} IS NULL
       )`,
+    ),
+    check(
+      "clients_dtm_argentina_players_only",
+      sql`${table.kind} = 'player' OR NOT ${table.dtmArgentina}`,
     ),
   ],
 );
@@ -252,6 +261,7 @@ export const roster = pgView("roster").as((qb) =>
           AND client_career_entries.is_last
           AND client_career_entries.is_current
       )`.as("last_club_current"),
+      dtmArgentina: clients.dtmArgentina,
     })
     .from(clients)
     .leftJoin(categories, eq(clients.categoryId, categories.id))

@@ -12,7 +12,10 @@ import {
   GlobeSimpleIcon,
 } from "@phosphor-icons/react";
 
-import { setPlayerVisibilityAction } from "@/actions/players/setPlayerVisibility";
+import {
+  setPlayerDtmArgentinaAction,
+  setPlayerVisibilityAction,
+} from "@/actions/players/setPlayerVisibility";
 import { ProfileSection } from "@/components/clients/editor-layout";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -106,6 +109,22 @@ export function PlayerVisibilityCard({
     },
   });
 
+  const rosterTab = useAction(setPlayerDtmArgentinaAction, {
+    onSuccess: ({ input }) => {
+      toast.success(
+        input.dtmArgentina
+          ? "Player moved to DTM Argentina."
+          : "Player moved to Worldwide.",
+      );
+      router.refresh();
+    },
+    onError: ({ error }) => {
+      if (error.serverError) {
+        toast.error(error.serverError.message);
+      }
+    },
+  });
+
   return (
     <ProfileSection
       id="visibility"
@@ -133,6 +152,36 @@ export function PlayerVisibilityCard({
           muted
         />
       </div>
+      <fieldset className="mt-5 flex flex-col gap-2 border-t pt-4">
+        <legend className="float-left mb-1 text-sm font-medium">
+          Roster tab
+        </legend>
+        <p className="text-muted-foreground clear-left text-xs">
+          Which tab of the landing&apos;s Roster shows this player. A DTM
+          Argentina player shows only there, not in Worldwide.
+        </p>
+        {[
+          { value: false, label: "Worldwide" },
+          { value: true, label: "DTM Argentina" },
+        ].map((option) => (
+          <label
+            key={option.label}
+            className="flex w-fit cursor-pointer items-center gap-2 text-sm"
+          >
+            <input
+              type="radio"
+              name={`roster-tab-${player.id}`}
+              className="accent-primary size-4 cursor-pointer"
+              checked={player.dtmArgentina === option.value}
+              disabled={rosterTab.isExecuting}
+              onChange={() =>
+                rosterTab.execute({ id: player.id, dtmArgentina: option.value })
+              }
+            />
+            {option.label}
+          </label>
+        ))}
+      </fieldset>
       <div className="mt-5 border-t pt-4">
         <Button
           type="button"

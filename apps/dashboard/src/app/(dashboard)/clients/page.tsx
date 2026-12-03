@@ -43,6 +43,7 @@ export default async function Page({
     kind?: string;
     visibility?: string;
     category?: string;
+    tab?: string;
     sort?: string;
     view?: string;
   }>;
@@ -55,6 +56,8 @@ export default async function Page({
     sp.visibility === "public" || sp.visibility === "private"
       ? sp.visibility
       : undefined;
+  const rosterTab =
+    sp.tab === "worldwide" || sp.tab === "argentina" ? sp.tab : undefined;
   const grid = sp.view === "grid";
 
   const categories = await db.query.categories.findMany({
@@ -69,11 +72,12 @@ export default async function Page({
     kind,
     visibility,
     categoryId,
+    rosterTab,
     q: q || undefined,
     order: sp.sort === "oldest" ? "oldest" : "newest",
   });
   // Totals ignore the filters: every Client not in Trash.
-  const filtered = Boolean(kind || visibility || categoryId || q);
+  const filtered = Boolean(kind || visibility || categoryId || rosterTab || q);
   const all = filtered ? await listClients(db) : clients;
   const totals = [
     { label: "Total", value: all.length },
@@ -87,6 +91,10 @@ export default async function Page({
       label: "Private",
       value: all.filter((c) => c.visibility === "private").length,
     },
+    {
+      label: "DTM Argentina",
+      value: all.filter((c) => c.dtmArgentina).length,
+    },
   ];
 
   return (
@@ -97,14 +105,16 @@ export default async function Page({
           description="Players and Coaches the agency represents."
           actions={<CreateClientDialog />}
         />
-        <dl className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        <dl className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {totals.map((total, i) => (
             <div
               key={total.label}
               className={
                 i === 0
                   ? "bg-card ring-foreground/10 border-primary border-l-3 px-3 py-2 ring-1"
-                  : "bg-card ring-foreground/10 px-3 py-2 ring-1"
+                  : total.label === "DTM Argentina"
+                    ? "bg-secondary ring-primary/40 px-3 py-2 ring-1"
+                    : "bg-card ring-foreground/10 px-3 py-2 ring-1"
               }
             >
               <dt className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
@@ -149,6 +159,15 @@ export default async function Page({
                 value: category.id,
                 label: category.name,
               }))}
+            />
+            <ParamFilter
+              param="tab"
+              label="Roster tab"
+              allLabel="All"
+              options={[
+                { value: "worldwide", label: "Worldwide" },
+                { value: "argentina", label: "DTM Argentina" },
+              ]}
             />
             <ParamFilter
               param="sort"
@@ -200,6 +219,11 @@ export default async function Page({
                     >
                       {visibilityLabel(client.visibility)}
                     </span>
+                    {client.dtmArgentina ? (
+                      <span className="bg-secondary text-primary ring-primary/40 ring-1 absolute top-1.5 right-1.5 px-1.5 py-px text-[11px] font-medium">
+                        DTM Argentina
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex flex-col gap-0.5 px-2.5 py-2">
                     <span className="truncate text-[13px] font-medium">
@@ -231,6 +255,11 @@ export default async function Page({
                   ) : null}
                 </ItemContent>
                 <ItemActions>
+                  {client.dtmArgentina ? (
+                    <span className="bg-secondary text-primary ring-primary/40 ring-1 px-1.5 py-px text-[11px] font-medium">
+                      DTM Argentina
+                    </span>
+                  ) : null}
                   <ListRowMeta>{kindLabel(client.kind)}</ListRowMeta>
                   <ListRowMeta>
                     {visibilityLabel(client.visibility)}

@@ -56,7 +56,10 @@ export async function createClient(
  * Gives a Client its profile link (/roster/<slug>) from its name, once: later
  * renames keep the slug so shared links keep working. Repeated names get -2, -3.
  */
-export async function assignClientSlug(db: Database, id: string): Promise<void> {
+export async function assignClientSlug(
+  db: Database,
+  id: string,
+): Promise<void> {
   const client = await db.query.clients.findFirst({
     columns: { name: true, slug: true },
     where: eq(schema.clients.id, id),
@@ -89,6 +92,7 @@ export async function assignClientSlug(db: Database, id: string): Promise<void> 
 export type ClientListRow = ClientListItem & {
   presentationImageUrl: string | null;
   categoryName: string | null;
+  dtmArgentina: boolean;
 };
 
 export async function listClients(
@@ -97,6 +101,8 @@ export async function listClients(
     kind?: ClientKind;
     visibility?: ClientListItem["visibility"];
     categoryId?: string;
+    /** The landing tab: Players in Worldwide or in DTM Argentina. */
+    rosterTab?: "worldwide" | "argentina";
     q?: string;
     /** By date added; newest first unless "oldest". */
     order?: "newest" | "oldest";
@@ -111,6 +117,7 @@ export async function listClients(
       name: true,
       visibility: true,
       presentationImageUrl: true,
+      dtmArgentina: true,
     },
     with: { category: { columns: { name: true } } },
     where: and(
@@ -121,6 +128,12 @@ export async function listClients(
         : undefined,
       options.categoryId
         ? eq(schema.clients.categoryId, options.categoryId)
+        : undefined,
+      options.rosterTab
+        ? and(
+            eq(schema.clients.kind, "player"),
+            eq(schema.clients.dtmArgentina, options.rosterTab === "argentina"),
+          )
         : undefined,
       q ? ilike(schema.clients.name, `%${q}%`) : undefined,
     ),

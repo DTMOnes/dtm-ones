@@ -79,10 +79,44 @@ export type RosterCategory = {
   name: string;
 };
 
+/**
+ * The landing's roster tabs: Players in Worldwide or DTM Argentina (Staff's pick,
+ * exclusive), Coaches on their own.
+ */
+export const ROSTER_TABS = ["worldwide", "argentina", "coaches"] as const;
+export type RosterTab = (typeof ROSTER_TABS)[number];
+
+function tabFilter(tab: RosterTab) {
+  return tab === "coaches"
+    ? eq(roster.kind, "coach")
+    : and(
+        eq(roster.kind, "player"),
+        eq(roster.dtmArgentina, tab === "argentina"),
+      );
+}
+
+/** Tabs with at least one public Client, in ROSTER_TABS order. */
+export async function listPublicRosterTabs(db: Database): Promise<RosterTab[]> {
+  const rows = await db
+    .selectDistinct({ kind: roster.kind, dtmArgentina: roster.dtmArgentina })
+    .from(roster);
+  const tabs = new Set<RosterTab>(
+    rows.map((row) =>
+      row.kind === "coach"
+        ? "coaches"
+        : row.dtmArgentina
+          ? "argentina"
+          : "worldwide",
+    ),
+  );
+  return ROSTER_TABS.filter((tab) => tabs.has(tab));
+}
+
 export type ListPublicRosterPlayersParams = {
   q?: string;
   categoryIds?: string[];
   kind?: "player" | "coach";
+  tab?: RosterTab;
   limit?: number;
   offset?: number;
 };
@@ -123,6 +157,9 @@ export async function listPublicRosterPlayers(
 
   if (params.kind) {
     filters.push(eq(roster.kind, params.kind));
+  }
+  if (params.tab) {
+    filters.push(tabFilter(params.tab));
   }
 
   const trimmed = params.q?.trim() ?? "";
@@ -261,8 +298,10 @@ export async function getPublicRosterPlayer(
   };
 }
 
+/** Player positions in use; with a tab, only the ones its Players have. */
 export async function listPublicRosterCategories(
   db: Database,
+  tab?: RosterTab,
 ): Promise<RosterCategory[]> {
   const rows = await db
     .select({
@@ -270,7 +309,13 @@ export async function listPublicRosterCategories(
       name: roster.categoryName,
     })
     .from(roster)
-    .where(and(eq(roster.kind, "player"), isNotNull(roster.categoryId)))
+    .where(
+      and(
+        eq(roster.kind, "player"),
+        isNotNull(roster.categoryId),
+        tab ? tabFilter(tab) : undefined,
+      ),
+    )
     .groupBy(roster.categoryId, roster.categoryName)
     .orderBy(asc(roster.categoryName));
 

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useAction } from "next-safe-action/hooks";
 
+import type { RosterTab } from "@dtm/database";
+
 import Cards from "@/components/Cards";
 import { loadRosterAction } from "@/actions/roster";
 import type { PublicRosterPlayer } from "@/types/roster";
@@ -14,26 +16,28 @@ export default function Grid({
   hasMore,
   q,
   categoryIds,
-  kind,
+  tab,
   onClear,
 }: {
   clients: PublicRosterPlayer[];
   hasMore: boolean;
   q: string | undefined;
   categoryIds: string[];
-  kind: "coach" | undefined;
+  tab: RosterTab | undefined;
   onClear: () => void;
 }) {
   const [items, setItems] = useState(clients);
   const [more, setMore] = useState(hasMore);
   const { executeAsync, isExecuting } = useAction(loadRosterAction);
-  const hasFilters = Boolean(q) || categoryIds.length > 0 || Boolean(kind);
+  const hasFilters = Boolean(q) || categoryIds.length > 0;
 
   if (items.length === 0) {
     return (
       <div className={styles.empty}>
         <p className={styles.emptyTitle}>
-          {hasFilters ? "No clients match your search" : "The roster is empty right now"}
+          {hasFilters
+            ? "No clients match your search"
+            : "The roster is empty right now"}
         </p>
         {hasFilters ? (
           <button type="button" className="btn btn-ghost" onClick={onClear}>
@@ -63,7 +67,7 @@ export default function Grid({
               const result = await executeAsync({
                 q,
                 categoryIds,
-                kind,
+                tab,
                 offset: items.length,
               });
               const page = result?.data;

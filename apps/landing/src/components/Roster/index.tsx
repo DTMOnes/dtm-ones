@@ -7,7 +7,9 @@ import { useDebouncedCallback } from "use-debounce";
 import Grid from "@/components/Grid";
 import GridLoading from "@/components/Grid/Loading";
 import { SearchIcon } from "@/components/icons";
-import { COACHES_FILTER_ID } from "@/lib/roster/constants";
+import type { RosterTab } from "@dtm/database";
+
+import { ROSTER_TAB_LABELS } from "@/lib/roster/constants";
 import type { PublicRosterPlayer } from "@/types/roster";
 
 import styles from "./styles.module.scss";
@@ -16,21 +18,25 @@ type FilterItem = { id: string; name: string };
 
 const ALL_ID = "all";
 
-/** Position chips, name search and the card grid; filters live in the URL. */
+/** Tabs, position chips, name search and the card grid; all of it lives in the URL. */
 export default function Roster({
+  tabs,
+  tab,
   filters,
   clients,
   hasMore,
   q,
   categoryIds,
-  kind,
 }: {
+  /** Empty when fewer than two tabs have Clients: no tab bar then. */
+  tabs: RosterTab[];
+  tab: RosterTab | undefined;
+  /** Positions; none on the Coaches tab. */
   filters: FilterItem[];
   clients: PublicRosterPlayer[];
   hasMore: boolean;
   q: string | undefined;
   categoryIds: string[];
-  kind: "coach" | undefined;
 }) {
   const { replace } = useRouter();
   const pathname = usePathname();
@@ -57,43 +63,86 @@ export default function Roster({
   const setFilter = (id: string) => {
     const params = new URLSearchParams(searchParams);
     params.delete("c");
-    params.delete("kind");
-    if (id === COACHES_FILTER_ID) {
-      params.set("kind", COACHES_FILTER_ID);
-    } else if (id !== ALL_ID) {
+    if (id !== ALL_ID) {
       params.set("c", id);
     }
     navigate(params);
   };
 
-  const activeId = kind ?? categoryIds[0] ?? ALL_ID;
+  // Each tab has its own positions, so switching drops the chosen one.
+  const setTab = (next: RosterTab) => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("c");
+    params.delete("kind");
+    params.set("tab", next);
+    navigate(params);
+  };
+
+  const activeId = categoryIds[0] ?? ALL_ID;
   const chips = [{ id: ALL_ID, name: "All" }, ...filters];
 
   return (
     <>
-      <div className={styles.toolbar}>
-        <div className={styles.chipsRow}>
-          <span className={styles.chipsLabel} id="roster-filter-label">
-            Position
-          </span>
-          <div className={styles.chips} role="radiogroup" aria-labelledby="roster-filter-label">
-            {chips.map((chip) => {
-              const active = chip.id === activeId;
-              return (
-                <button
-                  key={chip.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  className={active ? `${styles.chip} ${styles.chipOn}` : styles.chip}
-                  onClick={() => setFilter(chip.id)}
-                >
-                  {chip.name}
-                </button>
-              );
-            })}
-          </div>
+      {tabs.length > 0 ? (
+        <div className={styles.tabs} role="tablist" aria-label="Roster">
+          {tabs.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={id === tab}
+              className={
+                id === tab ? `${styles.tab} ${styles.tabOn}` : styles.tab
+              }
+              onClick={() => setTab(id)}
+            >
+              {ROSTER_TAB_LABELS[id]}
+            </button>
+          ))}
         </div>
+      ) : null}
+      {tab === "argentina" && tabs.length > 0 ? (
+        <p className={styles.tabNote}>
+          Players from around the world, competing in Argentina this season.
+        </p>
+      ) : null}
+      <div
+        className={
+          tabs.length > 0
+            ? `${styles.toolbar} ${styles.toolbarTabs}`
+            : styles.toolbar
+        }
+      >
+        {filters.length > 0 ? (
+          <div className={styles.chipsRow}>
+            <span className={styles.chipsLabel} id="roster-filter-label">
+              Position
+            </span>
+            <div
+              className={styles.chips}
+              role="radiogroup"
+              aria-labelledby="roster-filter-label"
+            >
+              {chips.map((chip) => {
+                const active = chip.id === activeId;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={
+                      active ? `${styles.chip} ${styles.chipOn}` : styles.chip
+                    }
+                    onClick={() => setFilter(chip.id)}
+                  >
+                    {chip.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
         <label className={styles.search}>
           <SearchIcon />
           <input
@@ -113,15 +162,15 @@ export default function Roster({
         <GridLoading />
       ) : (
         <Grid
-          key={`${q ?? ""}:${kind ?? ""}:${categoryIds.join(",")}`}
+          key={`${q ?? ""}:${tab ?? ""}:${categoryIds.join(",")}`}
           clients={clients}
           hasMore={hasMore}
           q={q}
           categoryIds={categoryIds}
-          kind={kind}
+          tab={tab}
           onClear={() => {
             setQuery("");
-            navigate(new URLSearchParams());
+            navigate(new URLSearchParams(tab ? { tab } : {}));
           }}
         />
       )}
