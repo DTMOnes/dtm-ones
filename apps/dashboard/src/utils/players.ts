@@ -46,6 +46,8 @@ type PlayerCompletenessInput = {
   categoryId: string | null;
   presentationImageUrl: string | null;
   eurobasketLink: string | null;
+  /** DTM Argentina Players may go without a Eurobasket link. */
+  dtmArgentina?: boolean;
   gallery: { length: number };
   videos: { length: number };
 };
@@ -63,7 +65,14 @@ export function playerCompletenessChecks(
       label: "Presentation image",
       met: Boolean(player.presentationImageUrl),
     },
-    { label: "Eurobasket link", met: Boolean(player.eurobasketLink?.trim()) },
+    ...(player.dtmArgentina
+      ? []
+      : [
+          {
+            label: "Eurobasket link",
+            met: Boolean(player.eurobasketLink?.trim()),
+          },
+        ]),
     { label: "Gallery image", met: player.gallery.length > 0 },
     { label: "Video", met: player.videos.length > 0 },
   ];
@@ -236,6 +245,7 @@ export async function updatePlayer(
       patch.eurobasketLink === undefined
         ? existing.eurobasketLink
         : patch.eurobasketLink,
+    dtmArgentina: existing.dtmArgentina,
     gallery: existing.gallery,
     videos: existing.videos,
   };
@@ -295,6 +305,17 @@ export async function setPlayerDtmArgentina(
   id: string,
   dtmArgentina: boolean,
 ): Promise<void> {
+  // Worldwide needs the Eurobasket link, so a public Player can't leave DTM Argentina without it.
+  const existing = await getPlayer(db, id);
+  if (
+    existing?.visibility === "public" &&
+    !isPlayerComplete({ ...existing, dtmArgentina })
+  ) {
+    throw new ConflictError(
+      "Add the Eurobasket link before moving this public Player to Worldwide.",
+    );
+  }
+
   const [row] = await db
     .update(schema.clients)
     .set({ dtmArgentina, updatedAt: new Date() })

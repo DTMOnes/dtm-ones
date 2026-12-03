@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  playerCompletenessChecks,
-  playerCompletenessGaps,
-} from "./players";
+import { playerCompletenessChecks, playerCompletenessGaps } from "./players";
 
 const complete = {
   name: "Manu Ginobili",
@@ -43,8 +40,18 @@ test("playerCompletenessChecks marks missing fields as unmet", () => {
 
 test("playerCompletenessGaps is the unmet labels", () => {
   assert.deepEqual(playerCompletenessGaps(complete), []);
+  assert.deepEqual(playerCompletenessGaps({ ...complete, categoryId: null }), [
+    "Category",
+  ]);
+});
+
+test("a DTM Argentina Player needs no Eurobasket link", () => {
+  const noLink = { ...complete, eurobasketLink: null };
   assert.deepEqual(
-    playerCompletenessGaps({ ...complete, categoryId: null }),
-    ["Category"],
+    playerCompletenessGaps({ ...noLink, dtmArgentina: true }),
+    [],
   );
+  assert.deepEqual(playerCompletenessGaps({ ...noLink, dtmArgentina: false }), [
+    "Eurobasket link",
+  ]);
 });

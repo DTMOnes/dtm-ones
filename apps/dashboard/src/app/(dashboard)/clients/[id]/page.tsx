@@ -105,7 +105,7 @@ export default async function Page({
                       label: "Basketball",
                       done:
                         Boolean(player.categoryId) &&
-                        filled(player.eurobasketLink),
+                        (player.dtmArgentina || filled(player.eurobasketLink)),
                     },
                     {
                       id: "about",
