@@ -145,6 +145,19 @@ body::-webkit-scrollbar {
   display: none;
 }
 
+/*
+ * Computers (mouse or trackpad): a thin white bar. Phones keep none. The gutter is
+ * always reserved, so pages don't shift when the bar comes and goes (short pages,
+ * the menu locking scroll).
+ */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-white) transparent;
+    scrollbar-gutter: stable;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--sky-300);
   outline-offset: 2px;

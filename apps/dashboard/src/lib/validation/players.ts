@@ -35,9 +35,18 @@ const optionalText = z.preprocess(
   z.string().trim().nullable(),
 );
 
+/** Staff types DD-MM-YYYY (or with / or .); the database keeps YYYY-MM-DD. */
 const optionalDate = z.preprocess(
-  (value) => (value === "" || value === undefined ? null : value),
-  z.iso.date("Use the format YYYY-MM-DD.").nullable(),
+  (value) => {
+    if (typeof value !== "string") return value ?? null;
+    const text = value.trim();
+    if (text === "") return null;
+    const match = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+    return match
+      ? `${match[3]}-${match[2]!.padStart(2, "0")}-${match[1]!.padStart(2, "0")}`
+      : text;
+  },
+  z.iso.date("Use the format DD-MM-YYYY.").nullable(),
 );
 
 const optionalStat = z.preprocess((value) => {
