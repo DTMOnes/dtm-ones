@@ -12,6 +12,50 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Worldwide / DTM Argentina / Coaches, above the toolbar. No counts: the landing never says how many. */
+.tabs {
+  display: flex;
+  gap: 32px;
+  margin: 40px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  @include type.label(13px, 0.16em);
+  flex: none;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--color-white);
+  }
+}
+
+.tabOn,
+.tabOn:hover {
+  border-bottom-color: var(--red-500);
+  color: var(--color-white);
+}
+
+.tabNote {
+  margin: 16px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* Under the tabs the toolbar loses its top margin and line: the tab bar has one. */
+.toolbarTabs {
+  margin-top: 0;
+  border-top: 0;
+}
+
 .chipsRow {
   display: flex;
   flex-wrap: wrap;
@@ -114,5 +158,14 @@
 
   .search {
     width: 100%;
+  }
+
+  /* Tabs scroll sideways too, edge to edge. */
+  .tabs {
+    gap: 24px;
+    margin: 28px calc(var(--gutter) * -1) 0;
+    padding: 0 var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }

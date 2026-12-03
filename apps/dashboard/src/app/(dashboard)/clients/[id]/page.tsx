@@ -48,18 +48,19 @@ export default async function Page({
   }
 
   if (row.kind === "player") {
-    const [player, categories, { career, awards }, nationalTeams] = await Promise.all([
-      getPlayer(db, id),
-      db.query.categories.findMany({
-        columns: {
-          id: true,
-          name: true,
-        },
-        orderBy: [asc(schema.categories.name)],
-      }),
-      getClientCareer(db, id),
-      listNationalTeams(db, id),
-    ]);
+    const [player, categories, { career, awards }, nationalTeams] =
+      await Promise.all([
+        getPlayer(db, id),
+        db.query.categories.findMany({
+          columns: {
+            id: true,
+            name: true,
+          },
+          orderBy: [asc(schema.categories.name)],
+        }),
+        getClientCareer(db, id),
+        listNationalTeams(db, id),
+      ]);
 
     if (!player) {
       notFound();
@@ -74,6 +75,7 @@ export default async function Page({
           name={clientDisplayName("player", player.name)}
           kind="Player"
           isPublic={isPublic}
+          dtmArgentina={player.dtmArgentina}
           missing={checks.filter((check) => !check.met).length}
           progress={{
             done: checks.filter((check) => check.met).length,
@@ -118,7 +120,11 @@ export default async function Page({
                       label: "Statistics",
                       done: filled(player.seasonStats?.season),
                     },
-                    { id: "career", label: "Career", done: career.some((entry) => entry.isLast) },
+                    {
+                      id: "career",
+                      label: "Career",
+                      done: career.some((entry) => entry.isLast),
+                    },
                     { id: "awards", label: "Titles", done: awards.length > 0 },
                     { id: "visibility", label: "Visibility", done: isPublic },
                   ]}
@@ -133,7 +139,11 @@ export default async function Page({
                 firstNumber={5}
                 nationalTeams={nationalTeams}
               />
-              <PlayerVisibilityCard player={player} checks={checks} number={7} />
+              <PlayerVisibilityCard
+                player={player}
+                checks={checks}
+                number={7}
+              />
               <RemoveToTrashCard clientId={player.id} kind="player" />
             </EditorLayout>
           }
@@ -180,15 +190,18 @@ export default async function Page({
                   {
                     id: "basketball",
                     label: "Basketball",
-                    done:
-                      filled(coach.eurobasketLink),
+                    done: filled(coach.eurobasketLink),
                   },
                   {
                     id: "about",
                     label: "About",
                     done: filled(coach.bio) && filled(coach.instagramHashtag),
                   },
-                  { id: "career", label: "Career", done: career.some((entry) => entry.isLast) },
+                  {
+                    id: "career",
+                    label: "Career",
+                    done: career.some((entry) => entry.isLast),
+                  },
                   { id: "awards", label: "Titles", done: awards.length > 0 },
                   { id: "visibility", label: "Visibility", done: isPublic },
                 ]}

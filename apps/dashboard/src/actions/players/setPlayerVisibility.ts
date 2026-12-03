@@ -4,8 +4,11 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/lib/db";
 import { staffActionClient } from "@/lib/safe-action";
-import { setPlayerVisibilitySchema } from "@/lib/validation/players";
-import { setPlayerVisibility } from "@/utils/players";
+import {
+  setPlayerDtmArgentinaSchema,
+  setPlayerVisibilitySchema,
+} from "@/lib/validation/players";
+import { setPlayerDtmArgentina, setPlayerVisibility } from "@/utils/players";
 
 export const setPlayerVisibilityAction = staffActionClient
   .metadata({ actionName: "setPlayerVisibility" })
@@ -21,4 +24,16 @@ export const setPlayerVisibilityAction = staffActionClient
     revalidatePath(`/clients/${parsedInput.id}`);
 
     return { ok: true as const, player };
+  });
+
+export const setPlayerDtmArgentinaAction = staffActionClient
+  .metadata({ actionName: "setPlayerDtmArgentina" })
+  .inputSchema(setPlayerDtmArgentinaSchema)
+  .action(async ({ parsedInput }) => {
+    await setPlayerDtmArgentina(db, parsedInput.id, parsedInput.dtmArgentina);
+
+    revalidatePath("/clients");
+    revalidatePath(`/clients/${parsedInput.id}`);
+
+    return { ok: true as const };
   });

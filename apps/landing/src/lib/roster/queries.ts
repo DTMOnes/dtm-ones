@@ -4,7 +4,9 @@ import {
   getPublicRosterPlayer as getRosterPlayer,
   listPublicRosterCategories as listRosterCategories,
   listPublicRosterPlayers as listRosterPlayers,
+  listPublicRosterTabs as listRosterTabs,
   type ListPublicRosterPlayersParams,
+  type RosterTab,
   type RosterCategory,
   type RosterPlayer,
 } from "@dtm/database";
@@ -13,10 +15,7 @@ import { sortAwardsByYear } from "@dtm/database/career";
 import { db } from "@/lib/db";
 import { ROSTER_PAGE_SIZE } from "@/lib/roster/constants";
 import { sortCareer } from "@/utils/player-display";
-import type {
-  PublicRosterCategory,
-  PublicRosterPlayer,
-} from "@/types/roster";
+import type { PublicRosterCategory, PublicRosterPlayer } from "@/types/roster";
 
 export type { ListPublicRosterPlayersParams };
 
@@ -119,10 +118,16 @@ export async function listPublicRosterPlayers(
   };
 }
 
-export const listPublicRosterCategories = cache(async (): Promise<
-  PublicRosterCategory[]
-> => {
+export const listPublicRosterCategories = cache(
+  async (tab?: RosterTab): Promise<PublicRosterCategory[]> => {
+    await connection();
+    const categories = await listRosterCategories(db, tab);
+    return categories.map(toPublicCategory);
+  },
+);
+
+/** The /players tabs that have public Clients. */
+export const listPublicRosterTabs = cache(async (): Promise<RosterTab[]> => {
   await connection();
-  const categories = await listRosterCategories(db);
-  return categories.map(toPublicCategory);
+  return listRosterTabs(db);
 });

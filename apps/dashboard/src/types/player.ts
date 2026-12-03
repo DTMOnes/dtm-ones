@@ -30,6 +30,8 @@ export type Player = {
   strengths: string[] | null;
   seasonStats: SeasonStats | null;
   instagramHashtag: string | null;
+  /** Shows in the landing's DTM Argentina tab instead of Worldwide. */
+  dtmArgentina: boolean;
 };
 
 export type PlayerDetail = Player & {

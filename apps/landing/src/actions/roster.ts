@@ -18,7 +18,7 @@ export const loadRosterAction = actionClient
     return listPublicRosterPlayers({
       q: parsedInput.q,
       categoryIds: parsedInput.categoryIds,
-      kind: parsedInput.kind,
+      tab: parsedInput.tab,
       limit: ROSTER_PAGE_SIZE,
       offset: parsedInput.offset,
     });

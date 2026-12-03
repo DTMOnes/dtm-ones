@@ -36,18 +36,15 @@ const optionalText = z.preprocess(
 );
 
 /** Staff types DD-MM-YYYY (or with / or .); the database keeps YYYY-MM-DD. */
-const optionalDate = z.preprocess(
-  (value) => {
-    if (typeof value !== "string") return value ?? null;
-    const text = value.trim();
-    if (text === "") return null;
-    const match = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
-    return match
-      ? `${match[3]}-${match[2]!.padStart(2, "0")}-${match[1]!.padStart(2, "0")}`
-      : text;
-  },
-  z.iso.date("Use the format DD-MM-YYYY.").nullable(),
-);
+const optionalDate = z.preprocess((value) => {
+  if (typeof value !== "string") return value ?? null;
+  const text = value.trim();
+  if (text === "") return null;
+  const match = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  return match
+    ? `${match[3]}-${match[2]!.padStart(2, "0")}-${match[1]!.padStart(2, "0")}`
+    : text;
+}, z.iso.date("Use the format DD-MM-YYYY.").nullable());
 
 const optionalStat = z.preprocess((value) => {
   if (value == null || value === "") {
@@ -141,6 +138,11 @@ export const updatePlayerSchema = z.object({
 export const setPlayerVisibilitySchema = z.object({
   id: z.uuid(),
   visibility: z.enum(["public", "private"]),
+});
+
+export const setPlayerDtmArgentinaSchema = z.object({
+  id: z.uuid(),
+  dtmArgentina: z.boolean(),
 });
 
 export const addPlayerVideoSchema = z.object({

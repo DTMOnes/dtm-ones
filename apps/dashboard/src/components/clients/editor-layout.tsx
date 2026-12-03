@@ -18,12 +18,15 @@ export function ProfileHeader({
   name,
   kind,
   isPublic,
+  dtmArgentina = false,
   missing,
   progress,
 }: {
   name: string;
   kind: "Player" | "Coach";
   isPublic: boolean;
+  /** Players in the landing's DTM Argentina tab get a chip. */
+  dtmArgentina?: boolean;
   missing: number;
   progress?: { done: number; total: number };
 }) {
@@ -47,7 +50,9 @@ export function ProfileHeader({
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h1 className="text-2xl break-words">{name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span className="bg-secondary text-primary px-2 py-0.5">{kind}</span>
+            <span className="bg-secondary text-primary px-2 py-0.5">
+              {kind}
+            </span>
             <span
               className={cn(
                 "px-2 py-0.5",
@@ -58,6 +63,11 @@ export function ProfileHeader({
             >
               {isPublic ? "Public" : "Private"}
             </span>
+            {dtmArgentina ? (
+              <span className="bg-secondary text-primary ring-primary/40 ring-1 px-2 py-0.5">
+                DTM Argentina
+              </span>
+            ) : null}
           </div>
         </div>
         <a

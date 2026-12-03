@@ -118,6 +118,7 @@ export async function getPlayer(
       strengths: true,
       seasonStats: true,
       instagramHashtag: true,
+      dtmArgentina: true,
     },
     where: and(
       eq(schema.clients.id, id),
@@ -286,6 +287,29 @@ export async function updatePlayer(
   }
 
   return player;
+}
+
+/** The landing tab: DTM Argentina (only there) or Worldwide. */
+export async function setPlayerDtmArgentina(
+  db: Database,
+  id: string,
+  dtmArgentina: boolean,
+): Promise<void> {
+  const [row] = await db
+    .update(schema.clients)
+    .set({ dtmArgentina, updatedAt: new Date() })
+    .where(
+      and(
+        eq(schema.clients.id, id),
+        eq(schema.clients.kind, "player"),
+        isNull(schema.clients.trashedAt),
+      ),
+    )
+    .returning({ id: schema.clients.id });
+
+  if (!row) {
+    throw new NotFoundError("Player");
+  }
 }
 
 export async function setPlayerVisibility(
