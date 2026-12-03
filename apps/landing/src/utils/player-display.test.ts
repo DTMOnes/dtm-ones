@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { PublicRosterPlayer } from "@/types/roster";
 
 import {
-  ageFrom,
+  formatBirthDate,
   formatHeight,
   formatLeague,
   formatStat,
@@ -16,7 +16,10 @@ import {
 } from "./player-display";
 
 test("splitName keeps the surname apart from the first names", () => {
-  assert.deepEqual(splitName("Cli'Ron Hornbeak"), { first: "Cli'Ron", last: "Hornbeak" });
+  assert.deepEqual(splitName("Cli'Ron Hornbeak"), {
+    first: "Cli'Ron",
+    last: "Hornbeak",
+  });
   assert.deepEqual(splitName("Joaquin Gomez Del Conte"), {
     first: "Joaquin Gomez Del",
     last: "Conte",
@@ -29,11 +32,9 @@ test("formatHeight shows feet and centimetres", () => {
   assert.equal(formatHeight(null), null);
 });
 
-test("ageFrom counts the birthday only once it has passed", () => {
-  const now = new Date(2026, 9, 18);
-  assert.equal(ageFrom("2000-10-18", now), 26);
-  assert.equal(ageFrom("2000-10-19", now), 25);
-  assert.equal(ageFrom(null, now), null);
+test("formatBirthDate shows DD-MM-YYYY", () => {
+  assert.equal(formatBirthDate("2000-10-18"), "18-10-2000");
+  assert.equal(formatBirthDate(null), null);
 });
 
 test("formatStat rounds to one decimal and marks missing values", () => {
@@ -79,7 +80,11 @@ test("pickFeatured keeps the fixed order and fills a gap when one is hidden", ()
   );
   // "g" is no longer public: the next public player takes the fifth slot.
   assert.deepEqual(
-    pickFeatured(list.filter((x) => x.id !== "g"), ["e", "a", "g"], 5).map((x) => x.id),
+    pickFeatured(
+      list.filter((x) => x.id !== "g"),
+      ["e", "a", "g"],
+      5,
+    ).map((x) => x.id),
     ["e", "a", "b", "c", "d"],
   );
 });
@@ -88,14 +93,56 @@ test("previousLeagues lists earlier leagues once, without the current one", () =
   const client = {
     league: "LNBP - Mexico",
     career: [
-      { id: "1", season: "2026/2027", club: "Soles", league: "LNBP", country: "Mexico" },
-      { id: "2", season: "2025/2026", club: "Quimsa", league: "La Liga", country: "Argentina" },
-      { id: "3", season: "2024/2025", club: "Ironi", league: "Winner League", country: "Israel" },
-      { id: "4", season: "2023/2024", club: "Mets", league: "BSN", country: "Puerto Rico" },
-      { id: "5", season: "2022/2023", club: "Ironi", league: "Winner League", country: "Israel" },
-      { id: "6", season: "2020/2021", club: "Aguacateros", league: "LNBP", country: "Mexico" },
+      {
+        id: "1",
+        season: "2026/2027",
+        club: "Soles",
+        league: "LNBP",
+        country: "Mexico",
+      },
+      {
+        id: "2",
+        season: "2025/2026",
+        club: "Quimsa",
+        league: "La Liga",
+        country: "Argentina",
+      },
+      {
+        id: "3",
+        season: "2024/2025",
+        club: "Ironi",
+        league: "Winner League",
+        country: "Israel",
+      },
+      {
+        id: "4",
+        season: "2023/2024",
+        club: "Mets",
+        league: "BSN",
+        country: "Puerto Rico",
+      },
+      {
+        id: "5",
+        season: "2022/2023",
+        club: "Ironi",
+        league: "Winner League",
+        country: "Israel",
+      },
+      {
+        id: "6",
+        season: "2020/2021",
+        club: "Aguacateros",
+        league: "LNBP",
+        country: "Mexico",
+      },
       { id: "7", season: "2019", club: "No data", league: null, country: null },
-      { id: "8", season: "2018", club: "Flamengo", league: null, country: "Brazil" },
+      {
+        id: "8",
+        season: "2018",
+        club: "Flamengo",
+        league: null,
+        country: "Brazil",
+      },
     ],
   } as PublicRosterPlayer;
 

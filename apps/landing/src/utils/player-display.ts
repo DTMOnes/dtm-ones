@@ -20,18 +20,10 @@ export function formatHeight(cm: number | null): string | null {
   return `${feet}'${totalInches % 12}" (${cm} cm)`;
 }
 
-/** Whole years between an ISO birth date and `now`. */
-export function ageFrom(
-  birthDate: string | null,
-  now = new Date(),
-): number | null {
-  if (!birthDate) return null;
-  const [year, month, day] = birthDate.split("-").map(Number);
-  if (!year || !month || !day) return null;
-  const hadBirthday =
-    now.getMonth() + 1 > month ||
-    (now.getMonth() + 1 === month && now.getDate() >= day);
-  return now.getFullYear() - year - (hadBirthday ? 0 : 1);
+/** ISO `2000-10-18` → `18-10-2000`. */
+export function formatBirthDate(birthDate: string | null): string | null {
+  const match = birthDate?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : null;
 }
 
 export function positionLabel(client: PublicRosterPlayer): string | null {

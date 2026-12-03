@@ -10,9 +10,12 @@ import {
 } from "@/components/icons";
 import { socials } from "@/config/site";
 import type { NewsPost } from "@/types/roster";
-import type { PublicRosterPlayer, PublicRosterSeasonStats } from "@/types/roster";
+import type {
+  PublicRosterPlayer,
+  PublicRosterSeasonStats,
+} from "@/types/roster";
 import {
-  ageFrom,
+  formatBirthDate,
   formatHeight,
   currentLeagues,
   formatStat,
@@ -71,7 +74,7 @@ export default function Profile({
   const { first, last } = splitName(client.full_name);
   const position = positionLabel(client);
   const height = formatHeight(client.height_cm);
-  const age = ageFrom(client.birth_date);
+  const birthDate = formatBirthDate(client.birth_date);
   const prevLeagues = previousLeagues(client);
   const stats = client.season_stats;
   const statItems = stats
@@ -104,7 +107,10 @@ export default function Profile({
               <span className={styles.photoFrame} aria-hidden />
               <div className={styles.photo}>
                 {client.presentation_image_url ? (
-                  <ProfilePhoto src={client.presentation_image_url} name={client.full_name} />
+                  <ProfilePhoto
+                    src={client.presentation_image_url}
+                    name={client.full_name}
+                  />
                 ) : null}
               </div>
             </div>
@@ -115,31 +121,63 @@ export default function Profile({
                   <span className="sr-only">{first} </span>
                   {last}
                 </h1>
-                {position ? <span className={styles.position}>{position}</span> : null}
+                {position ? (
+                  <span className={styles.position}>{position}</span>
+                ) : null}
               </div>
             </div>
             <div className={styles.details}>
               <ul className={styles.meta}>
                 {height ? (
                   <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
                       <path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" />
                     </svg>
                     <span className={styles.metaStrong}>{height}</span>
                   </li>
                 ) : null}
-                {age != null ? (
+                {birthDate ? (
                   <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
                       <rect x="4" y="5" width="16" height="15" rx="1" />
                       <path d="M4 10h16M9 3v4M15 3v4" />
                     </svg>
-                    {age} yrs
+                    {birthDate}
                   </li>
                 ) : null}
                 {client.nationality ? (
                   <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
                       <circle cx="12" cy="12" r="9" />
                       <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
                     </svg>
@@ -150,23 +188,30 @@ export default function Profile({
               <ul className={styles.tags}>
                 {nationalTag ? (
                   <li className={`${styles.tag} ${styles.tagNational}`}>
-                    <Flag code={client.national_teams[0]!.country_code} size={14} />
+                    <Flag
+                      code={client.national_teams[0]!.country_code}
+                      size={14}
+                    />
                     {nationalTag}
                   </li>
                 ) : null}
                 {(client.league
-                    ? currentLeagues(client.league)
-                    : client.last_club
-                      ? [client.last_club]
-                      : []
-                  ).map((label) => (
-                    <li
-                      key={label}
-                      className={currentId ? `${styles.tag} ${styles.tagCurrent}` : styles.tag}
-                    >
-                      {label}
-                    </li>
-                  ))}
+                  ? currentLeagues(client.league)
+                  : client.last_club
+                    ? [client.last_club]
+                    : []
+                ).map((label) => (
+                  <li
+                    key={label}
+                    className={
+                      currentId
+                        ? `${styles.tag} ${styles.tagCurrent}`
+                        : styles.tag
+                    }
+                  >
+                    {label}
+                  </li>
+                ))}
                 {prevLeagues.map((league) => (
                   <li key={league} className={styles.tag}>
                     {league}
@@ -205,13 +250,14 @@ export default function Profile({
               {client.bio?.trim() ? (
                 <div>
                   <h2 className="kicker">About</h2>
-                  {client.bio
-                    .split(/\n\s*\n/)
-                    .map((paragraph, index) => (
-                      <p key={index} className={index === 0 ? styles.lead : styles.copy}>
-                        {paragraph.trim()}
-                      </p>
-                    ))}
+                  {client.bio.split(/\n\s*\n/).map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className={index === 0 ? styles.lead : styles.copy}
+                    >
+                      {paragraph.trim()}
+                    </p>
+                  ))}
                 </div>
               ) : null}
               {client.strengths.length > 0 ? (
@@ -235,7 +281,10 @@ export default function Profile({
               </h2>
               <dl className={styles.statGrid}>
                 {statItems.map(({ key, label, percent }, index) => (
-                  <div key={key} className={index === 0 ? styles.statLead : undefined}>
+                  <div
+                    key={key}
+                    className={index === 0 ? styles.statLead : undefined}
+                  >
                     <dt>{label}</dt>
                     <dd>{formatStat(stats[key], percent)}</dd>
                   </div>
@@ -254,57 +303,73 @@ export default function Profile({
                     <div className={styles.national}>
                       <p className={styles.nationalKicker}>National team</p>
                       <ul className={styles.nationalList}>
-                        {groupNationalTeams(client.national_teams).map((group) => (
-                          <li key={group.key}>
-                            <div className={styles.clubRow}>
-                              <span className={styles.nationalName}>
-                                <Flag code={group.country_code} size={24} />
-                                <span className={styles.nationalTeam}>{group.team}</span>
-                              </span>
-                              {group.current ? (
-                                <span className={styles.currentBadge}>Current</span>
-                              ) : null}
-                            </div>
-                            <p className={styles.nationalYears}>
-                              {group.years.map((years, index) => (
-                                <span key={years}>
-                                  {index > 0 ? " · " : null}
-                                  <span className={styles.nationalPeriod}>{years}</span>
+                        {groupNationalTeams(client.national_teams).map(
+                          (group) => (
+                            <li key={group.key}>
+                              <div className={styles.clubRow}>
+                                <span className={styles.nationalName}>
+                                  <Flag code={group.country_code} size={24} />
+                                  <span className={styles.nationalTeam}>
+                                    {group.team}
+                                  </span>
                                 </span>
-                              ))}
-                            </p>
-                          </li>
-                        ))}
+                                {group.current ? (
+                                  <span className={styles.currentBadge}>
+                                    Current
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className={styles.nationalYears}>
+                                {group.years.map((years, index) => (
+                                  <span key={years}>
+                                    {index > 0 ? " · " : null}
+                                    <span className={styles.nationalPeriod}>
+                                      {years}
+                                    </span>
+                                  </span>
+                                ))}
+                              </p>
+                            </li>
+                          ),
+                        )}
                       </ul>
                     </div>
                   ) : null}
                   {/* Eight clubs at first; "See more" adds four at a time. */}
                   {client.career.length > 0 ? (
-                  <ShowMore
-                    list="ol"
-                    className={styles.timeline}
-                    items={client.career.map((entry) => (
-                      <li
-                        key={entry.id}
-                        className={entry.id === currentId ? styles.timelineCurrent : undefined}
-                      >
-                        <span className={styles.season}>{entry.season}</span>
-                        <div>
-                          <div className={styles.clubRow}>
-                            <span className={styles.club}>{entry.club}</span>
-                            {entry.id === currentId ? (
-                              <span className={styles.currentBadge}>Current</span>
+                    <ShowMore
+                      list="ol"
+                      className={styles.timeline}
+                      items={client.career.map((entry) => (
+                        <li
+                          key={entry.id}
+                          className={
+                            entry.id === currentId
+                              ? styles.timelineCurrent
+                              : undefined
+                          }
+                        >
+                          <span className={styles.season}>{entry.season}</span>
+                          <div>
+                            <div className={styles.clubRow}>
+                              <span className={styles.club}>{entry.club}</span>
+                              {entry.id === currentId ? (
+                                <span className={styles.currentBadge}>
+                                  Current
+                                </span>
+                              ) : null}
+                            </div>
+                            {entry.league || entry.country ? (
+                              <p className={styles.clubMeta}>
+                                {[...splitLeagues(entry.league), entry.country]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
                             ) : null}
                           </div>
-                          {entry.league || entry.country ? (
-                            <p className={styles.clubMeta}>
-                              {[...splitLeagues(entry.league), entry.country].filter(Boolean).join(" · ")}
-                            </p>
-                          ) : null}
-                        </div>
-                      </li>
-                    ))}
-                  />
+                        </li>
+                      ))}
+                    />
                   ) : null}
                 </div>
               ) : null}
@@ -331,7 +396,9 @@ export default function Profile({
                             <TrophyIcon />
                           )}
                           <span className="sr-only">
-                            {award.kind === "individual" ? "Individual award" : "Team title"}
+                            {award.kind === "individual"
+                              ? "Individual award"
+                              : "Team title"}
                           </span>
                         </span>
                         <div>
@@ -401,7 +468,6 @@ export default function Profile({
               <Gallery images={client.gallery_images} name={client.full_name} />
             </section>
           ) : null}
-
         </article>
 
         <div className={styles.contact}>
