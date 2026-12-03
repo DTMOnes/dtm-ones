@@ -80,7 +80,8 @@ export function EditPlayerForm({
       heightCm: player.heightCm == null ? "" : String(player.heightCm),
       categoryId: player.categoryId ?? "",
       eurobasketLink: player.eurobasketLink ?? "",
-      birthDate: player.birthDate ?? "",
+      // Stored YYYY-MM-DD, shown DD-MM-YYYY.
+      birthDate: player.birthDate?.split("-").reverse().join("-") ?? "",
       bio: player.bio ?? "",
       strengths: (player.strengths ?? []).join("\n"),
       instagramHashtag: player.instagramHashtag ?? "",
@@ -138,8 +139,8 @@ export function EditPlayerForm({
               />
               <TextField
                 name="birthDate"
-                label="Birth date (YYYY-MM-DD)"
-                placeholder="YYYY-MM-DD"
+                label="Birth date (DD-MM-YYYY)"
+                placeholder="DD-MM-YYYY"
                 disabled={isExecuting}
               />
               <TextField

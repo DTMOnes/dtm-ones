@@ -133,3 +133,21 @@ test("Instagram hashtag drops the # and rejects spaces", () => {
     false,
   );
 });
+
+test("update Player takes the birth date as DD-MM-YYYY and stores YYYY-MM-DD", () => {
+  const parse = (birthDate: string) =>
+    updatePlayerSchema.safeParse({
+      id: "00000000-0000-4000-8000-000000000001",
+      name: "Manu Ginobili",
+      nationality: "Argentina",
+      birthDate,
+    });
+
+  const ok = parse("28-07-1977");
+  assert.equal(ok.success && ok.data.birthDate, "1977-07-28");
+  const short = parse("5/3/1994");
+  assert.equal(short.success && short.data.birthDate, "1994-03-05");
+  assert.equal(parse("31-02-1990").success, false);
+  assert.equal(parse("1977-07-28").success, true);
+  assert.equal(parse("July 28").success, false);
+});
