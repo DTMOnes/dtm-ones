@@ -101,11 +101,6 @@ export default function Roster({
           ))}
         </div>
       ) : null}
-      {tab === "argentina" && tabs.length > 0 ? (
-        <p className={styles.tabNote}>
-          Players from around the world, competing in Argentina this season.
-        </p>
-      ) : null}
       <div
         className={
           tabs.length > 0
