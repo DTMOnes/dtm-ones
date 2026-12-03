@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
-import { Anton, Montserrat } from "next/font/google";
+import type { CSSProperties } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { anton, montserrat } from "./fonts/fonts";
 
 // Components
 import NavigationProgress from "@/components/NavigationProgress";
 import SiteHeader from "@/components/Header/SiteHeader";
 import Footer from "@/components/Footer";
-
-const anton = Anton({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-anton",
-});
-
-const montserrat = Montserrat({
-  weight: ["400", "500", "600", "700", "800", "900"],
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-});
 
 const siteDescription =
   "Basketball talent agency built on 25 years of trust. Connecting players and coaches with opportunities worldwide.";
@@ -58,7 +47,10 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${montserrat.variable} group/chrome dark font-sans`}
+      className="group/chrome dark font-sans"
+      style={
+        { "--font-anton": anton, "--font-montserrat": montserrat } as CSSProperties
+      }
     >
       <body className="antialiased">
         <NavigationProgress />
