@@ -3,10 +3,12 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 
 import { getPublicRosterPlayer } from "@/lib/roster/queries";
+import { nationalityFlags } from "@/utils/nationality-flags";
 import { positionLabel, splitName } from "@/utils/player-display";
 
 // The picture a shared profile link shows (WhatsApp, Instagram...): the player's photo
-// on the left, name, position, height and nationality on the right. Sent as a JPEG:
+// on the left; name, position, height, nationality (with flags) and birth date on the
+// right. Sent as a JPEG:
 // WhatsApp only shows the large preview for light images (about 300 KB), and a PNG
 // with a photo weighs more.
 
@@ -37,6 +39,12 @@ async function googleFont(family: string, weight: number, text: string) {
   }
 }
 
+/** This site's own origin, to fetch its images and files. */
+async function origin() {
+  const host = (await headers()).get("host");
+  return `${host?.startsWith("localhost") ? "http" : "https"}://${host}`;
+}
+
 /**
  * The photo's bytes, or null (the card is then drawn without it). It goes through the
  * site's image optimizer, which answers JPEG when WebP is not accepted: the image
@@ -45,16 +53,56 @@ async function googleFont(family: string, weight: number, text: string) {
 async function photo(url: string | null) {
   if (!url) return null;
   try {
-    const host = (await headers()).get("host");
-    const protocol = host?.startsWith("localhost") ? "http" : "https";
     const response = await fetch(
-      `${protocol}://${host}/_next/image?url=${encodeURIComponent(url)}&w=640&q=75`,
+      `${await origin()}/_next/image?url=${encodeURIComponent(url)}&w=640&q=75`,
       { headers: { accept: "image/jpeg,image/png" } },
     );
     return response.ok ? await response.arrayBuffer() : null;
   } catch {
     return null;
   }
+}
+
+/** One of the site's files (`/assets/...`) as bytes, or null. */
+async function asset(path: string) {
+  try {
+    const response = await fetch(`${await origin()}${path}`);
+    return response.ok ? Buffer.from(await response.arrayBuffer()) : null;
+  } catch {
+    return null;
+  }
+}
+
+function pngUrl(png: Buffer) {
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
+const FLAG = { width: 40, height: 30 };
+
+/**
+ * A country flag (flag-icons 4:3) as a PNG data URL, or null. Drawn with sharp, not by
+ * the image renderer: that one leaves the US stars out and fails on some flags.
+ */
+async function flag(code: string) {
+  const svg = await asset(`/assets/flags-4x3/${code}.svg`);
+  if (!svg) return null;
+  try {
+    return pngUrl(await sharp(svg, { density: 300 }).resize(FLAG).png().toBuffer());
+  } catch {
+    return null;
+  }
+}
+
+/** `Born Mar 14, 2001` */
+function born(date: string | null): string | null {
+  if (!date) return null;
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+  return `Born ${formatted}`;
 }
 
 /** `5'9" · 175 cm` */
@@ -72,16 +120,22 @@ export default async function Image({
   const { id } = await params;
   const client = await getPublicRosterPlayer(id);
   const { first, last } = splitName(client?.full_name ?? "DTMones");
+  const nationality = client?.nationality ?? null;
   const lines = client
     ? [
         positionLabel(client),
         height(client.height_cm),
-        client.nationality,
+        nationality,
+        born(client.birth_date),
       ].filter((line): line is string => Boolean(line))
     : [];
   const text = `${first}${last}${lines.join("")}DTMones`;
 
-  const [image, anton, montserrat, montserratBold] = await Promise.all([
+  const [logo, flags, image, anton, montserrat, montserratBold] = await Promise.all([
+    asset("/assets/dtm-ones-wordmark.png").then((png) => png && pngUrl(png)),
+    Promise.all(nationalityFlags(nationality).map(flag)).then((urls) =>
+      urls.filter((url) => url !== null),
+    ),
     photo(client?.presentation_image_url ?? null),
     googleFont("Anton", 400, `${last}DTMones`.toUpperCase()),
     googleFont("Montserrat", 500, text),
@@ -183,23 +237,40 @@ export default async function Image({
           {lines.map((line, index) => (
             <div
               key={line}
-              style={index === 0 ? { color: "#fff", fontWeight: 700 } : {}}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                ...(index === 0 ? { color: "#fff", fontWeight: 700 } : {}),
+              }}
             >
+              {line === nationality
+                ? flags.map((url) => (
+                    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+                    <img key={url} src={url} {...FLAG} />
+                  ))
+                : null}
               {line}
             </div>
           ))}
         </div>
-        <div
-          style={{
-            fontFamily: "Anton",
-            fontSize: 32,
-            marginTop: 30,
-            color: SKY_300,
-            textTransform: "uppercase",
-          }}
-        >
-          DTMones
-        </div>
+        {logo ? (
+          // White wordmark, 1035 × 168.
+          // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+          <img src={logo} width={234} height={38} style={{ marginTop: 32 }} />
+        ) : (
+          <div
+            style={{
+              fontFamily: "Anton",
+              fontSize: 32,
+              marginTop: 30,
+              color: SKY_300,
+              textTransform: "uppercase",
+            }}
+          >
+            DTMones
+          </div>
+        )}
       </div>
     </div>,
     { ...size, fonts },
