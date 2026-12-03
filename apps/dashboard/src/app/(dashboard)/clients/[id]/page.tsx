@@ -102,8 +102,6 @@ export default async function Page({
                       id: "basketball",
                       label: "Basketball",
                       done:
-                        filled(player.lastClub) &&
-                        filled(player.league) &&
                         Boolean(player.categoryId) &&
                         filled(player.eurobasketLink),
                     },
@@ -120,7 +118,7 @@ export default async function Page({
                       label: "Statistics",
                       done: filled(player.seasonStats?.season),
                     },
-                    { id: "career", label: "Career", done: career.length > 0 },
+                    { id: "career", label: "Career", done: career.some((entry) => entry.isLast) },
                     { id: "awards", label: "Titles", done: awards.length > 0 },
                     { id: "visibility", label: "Visibility", done: isPublic },
                   ]}
@@ -183,8 +181,6 @@ export default async function Page({
                     id: "basketball",
                     label: "Basketball",
                     done:
-                      filled(coach.lastClub) &&
-                      filled(coach.league) &&
                       filled(coach.eurobasketLink),
                   },
                   {
@@ -192,7 +188,7 @@ export default async function Page({
                     label: "About",
                     done: filled(coach.bio) && filled(coach.instagramHashtag),
                   },
-                  { id: "career", label: "Career", done: career.length > 0 },
+                  { id: "career", label: "Career", done: career.some((entry) => entry.isLast) },
                   { id: "awards", label: "Titles", done: awards.length > 0 },
                   { id: "visibility", label: "Visibility", done: isPublic },
                 ]}

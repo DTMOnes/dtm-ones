@@ -21,7 +21,10 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
   const leagues = currentLeagues(player.league);
 
   const facts = [
-    { label: "Team", value: player.last_club },
+    {
+      label: player.last_club_current ? "Team" : "Last team",
+      value: player.last_club,
+    },
     {
       label: "League",
       // The first league only, so a player with several doesn't stretch the row;

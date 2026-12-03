@@ -33,6 +33,8 @@ export type RosterPlayer = {
   presentationImageUrl: string | null;
   birthDate: string | null;
   league: string | null;
+  /** The Last club is where the Client still plays ("Team", not "Last team"). */
+  lastClubCurrent: boolean;
   bio: string | null;
   strengths: string[];
   seasonStats: SeasonStats | null;
@@ -53,6 +55,7 @@ export type RosterPlayer = {
     league: string | null;
     country: string | null;
     isCurrent: boolean;
+    isLast: boolean;
   }[];
   awards: {
     id: string;
@@ -104,6 +107,7 @@ const rosterColumns = {
   presentationImageUrl: roster.presentationImageUrl,
   birthDate: roster.birthDate,
   league: roster.league,
+  lastClubCurrent: roster.lastClubCurrent,
   bio: roster.bio,
   strengths: roster.strengths,
   seasonStats: roster.seasonStats,
@@ -210,6 +214,7 @@ export async function getPublicRosterPlayer(
       league: rosterCareerEntries.league,
       country: rosterCareerEntries.country,
       isCurrent: rosterCareerEntries.isCurrent,
+      isLast: rosterCareerEntries.isLast,
     })
     .from(rosterCareerEntries)
     .where(eq(rosterCareerEntries.clientId, id))

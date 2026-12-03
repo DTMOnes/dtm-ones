@@ -19,9 +19,7 @@ export const updateCoachSchema = z.object({
   id: z.uuid(),
   name: requiredText,
   nationality: requiredText,
-  lastClub: requiredText,
   eurobasketLink: optionalUrl,
-  league: optionalText,
   bio: optionalText,
   instagramHashtag,
 });

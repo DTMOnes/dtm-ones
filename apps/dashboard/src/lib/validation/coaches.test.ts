@@ -11,7 +11,6 @@ test("update Coach treats an empty Eurobasket URL as absent", () => {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Pat Riley",
     nationality: "USA",
-    lastClub: "Miami Heat",
     eurobasketLink: "",
   });
 
@@ -26,7 +25,6 @@ test("update Coach accepts a Eurobasket URL", () => {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Pat Riley",
     nationality: "USA",
-    lastClub: "Miami Heat",
     eurobasketLink: "https://basketball.eurobasket.com/coach/Pat-Riley/1",
   });
 

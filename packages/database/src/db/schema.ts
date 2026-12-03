@@ -166,8 +166,10 @@ export const clientCareerEntries = pgTable("client_career_entries", {
   league: text("league"),
   country: text("country"),
   sortOrder: integer("sort_order").notNull().default(0),
-  /** Staff's pick when two clubs share the latest season; at most one per Client. */
+  /** The Client still plays there; only the Last club can be current. */
   isCurrent: boolean("is_current").notNull().default(false),
+  /** Career's "Last club" block; at most one per Client (migrations/0013_last_club.sql). */
+  isLast: boolean("is_last").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -244,6 +246,12 @@ export const roster = pgView("roster").as((qb) =>
       seasonStats: clients.seasonStats,
       instagramHashtag: clients.instagramHashtag,
       slug: clients.slug,
+      lastClubCurrent: sql<boolean>`EXISTS (
+        SELECT 1 FROM client_career_entries
+        WHERE client_career_entries.client_id = ${clients.id}
+          AND client_career_entries.is_last
+          AND client_career_entries.is_current
+      )`.as("last_club_current"),
     })
     .from(clients)
     .leftJoin(categories, eq(clients.categoryId, categories.id))
@@ -289,6 +297,7 @@ export const rosterCareerEntries = pgView("roster_career_entries").as((qb) =>
       country: clientCareerEntries.country,
       sortOrder: clientCareerEntries.sortOrder,
       isCurrent: clientCareerEntries.isCurrent,
+      isLast: clientCareerEntries.isLast,
     })
     .from(clientCareerEntries)
     .innerJoin(clients, eq(clientCareerEntries.clientId, clients.id))

@@ -6,12 +6,13 @@ import { db } from "@/lib/db";
 import { staffActionClient } from "@/lib/safe-action";
 import {
   addAwardSchema,
-  addCareerEntryFormSchema,
+  addCareerEntrySchema,
   addNationalTeamSchema,
+  moveLastClubSchema,
   removeAwardSchema,
   removeCareerEntrySchema,
   removeNationalTeamSchema,
-  setCurrentCareerEntrySchema,
+  saveLastClubSchema,
   updateAwardSchema,
   updateCareerEntrySchema,
   updateNationalTeamSchema,
@@ -20,8 +21,9 @@ import {
   addAward,
   addCareerEntry,
   removeAward,
+  moveLastClubToPrevious,
   removeCareerEntry,
-  setCurrentCareerEntry,
+  saveLastClub,
   updateAward,
   updateCareerEntry,
 } from "@/utils/career";
@@ -33,10 +35,10 @@ import {
 
 export const addCareerEntryAction = staffActionClient
   .metadata({ actionName: "addCareerEntry" })
-  .inputSchema(addCareerEntryFormSchema)
+  .inputSchema(addCareerEntrySchema)
   .action(async ({ parsedInput }) => {
-    const { clientId, makeCurrent, ...entry } = parsedInput;
-    await addCareerEntry(db, clientId, entry, { makeCurrent });
+    const { clientId, ...entry } = parsedInput;
+    await addCareerEntry(db, clientId, entry);
 
     revalidatePath(`/clients/${clientId}`);
 
@@ -66,11 +68,23 @@ export const removeCareerEntryAction = staffActionClient
     return { ok: true as const };
   });
 
-export const setCurrentCareerEntryAction = staffActionClient
-  .metadata({ actionName: "setCurrentCareerEntry" })
-  .inputSchema(setCurrentCareerEntrySchema)
+export const saveLastClubAction = staffActionClient
+  .metadata({ actionName: "saveLastClub" })
+  .inputSchema(saveLastClubSchema)
   .action(async ({ parsedInput }) => {
-    await setCurrentCareerEntry(db, parsedInput.clientId, parsedInput.entryId);
+    const { clientId, ...entry } = parsedInput;
+    await saveLastClub(db, clientId, entry);
+
+    revalidatePath(`/clients/${clientId}`);
+
+    return { ok: true as const };
+  });
+
+export const moveLastClubAction = staffActionClient
+  .metadata({ actionName: "moveLastClub" })
+  .inputSchema(moveLastClubSchema)
+  .action(async ({ parsedInput }) => {
+    await moveLastClubToPrevious(db, parsedInput.clientId);
 
     revalidatePath(`/clients/${parsedInput.clientId}`);
 
