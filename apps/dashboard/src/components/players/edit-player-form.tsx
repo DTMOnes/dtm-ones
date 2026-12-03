@@ -67,7 +67,11 @@ export function EditPlayerForm({
 }) {
   const router = useRouter();
 
-  const methods = useForm<FormValues, unknown, z.output<typeof updatePlayerSchema>>({
+  const methods = useForm<
+    FormValues,
+    unknown,
+    z.output<typeof updatePlayerSchema>
+  >({
     resolver: zodResolver(updatePlayerSchema) as Resolver<
       FormValues,
       unknown,
@@ -167,7 +171,11 @@ export function EditPlayerForm({
               />
               <TextField
                 name="eurobasketLink"
-                label="Eurobasket link"
+                label={
+                  player.dtmArgentina
+                    ? "Eurobasket link (optional)"
+                    : "Eurobasket link"
+                }
                 placeholder="https://basketball.eurobasket.com/..."
                 disabled={isExecuting}
               />
