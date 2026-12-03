@@ -16,20 +16,16 @@ export const addCareerEntrySchema = z.object({
   country: optionalText,
 });
 
-/** The Add club form: "Set as current team" picks it right away (latest season only). */
-export const addCareerEntryFormSchema = addCareerEntrySchema.extend({
-  makeCurrent: z.boolean().optional(),
+/** Career's Last club block: "Current" = the Client still plays there. */
+export const saveLastClubSchema = addCareerEntrySchema.extend({
+  isCurrent: z.boolean(),
 });
+
+export const moveLastClubSchema = z.object({ clientId: z.uuid() });
 
 export const removeCareerEntrySchema = z.object({
   clientId: z.uuid(),
   entryId: z.uuid(),
-});
-
-export const setCurrentCareerEntrySchema = z.object({
-  clientId: z.uuid(),
-  /** null clears the choice: the profile falls back to season order. */
-  entryId: z.uuid().nullable(),
 });
 
 export const addAwardSchema = z.object({

@@ -37,6 +37,8 @@ export type PublicRosterCareerEntry = {
   league: string | null;
   country: string | null;
   isCurrent: boolean;
+  /** Career's Last club; the card and top tags come from it. */
+  isLast: boolean;
 };
 
 export type PublicRosterAward = {
@@ -65,6 +67,8 @@ export type PublicRosterPlayer = {
   nationality: string;
   height_cm: number | null;
   last_club: string;
+  /** Still at the Last club: the card says "Team", otherwise "Last team". */
+  last_club_current: boolean;
   eurobasket_link: string | null;
   presentation_image_url: string | null;
   birth_date: string | null;

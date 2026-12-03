@@ -59,15 +59,15 @@ function seasonStartYear(season: string): number {
 
 /**
  * Newest first, whatever order Staff entered them in: by the year a season ends,
- * then the club Staff marked as current, then by the year it starts ("2026" before "2024-2026").
+ * then the Last club, then by the year it starts ("2026" before "2024-2026").
  */
 export function sortCareer<
-  T extends Pick<PublicRosterCareerEntry, "season"> & { isCurrent?: boolean },
+  T extends Pick<PublicRosterCareerEntry, "season"> & { isLast?: boolean },
 >(career: T[]): T[] {
   return [...career].sort(
     (a, b) =>
       seasonEndYear(b.season) - seasonEndYear(a.season) ||
-      Number(Boolean(b.isCurrent)) - Number(Boolean(a.isCurrent)) ||
+      Number(Boolean(b.isLast)) - Number(Boolean(a.isLast)) ||
       seasonStartYear(b.season) - seasonStartYear(a.season),
   );
 }

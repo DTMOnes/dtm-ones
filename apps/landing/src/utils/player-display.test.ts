@@ -57,11 +57,11 @@ test("sortCareer puts the newest season first, whatever the entry order", () => 
   assert.equal(seasonEndYear("2021-2024"), 2024);
 });
 
-test("sortCareer puts the club marked current first among the latest season", () => {
+test("sortCareer puts the Last club first among the latest season", () => {
   const entries = [
-    { season: "2025", club: "Older", isCurrent: true },
-    { season: "2026", club: "Team A", isCurrent: false },
-    { season: "2026", club: "Team B", isCurrent: true },
+    { season: "2025", club: "Older", isLast: true },
+    { season: "2026", club: "Team A", isLast: false },
+    { season: "2026", club: "Team B", isLast: true },
   ];
   assert.deepEqual(
     sortCareer(entries).map((entry) => entry.club),

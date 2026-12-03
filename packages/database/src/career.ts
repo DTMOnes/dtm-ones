@@ -11,32 +11,11 @@ export function seasonEndYear(season: string): number {
   return Number(century + last);
 }
 
-/** Ids of every entry in the latest season: only one of these can be the current club. */
-export function latestSeasonIds(
-  career: { id: string; season: string }[],
-): Set<string> {
-  if (career.length === 0) return new Set();
-  const latest = Math.max(
-    ...career.map((entry) => seasonEndYear(entry.season)),
-  );
-  return new Set(
-    career
-      .filter((entry) => seasonEndYear(entry.season) === latest)
-      .map((entry) => entry.id),
-  );
-}
-
-/**
- * The current club: the one Staff picked, and only while it is still in the latest
- * season. null = no current club (the profile shows none).
- */
+/** The current club: the Last club, while Staff has it marked Current. null = none. */
 export function currentEntryId(
-  career: { id: string; season: string; isCurrent: boolean }[],
+  career: { id: string; isLast: boolean; isCurrent: boolean }[],
 ): string | null {
-  const latest = latestSeasonIds(career);
-  return (
-    career.find((entry) => entry.isCurrent && latest.has(entry.id))?.id ?? null
-  );
+  return career.find((entry) => entry.isLast && entry.isCurrent)?.id ?? null;
 }
 
 /**
@@ -67,4 +46,17 @@ export function joinLeagues(leagues: string[]): string {
     .map((league) => league.trim())
     .filter(Boolean)
     .join(" / ");
+}
+
+/**
+ * The Last club's leagues as the Client's league field: "Liga A / Copa B - Argentina".
+ * No leagues → just the country; neither → null.
+ */
+export function lastClubLeague(entry: {
+  league: string | null;
+  country: string | null;
+}): string | null {
+  const leagues = joinLeagues(splitLeagues(entry.league));
+  const country = entry.country?.trim() ?? "";
+  return [leagues, country].filter(Boolean).join(" - ") || null;
 }

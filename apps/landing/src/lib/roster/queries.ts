@@ -29,6 +29,7 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
     nationality: player.nationality,
     height_cm: player.heightCm,
     last_club: player.lastClub,
+    last_club_current: player.lastClubCurrent,
     eurobasket_link: player.eurobasketLink,
     presentation_image_url: player.presentationImageUrl,
     birth_date: player.birthDate,

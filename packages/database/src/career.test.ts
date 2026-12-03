@@ -4,55 +4,33 @@ import { test } from "node:test";
 import {
   currentEntryId,
   joinLeagues,
-  latestSeasonIds,
+  lastClubLeague,
   sortAwardsByYear,
   splitLeagues,
 } from "./career";
 
-test("latestSeasonIds lists every club of the latest season", () => {
-  const entry = (id: string, season: string) => ({ id, season });
-
-  assert.deepEqual(
-    [
-      ...latestSeasonIds([
-        entry("a", "2026"),
-        entry("b", "2025-26"),
-        entry("c", "2024"),
-      ]),
-    ],
-    ["a", "b"],
-  );
-  assert.deepEqual(
-    [
-      ...latestSeasonIds([
-        entry("a", "2026"),
-        entry("b", "2024"),
-        entry("c", "2024"),
-      ]),
-    ],
-    ["a"],
-  );
-  assert.deepEqual([...latestSeasonIds([])], []);
-});
-
-test("currentEntryId is the picked club, only while it is in the latest season", () => {
-  const entry = (id: string, season: string, isCurrent = false) => ({
+test("currentEntryId is the Last club, only while it is marked Current", () => {
+  const entry = (id: string, isLast = false, isCurrent = false) => ({
     id,
-    season,
+    isLast,
     isCurrent,
   });
 
+  assert.equal(currentEntryId([entry("a"), entry("b", true, true)]), "b");
+  // The Last club, but the Client left it.
+  assert.equal(currentEntryId([entry("a"), entry("b", true)]), null);
+  // A stray Current flag on another club does not count.
+  assert.equal(currentEntryId([entry("a", false, true), entry("b", true)]), null);
+});
+
+test("lastClubLeague joins the leagues and the country like the old Last league field", () => {
   assert.equal(
-    currentEntryId([entry("a", "2026"), entry("b", "2025-26", true)]),
-    "b",
+    lastClubLeague({ league: "Liga A / Copa B", country: "Argentina" }),
+    "Liga A / Copa B - Argentina",
   );
-  // Nothing picked: no current club.
-  assert.equal(currentEntryId([entry("a", "2026"), entry("b", "2024")]), null);
-  // The pick fell behind a newer season: no current club.
-  assert.equal(
-    currentEntryId([entry("a", "2027"), entry("b", "2026", true)]),
-    null,
-  );
+  assert.equal(lastClubLeague({ league: "LNBP", country: null }), "LNBP");
+  assert.equal(lastClubLeague({ league: null, country: " Chile " }), "Chile");
+  assert.equal(lastClubLeague({ league: " / ", country: "" }), null);
 });
 
 test("sortAwardsByYear puts the newest year first and undated titles last", () => {

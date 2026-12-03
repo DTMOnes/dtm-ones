@@ -83,7 +83,7 @@ export default function Profile({
     client.awards.length > 0 ||
     client.national_teams.length > 0;
   const nationalTag = nationalTeamTag(client.national_teams);
-  // Only the club Staff picked (from the latest season) is Current; none picked = none shown.
+  // Only the Last club, while Staff has it marked Current; otherwise none.
   const currentId = currentEntryId(client.career);
 
   return (

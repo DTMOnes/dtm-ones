@@ -1,9 +1,9 @@
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { schema, type Database } from "@dtm/database";
 
-import { currentEntryId, latestSeasonIds } from "@dtm/database/career";
+import { lastClubLeague } from "@dtm/database/career";
 
-import { ConflictError, NotFoundError } from "./errors";
+import { NotFoundError } from "./errors";
 
 export type CareerEntry = {
   id: string;
@@ -11,7 +11,10 @@ export type CareerEntry = {
   club: string;
   league: string | null;
   country: string | null;
+  /** Still plays there; only the Last club can be. */
   isCurrent: boolean;
+  /** Career's "Last club" block; at most one per Client. */
+  isLast: boolean;
 };
 
 export type Award = {
@@ -49,6 +52,7 @@ export async function getClientCareer(
         league: schema.clientCareerEntries.league,
         country: schema.clientCareerEntries.country,
         isCurrent: schema.clientCareerEntries.isCurrent,
+        isLast: schema.clientCareerEntries.isLast,
       })
       .from(schema.clientCareerEntries)
       .where(eq(schema.clientCareerEntries.clientId, clientId))
@@ -75,35 +79,13 @@ export async function getClientCareer(
   return { career, awards };
 }
 
-/** New entries go last; the landing lists them in this order. */
-/** The Client's clubs with what the current-club rule needs. */
-async function seasons(db: Database, clientId: string) {
-  return db
-    .select({
-      id: schema.clientCareerEntries.id,
-      season: schema.clientCareerEntries.season,
-      isCurrent: schema.clientCareerEntries.isCurrent,
-    })
-    .from(schema.clientCareerEntries)
-    .where(eq(schema.clientCareerEntries.clientId, clientId));
-}
+type ClubFields = Omit<CareerEntry, "id" | "isCurrent" | "isLast">;
 
-/**
- * Clears a current pick that is no longer in the latest season (a newer season was
- * added or the club's season changed): the current club is always chosen again.
- */
-async function dropStaleCurrent(db: Database, clientId: string): Promise<void> {
-  const career = await seasons(db, clientId);
-  if (career.some((entry) => entry.isCurrent) && currentEntryId(career) === null) {
-    await setCurrentCareerEntry(db, clientId, null);
-  }
-}
-
+/** A previous club. New entries go last; the landing sorts them by season. */
 export async function addCareerEntry(
   db: Database,
   clientId: string,
-  entry: Omit<CareerEntry, "id" | "isCurrent">,
-  options: { makeCurrent?: boolean } = {},
+  entry: ClubFields,
 ): Promise<void> {
   await assertClient(db, clientId);
 
@@ -112,44 +94,32 @@ export async function addCareerEntry(
     .from(schema.clientCareerEntries)
     .where(eq(schema.clientCareerEntries.clientId, clientId));
 
-  const [row] = await db
-    .insert(schema.clientCareerEntries)
-    .values({ clientId, sortOrder, ...entry })
-    .returning({ id: schema.clientCareerEntries.id });
-
-  await dropStaleCurrent(db, clientId);
-  if (options.makeCurrent && row) {
-    if (!latestSeasonIds(await seasons(db, clientId)).has(row.id)) {
-      throw new ConflictError(
-        "Club added, but only a club from the latest season can be the current team.",
-      );
-    }
-    await setCurrentCareerEntry(db, clientId, row.id);
-  }
+  await db.insert(schema.clientCareerEntries).values({ clientId, sortOrder, ...entry });
 }
+
+/** Previous clubs only: the Last club changes through saveLastClub. */
+const previousClub = (clientId: string, entryId: string) =>
+  and(
+    eq(schema.clientCareerEntries.id, entryId),
+    eq(schema.clientCareerEntries.clientId, clientId),
+    eq(schema.clientCareerEntries.isLast, false),
+  );
 
 export async function updateCareerEntry(
   db: Database,
   clientId: string,
   entryId: string,
-  entry: Omit<CareerEntry, "id" | "isCurrent">,
+  entry: ClubFields,
 ): Promise<void> {
   const [row] = await db
     .update(schema.clientCareerEntries)
     .set(entry)
-    .where(
-      and(
-        eq(schema.clientCareerEntries.id, entryId),
-        eq(schema.clientCareerEntries.clientId, clientId),
-      ),
-    )
+    .where(previousClub(clientId, entryId))
     .returning({ id: schema.clientCareerEntries.id });
 
   if (!row) {
     throw new NotFoundError("Career entry");
   }
-
-  await dropStaleCurrent(db, clientId);
 }
 
 export async function removeCareerEntry(
@@ -159,12 +129,7 @@ export async function removeCareerEntry(
 ): Promise<void> {
   const [row] = await db
     .delete(schema.clientCareerEntries)
-    .where(
-      and(
-        eq(schema.clientCareerEntries.id, entryId),
-        eq(schema.clientCareerEntries.clientId, clientId),
-      ),
-    )
+    .where(previousClub(clientId, entryId))
     .returning({ id: schema.clientCareerEntries.id });
 
   if (!row) {
@@ -173,37 +138,61 @@ export async function removeCareerEntry(
 }
 
 /**
- * Marks one entry as the current club and clears the rest; null clears them all
- * (no current club). Only a club of the latest season can be current.
+ * Creates or edits the Client's Last club, and copies it to clients.last_club and
+ * clients.league (roster card, categories, checklist). One batch: both or neither.
  */
-export async function setCurrentCareerEntry(
+export async function saveLastClub(
   db: Database,
   clientId: string,
-  entryId: string | null,
+  entry: ClubFields & { isCurrent: boolean },
 ): Promise<void> {
-  if (entryId && !latestSeasonIds(await seasons(db, clientId)).has(entryId)) {
-    throw new ConflictError(
-      "Only a club from the latest season can be the current team.",
-    );
-  }
+  await assertClient(db, clientId);
 
-  // One UPDATE, so the Client never ends up with two current clubs.
-  const rows = await db
-    .update(schema.clientCareerEntries)
-    .set({
-      isCurrent: entryId
-        ? sql`${schema.clientCareerEntries.id} = ${entryId}`
-        : false,
-    })
-    .where(eq(schema.clientCareerEntries.clientId, clientId))
-    .returning({
-      id: schema.clientCareerEntries.id,
-      isCurrent: schema.clientCareerEntries.isCurrent,
-    });
+  await db.batch([
+    db
+      .insert(schema.clientCareerEntries)
+      .values({ clientId, ...entry, isLast: true })
+      .onConflictDoUpdate({
+        target: schema.clientCareerEntries.clientId,
+        targetWhere: sql`${schema.clientCareerEntries.isLast}`,
+        set: entry,
+      }),
+    db
+      .update(schema.clients)
+      .set({
+        lastClub: entry.club,
+        league: lastClubLeague(entry),
+        updatedAt: new Date(),
+      })
+      .where(eq(schema.clients.id, clientId)),
+  ]);
+}
 
-  if (entryId && !rows.some((row) => row.isCurrent)) {
-    throw new NotFoundError("Career entry");
-  }
+/**
+ * The Client moved on: the Last club joins the previous clubs and the block is
+ * empty again, ready for the new one.
+ */
+export async function moveLastClubToPrevious(
+  db: Database,
+  clientId: string,
+): Promise<void> {
+  await assertClient(db, clientId);
+
+  await db.batch([
+    db
+      .update(schema.clientCareerEntries)
+      .set({ isLast: false, isCurrent: false })
+      .where(
+        and(
+          eq(schema.clientCareerEntries.clientId, clientId),
+          eq(schema.clientCareerEntries.isLast, true),
+        ),
+      ),
+    db
+      .update(schema.clients)
+      .set({ lastClub: null, league: null, updatedAt: new Date() })
+      .where(eq(schema.clients.id, clientId)),
+  ]);
 }
 
 export async function addAward(

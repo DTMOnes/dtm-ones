@@ -13,7 +13,6 @@ test("update Player treats empty Eurobasket URL as absent", () => {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Manu Ginobili",
     nationality: "Argentina",
-    lastClub: "San Antonio Spurs",
     heightCm: "198",
     categoryId: "00000000-0000-4000-8000-000000000002",
     eurobasketLink: "",
@@ -72,12 +71,10 @@ test("update Player reads strengths per line and drops empty season stats", () =
     id: "00000000-0000-4000-8000-000000000001",
     name: "Manu Ginobili",
     nationality: "Argentina",
-    lastClub: "San Antonio Spurs",
     heightCm: "198",
     categoryId: "",
     eurobasketLink: "",
     birthDate: "",
-    league: " ",
     bio: "",
     strengths: "Scorer\n\n Playmaker ",
     seasonStats: { season: "", ppg: "", rpg: "" },
@@ -87,7 +84,6 @@ test("update Player reads strengths per line and drops empty season stats", () =
   if (parsed.success) {
     assert.deepEqual(parsed.data.strengths, ["Scorer", "Playmaker"]);
     assert.equal(parsed.data.seasonStats, null);
-    assert.equal(parsed.data.league, null);
     assert.equal(parsed.data.birthDate, null);
   }
 });
@@ -97,7 +93,6 @@ test("update Player season stats need a season", () => {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Manu Ginobili",
     nationality: "Argentina",
-    lastClub: "San Antonio Spurs",
     strengths: "",
   };
 
@@ -124,7 +119,6 @@ test("Instagram hashtag drops the # and rejects spaces", () => {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Romeao Ferguson",
     nationality: "USA",
-    lastClub: "Mineros",
   };
 
   const parsed = updatePlayerSchema.safeParse({ ...base, instagramHashtag: " #RomeaoFerguson " });

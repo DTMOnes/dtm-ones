@@ -28,9 +28,7 @@ type FormValues = {
   id: string;
   name: string;
   nationality: string;
-  lastClub: string;
   eurobasketLink: string;
-  league: string;
   bio: string;
   instagramHashtag: string;
 };
@@ -48,9 +46,7 @@ export function EditCoachForm({ coach }: { coach: Coach }) {
       id: coach.id,
       name: coach.name ?? "",
       nationality: coach.nationality ?? "",
-      lastClub: coach.lastClub ?? "",
       eurobasketLink: coach.eurobasketLink ?? "",
-      league: coach.league ?? "",
       bio: coach.bio ?? "",
       instagramHashtag: coach.instagramHashtag ?? "",
     },
@@ -105,18 +101,6 @@ export function EditCoachForm({ coach }: { coach: Coach }) {
             icon={<BasketballIcon />}
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField
-                name="lastClub"
-                label="Last club"
-                placeholder="Club"
-                disabled={isExecuting}
-              />
-              <TextField
-                name="league"
-                label="Last league"
-                placeholder="League - Country"
-                disabled={isExecuting}
-              />
               <div className="sm:col-span-2">
                 <TextField
                   name="eurobasketLink"

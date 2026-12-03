@@ -20,7 +20,6 @@ import { updatePlayerAction } from "@/actions/players/updatePlayer";
 import { ProfileSection } from "@/components/clients/editor-layout";
 import OptionsField from "@/components/form/options-field";
 import TextareaField from "@/components/form/textarea-field";
-import LeaguesField from "@/components/form/leagues-field";
 import TextField from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -45,12 +44,10 @@ type FormValues = {
   id: string;
   name: string;
   nationality: string;
-  lastClub: string;
   heightCm: string;
   categoryId: string;
   eurobasketLink: string;
   birthDate: string;
-  league: string;
   bio: string;
   strengths: string;
   instagramHashtag: string;
@@ -80,12 +77,10 @@ export function EditPlayerForm({
       id: player.id,
       name: player.name ?? "",
       nationality: player.nationality ?? "",
-      lastClub: player.lastClub ?? "",
       heightCm: player.heightCm == null ? "" : String(player.heightCm),
       categoryId: player.categoryId ?? "",
       eurobasketLink: player.eurobasketLink ?? "",
       birthDate: player.birthDate ?? "",
-      league: player.league ?? "",
       bio: player.bio ?? "",
       strengths: (player.strengths ?? []).join("\n"),
       instagramHashtag: player.instagramHashtag ?? "",
@@ -162,18 +157,6 @@ export function EditPlayerForm({
             icon={<BasketballIcon />}
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField
-                name="lastClub"
-                label="Last club"
-                placeholder="Club"
-                disabled={isExecuting}
-              />
-              <LeaguesField
-                name="league"
-                label="Last leagues"
-                placeholder="League - Country"
-                disabled={isExecuting}
-              />
               <OptionsField
                 name="categoryId"
                 label="Category"
