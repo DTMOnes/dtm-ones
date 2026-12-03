@@ -91,8 +91,10 @@
 }
 
 @media (width < 720px) {
+  /* One line: a wrapping column grows as wide as all the chips, so they never scroll. */
   .toolbar {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     margin-top: 28px;
   }
