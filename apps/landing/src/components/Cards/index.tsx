@@ -18,22 +18,31 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
   const { first, last } = splitName(player.full_name);
   const position = positionLabel(player);
   const stats = player.season_stats;
+  const leagues = currentLeagues(player.league);
 
   const facts = [
     { label: "Team", value: player.last_club },
     {
       label: "League",
-      value: currentLeagues(player.league).map((league) => (
-        <span key={league} className={styles.league}>
-          {league}
-        </span>
-      )),
+      // The first league only, so a player with several doesn't stretch the row;
+      // the profile lists them all.
+      value: leagues[0] ? (
+        <>
+          {leagues[0]}
+          {leagues.length > 1 ? (
+            <span
+              className={styles.more}
+              title={leagues.slice(1).join("\n")}
+            >
+              +{leagues.length - 1}
+            </span>
+          ) : null}
+        </>
+      ) : null,
     },
     { label: "Country", value: player.nationality },
     { label: "Height", value: formatHeight(player.height_cm) },
-  ].filter((fact) =>
-    Array.isArray(fact.value) ? fact.value.length > 0 : Boolean(fact.value),
-  );
+  ].filter((fact) => Boolean(fact.value));
 
   return (
     <article className={styles.card}>

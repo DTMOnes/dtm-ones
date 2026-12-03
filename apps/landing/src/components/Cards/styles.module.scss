@@ -193,7 +193,14 @@
   }
 }
 
-/* Several leagues: one per line. */
-.league {
-  display: block;
+/* "+2": how many more leagues the profile shows. */
+.more {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  color: var(--sky-300);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
 }
