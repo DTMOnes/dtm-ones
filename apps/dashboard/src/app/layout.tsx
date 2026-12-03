@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import { Anton, Montserrat } from "next/font/google";
+import type { CSSProperties } from "react";
 import "./globals.css";
+import { anton, montserrat } from "./fonts/fonts";
 
 import { Toaster } from "@/components/ui/sonner";
-import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
-
-const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "DTMones Dashboard",
@@ -20,7 +17,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", anton.variable, montserrat.variable)}>
+    <html
+      lang="en"
+      className="font-sans"
+      style={{ "--font-anton": anton, "--font-sans": montserrat } as CSSProperties}
+    >
       <body className="antialiased">
         {children}
         <Toaster />
