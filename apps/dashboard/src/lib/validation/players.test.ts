@@ -88,6 +88,23 @@ test("update Player reads strengths per line and drops empty season stats", () =
   }
 });
 
+test("a too-long strength errors on the strengths field, which the form shows", () => {
+  const parsed = updatePlayerSchema.safeParse({
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Manu Ginobili",
+    nationality: "Argentina",
+    strengths: `Scorer\n${"x".repeat(81)}`,
+  });
+
+  assert.equal(parsed.success, false);
+  if (!parsed.success) {
+    assert.deepEqual(
+      parsed.error.issues.map((issue) => issue.path.join(".")),
+      ["strengths"],
+    );
+  }
+});
+
 test("update Player season stats need a season", () => {
   const base = {
     id: "00000000-0000-4000-8000-000000000001",
@@ -121,15 +138,22 @@ test("Instagram hashtag drops the # and rejects spaces", () => {
     nationality: "USA",
   };
 
-  const parsed = updatePlayerSchema.safeParse({ ...base, instagramHashtag: " #RomeaoFerguson " });
+  const parsed = updatePlayerSchema.safeParse({
+    ...base,
+    instagramHashtag: " #RomeaoFerguson ",
+  });
   assert.equal(parsed.success, true);
-  if (parsed.success) assert.equal(parsed.data.instagramHashtag, "RomeaoFerguson");
+  if (parsed.success)
+    assert.equal(parsed.data.instagramHashtag, "RomeaoFerguson");
 
   const empty = updatePlayerSchema.safeParse({ ...base, instagramHashtag: "" });
   assert.equal(empty.success && empty.data.instagramHashtag, null);
 
   assert.equal(
-    updatePlayerSchema.safeParse({ ...base, instagramHashtag: "Romeao Ferguson" }).success,
+    updatePlayerSchema.safeParse({
+      ...base,
+      instagramHashtag: "Romeao Ferguson",
+    }).success,
     false,
   );
 });

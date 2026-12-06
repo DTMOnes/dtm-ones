@@ -36,7 +36,11 @@ type FormValues = {
 export function EditCoachForm({ coach }: { coach: Coach }) {
   const router = useRouter();
 
-  const methods = useForm<FormValues, unknown, z.output<typeof updateCoachSchema>>({
+  const methods = useForm<
+    FormValues,
+    unknown,
+    z.output<typeof updateCoachSchema>
+  >({
     resolver: zodResolver(updateCoachSchema) as Resolver<
       FormValues,
       unknown,
@@ -68,7 +72,11 @@ export function EditCoachForm({ coach }: { coach: Coach }) {
     <FormProvider {...methods}>
       <form
         className="flex flex-col gap-6"
-        onSubmit={methods.handleSubmit((values) => executeAsync(values))}
+        onSubmit={methods.handleSubmit(
+          (values) => executeAsync(values),
+          // Never a silent no-op: say why nothing was saved.
+          () => toast.error("Not saved. Check the fields marked in red."),
+        )}
         noValidate
       >
         <input type="hidden" {...methods.register("id")} />
