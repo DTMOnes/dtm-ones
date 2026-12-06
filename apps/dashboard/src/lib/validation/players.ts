@@ -68,8 +68,8 @@ const strengthsList = z.preprocess(
   z
     .array(z.string())
     .max(8, "Up to 8 strengths.")
-    .refine((lines) => lines.every((line) => line.length <= 80), {
-      message: "Each strength can be up to 80 characters.",
+    .refine((lines) => lines.every((line) => line.length <= 200), {
+      message: "Each strength can be up to 200 characters.",
     }),
 );
 

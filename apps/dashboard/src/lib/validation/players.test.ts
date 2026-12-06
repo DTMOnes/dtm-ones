@@ -93,7 +93,7 @@ test("a too-long strength errors on the strengths field, which the form shows", 
     id: "00000000-0000-4000-8000-000000000001",
     name: "Manu Ginobili",
     nationality: "Argentina",
-    strengths: `Scorer\n${"x".repeat(81)}`,
+    strengths: `Scorer\n${"x".repeat(201)}`,
   });
 
   assert.equal(parsed.success, false);
@@ -103,6 +103,18 @@ test("a too-long strength errors on the strengths field, which the form shows", 
       ["strengths"],
     );
   }
+});
+
+test("a sentence-long strength is fine", () => {
+  const parsed = updatePlayerSchema.safeParse({
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Garvin Clarke",
+    nationality: "Bahamas",
+    strengths:
+      "A playmaking and scoring guard who also contributes on the boards and creates turnovers defensively.",
+  });
+
+  assert.equal(parsed.success, true);
 });
 
 test("update Player season stats need a season", () => {
