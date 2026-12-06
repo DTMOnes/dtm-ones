@@ -63,7 +63,14 @@ const strengthsList = z.preprocess(
           .map((line) => line.trim())
           .filter(Boolean)
       : (value ?? []),
-  z.array(z.string().max(80)).max(8),
+  // Checked on the whole list, so the error sits on the Strengths field (the form
+  // shows "strengths", not "strengths.1").
+  z
+    .array(z.string())
+    .max(8, "Up to 8 strengths.")
+    .refine((lines) => lines.every((line) => line.length <= 200), {
+      message: "Each strength can be up to 200 characters.",
+    }),
 );
 
 /** All stat fields empty means no season line; any stat requires a season. */

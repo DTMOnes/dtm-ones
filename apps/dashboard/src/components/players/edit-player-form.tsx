@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { updatePlayerSchema } from "@/lib/validation/players";
 import type { PlayerDetail } from "@/types/player";
+import { notSavedMessage } from "@/utils/form-errors";
 
 const STAT_FIELDS = [
   { key: "ppg", label: "PPG" },
@@ -117,7 +118,11 @@ export function EditPlayerForm({
     <FormProvider {...methods}>
       <form
         className="flex flex-col gap-6"
-        onSubmit={methods.handleSubmit((values) => executeAsync(values))}
+        onSubmit={methods.handleSubmit(
+          (values) => executeAsync(values),
+          // Never a silent no-op: say why nothing was saved.
+          (errors) => toast.error(notSavedMessage(errors)),
+        )}
         noValidate
       >
         <input type="hidden" {...methods.register("id")} />

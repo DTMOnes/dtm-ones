@@ -243,7 +243,17 @@ export default async function Page({
       ) : (
         <ItemGroup>
           {clients.map((client) => (
-            <Item key={client.id} variant="muted" asChild>
+            <Item
+              key={client.id}
+              variant="muted"
+              asChild
+              // A blue bar on the left marks the public Clients.
+              className={
+                client.visibility === "public"
+                  ? "border-l-primary border-l-[3px]"
+                  : "border-l-foreground/15 border-l-[3px]"
+              }
+            >
               <Link href={`/clients/${client.id}`}>
                 <ListRowAvatar name={client.name} />
                 <ItemContent>
@@ -261,9 +271,15 @@ export default async function Page({
                     </span>
                   ) : null}
                   <ListRowMeta>{kindLabel(client.kind)}</ListRowMeta>
-                  <ListRowMeta>
-                    {visibilityLabel(client.visibility)}
-                  </ListRowMeta>
+                  {client.visibility === "public" ? (
+                    <span className="text-primary text-sm font-medium">
+                      {visibilityLabel(client.visibility)}
+                    </span>
+                  ) : (
+                    <ListRowMeta>
+                      {visibilityLabel(client.visibility)}
+                    </ListRowMeta>
+                  )}
                   <ListRowChevron />
                 </ItemActions>
               </Link>

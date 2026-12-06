@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { updateCoachSchema } from "@/lib/validation/coaches";
 import type { Coach } from "@/types/coach";
+import { notSavedMessage } from "@/utils/form-errors";
 
 type FormValues = {
   id: string;
@@ -36,7 +37,11 @@ type FormValues = {
 export function EditCoachForm({ coach }: { coach: Coach }) {
   const router = useRouter();
 
-  const methods = useForm<FormValues, unknown, z.output<typeof updateCoachSchema>>({
+  const methods = useForm<
+    FormValues,
+    unknown,
+    z.output<typeof updateCoachSchema>
+  >({
     resolver: zodResolver(updateCoachSchema) as Resolver<
       FormValues,
       unknown,
@@ -68,7 +73,11 @@ export function EditCoachForm({ coach }: { coach: Coach }) {
     <FormProvider {...methods}>
       <form
         className="flex flex-col gap-6"
-        onSubmit={methods.handleSubmit((values) => executeAsync(values))}
+        onSubmit={methods.handleSubmit(
+          (values) => executeAsync(values),
+          // Never a silent no-op: say why nothing was saved.
+          (errors) => toast.error(notSavedMessage(errors)),
+        )}
         noValidate
       >
         <input type="hidden" {...methods.register("id")} />
