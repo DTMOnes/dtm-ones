@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { updateCoachSchema } from "@/lib/validation/coaches";
 import type { Coach } from "@/types/coach";
+import { notSavedMessage } from "@/utils/form-errors";
 
 type FormValues = {
   id: string;
@@ -75,7 +76,7 @@ export function EditCoachForm({ coach }: { coach: Coach }) {
         onSubmit={methods.handleSubmit(
           (values) => executeAsync(values),
           // Never a silent no-op: say why nothing was saved.
-          () => toast.error("Not saved. Check the fields marked in red."),
+          (errors) => toast.error(notSavedMessage(errors)),
         )}
         noValidate
       >
