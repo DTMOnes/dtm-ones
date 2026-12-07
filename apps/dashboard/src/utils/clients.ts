@@ -1,6 +1,19 @@
-import { and, asc, desc, eq, ilike, isNull, like } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  ilike,
+  inArray,
+  isNull,
+  like,
+  or,
+  sql,
+} from "drizzle-orm";
 import { schema, type Database } from "@dtm/database";
 
+import { clubSearchKey } from "@/utils/career-clubs";
 import { slugify } from "@/utils/categories";
 
 export type ClientKind = "player" | "coach";
@@ -93,7 +106,18 @@ export type ClientListRow = ClientListItem & {
   presentationImageUrl: string | null;
   categoryName: string | null;
   dtmArgentina: boolean;
+  /** When the search matched a club in Career: "Boca Juniors · 2024/2025". */
+  clubMatches: string[];
 };
+
+// Without the unaccent extension: the accents a club name is likely to carry.
+const ACCENTED = "áàäâãéèëêíìïîóòöôõúùüûñç";
+const PLAIN = "aaaaaeeeeiiiiooooouuuunc";
+
+/** A Career club matches the search ignoring case and accents: "junin" finds "Junín". */
+function clubMatchesSearch(q: string) {
+  return sql`translate(${schema.clientCareerEntries.club}, ${ACCENTED + ACCENTED.toUpperCase()}, ${PLAIN + PLAIN.toUpperCase()}) ilike ${`%${clubSearchKey(q)}%`}`;
+}
 
 export async function listClients(
   db: Database,
@@ -135,7 +159,23 @@ export async function listClients(
             eq(schema.clients.dtmArgentina, options.rosterTab === "argentina"),
           )
         : undefined,
-      q ? ilike(schema.clients.name, `%${q}%`) : undefined,
+      // The search finds a name, or a club anywhere in the Client's Career.
+      q
+        ? or(
+            ilike(schema.clients.name, `%${q}%`),
+            exists(
+              db
+                .select({ one: schema.clientCareerEntries.id })
+                .from(schema.clientCareerEntries)
+                .where(
+                  and(
+                    eq(schema.clientCareerEntries.clientId, schema.clients.id),
+                    clubMatchesSearch(q),
+                  ),
+                ),
+            ),
+          )
+        : undefined,
     ),
     orderBy: [
       options.order === "oldest"
@@ -144,8 +184,35 @@ export async function listClients(
     ],
   });
 
+  const clubs = new Map<string, string[]>();
+  if (q && rows.length > 0) {
+    const matches = await db
+      .select({
+        clientId: schema.clientCareerEntries.clientId,
+        club: schema.clientCareerEntries.club,
+        season: schema.clientCareerEntries.season,
+      })
+      .from(schema.clientCareerEntries)
+      .where(
+        and(
+          inArray(
+            schema.clientCareerEntries.clientId,
+            rows.map((row) => row.id),
+          ),
+          clubMatchesSearch(q),
+        ),
+      )
+      .orderBy(desc(schema.clientCareerEntries.season));
+    for (const match of matches) {
+      const list = clubs.get(match.clientId) ?? [];
+      list.push(`${match.club} · ${match.season}`);
+      clubs.set(match.clientId, list);
+    }
+  }
+
   return rows.map(({ category, ...row }) => ({
     ...row,
     categoryName: category?.name ?? null,
+    clubMatches: clubs.get(row.id) ?? [],
   }));
 }

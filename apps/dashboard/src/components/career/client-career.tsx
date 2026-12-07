@@ -22,6 +22,7 @@ import {
   updateAwardAction,
   updateCareerEntryAction,
 } from "@/actions/clients/career";
+import { ClubField, KnownClubsContext } from "@/components/career/club-field";
 import { NationalTeams } from "@/components/career/national-teams";
 import { ProfileSection } from "@/components/clients/editor-layout";
 import { RowMenu } from "@/components/form/row-menu";
@@ -47,6 +48,7 @@ import {
   updateCareerEntrySchema,
 } from "@/lib/validation/career";
 import type { Award, CareerEntry } from "@/utils/career";
+import type { KnownClub } from "@/utils/career-clubs";
 import type { NationalTeamPeriod } from "@/utils/national-teams";
 
 const AWARD_KINDS = [
@@ -127,7 +129,7 @@ function CareerEntryEditor({
         <input type="hidden" {...methods.register("entryId")} />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={save.isExecuting} />
-          <TextField name="club" label="Club" placeholder="Club name" disabled={save.isExecuting} />
+          <ClubField disabled={save.isExecuting} />
           <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={save.isExecuting} />
           <TextField name="country" label="Country (optional)" placeholder="Country" disabled={save.isExecuting} />
         </div>
@@ -259,7 +261,7 @@ function LastClubForm({
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="season" label="Season" placeholder="2026/2027" disabled={busy} />
-          <TextField name="club" label="Club" placeholder="Club name" disabled={busy} />
+          <ClubField disabled={busy} />
           <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={busy} />
           <TextField name="country" label="Country (optional)" placeholder="Country" disabled={busy} />
         </div>
@@ -379,7 +381,7 @@ function CareerCard({
             <input type="hidden" {...methods.register("clientId")} />
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={add.isExecuting} />
-              <TextField name="club" label="Club" placeholder="Club name" disabled={add.isExecuting} />
+              <ClubField disabled={add.isExecuting} />
               <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={add.isExecuting} />
               <TextField name="country" label="Country (optional)" placeholder="Country" disabled={add.isExecuting} />
             </div>
@@ -500,24 +502,29 @@ export function ClientCareer({
   awards,
   firstNumber,
   nationalTeams,
+  knownClubs,
 }: {
   clientId: string;
   career: CareerEntry[];
   awards: Award[];
+  /** Clubs already in any Career, suggested by the Club field. */
+  knownClubs: KnownClub[];
   /** Players only: their national team stints, shown at the top of Career. */
   nationalTeams?: NationalTeamPeriod[];
   /** Section number of Career in the editor; Titles follows it. */
   firstNumber: number;
 }) {
   return (
-    <div className="grid gap-6 2xl:grid-cols-2">
-      <CareerCard
-        clientId={clientId}
-        career={career}
-        number={firstNumber}
-        nationalTeams={nationalTeams}
-      />
-      <AwardsCard clientId={clientId} awards={awards} number={firstNumber + 1} />
-    </div>
+    <KnownClubsContext value={knownClubs}>
+      <div className="grid gap-6 2xl:grid-cols-2">
+        <CareerCard
+          clientId={clientId}
+          career={career}
+          number={firstNumber}
+          nationalTeams={nationalTeams}
+        />
+        <AwardsCard clientId={clientId} awards={awards} number={firstNumber + 1} />
+      </div>
+    </KnownClubsContext>
   );
 }

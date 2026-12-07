@@ -3,6 +3,7 @@ import { schema, type Database } from "@dtm/database";
 
 import { lastClubLeague } from "@dtm/database/career";
 
+import { pickKnownClubs, type KnownClub } from "./career-clubs";
 import { NotFoundError } from "./errors";
 
 export type CareerEntry = {
@@ -250,4 +251,25 @@ export async function removeAward(
   if (!row) {
     throw new NotFoundError("Award");
   }
+}
+
+/**
+ * Every club already in a Career, once per name (case and spaces ignored), with
+ * the league and country it is saved with most often. Feeds the Club field.
+ */
+export async function listKnownClubs(db: Database): Promise<KnownClub[]> {
+  const rows = await db
+    .select({
+      club: schema.clientCareerEntries.club,
+      league: schema.clientCareerEntries.league,
+      country: schema.clientCareerEntries.country,
+      uses: count(),
+    })
+    .from(schema.clientCareerEntries)
+    .groupBy(
+      schema.clientCareerEntries.club,
+      schema.clientCareerEntries.league,
+      schema.clientCareerEntries.country,
+    );
+  return pickKnownClubs(rows);
 }
