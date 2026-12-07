@@ -5,27 +5,32 @@ import { XIcon } from "@phosphor-icons/react";
 import { get, useFormContext } from "react-hook-form";
 import { joinLeagues, splitLeagues } from "@dtm/database/career";
 
+import { useSuggestions } from "@/components/form/suggest-field";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
+import { matchSuggestions } from "@/utils/career-suggestions";
 
 /**
  * One or more leagues in a text field: each league is a chip. The form value stays
  * one string, the leagues joined with " / ", so schemas and storage do not change.
+ * Suggests the given leagues (the ones already saved) as Staff type.
  */
 export default function LeaguesField({
   name,
   label,
   placeholder,
   disabled,
+  suggestions = [],
 }: {
   name: string;
   label: string;
   placeholder?: string;
   disabled?: boolean;
+  suggestions?: string[];
 }) {
   const {
     watch,
@@ -51,10 +56,22 @@ export default function LeaguesField({
     setDraft("");
   }
 
+  const list = useSuggestions(
+    matchSuggestions(
+      suggestions.map((value) => ({ value })),
+      draft,
+      leagues,
+    ),
+    ({ value }) => {
+      save([...leagues, value]);
+      setDraft("");
+    },
+  );
+
   return (
     <Field className="flex flex-col gap-2">
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <div className="border-input focus-within:border-ring focus-within:ring-ring/50 flex min-h-9 flex-wrap items-center gap-1.5 border bg-transparent px-2 py-1.5 focus-within:ring-3">
+      <div className="border-input relative focus-within:border-ring focus-within:ring-ring/50 flex min-h-9 flex-wrap items-center gap-1.5 border bg-transparent px-2 py-1.5 focus-within:ring-3">
         {leagues.map((league, index) => (
           <span
             key={`${league}-${index}`}
@@ -80,10 +97,18 @@ export default function LeaguesField({
           }
           autoComplete="off"
           disabled={disabled}
+          {...list.inputProps}
           value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={addDraft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            list.typed();
+          }}
+          onBlur={() => {
+            list.close();
+            addDraft();
+          }}
           onKeyDown={(event) => {
+            if (list.keyDown(event)) return;
             if (event.key === "Enter" || event.key === "/") {
               event.preventDefault();
               addDraft();
@@ -96,6 +121,7 @@ export default function LeaguesField({
             }
           }}
         />
+        {list.list}
       </div>
       <FieldDescription className="text-xs">
         Press Enter to add each league.

@@ -18,7 +18,7 @@ import { PlayerDetailTabs } from "@/components/players/player-detail-tabs";
 import { PlayerVisibilityCard } from "@/components/players/player-visibility-card";
 import { RemoveToTrashCard } from "@/components/trash/remove-to-trash-card";
 import { db } from "@/lib/db";
-import { getClientCareer, listKnownClubs } from "@/utils/career";
+import { getClientCareer, listCareerSuggestions } from "@/utils/career";
 import { coachCompletenessGaps, getCoach } from "@/utils/coaches";
 import { clientDisplayName } from "@/utils/clients";
 import { listNationalTeams } from "@/utils/national-teams";
@@ -48,7 +48,7 @@ export default async function Page({
   }
 
   if (row.kind === "player") {
-    const [player, categories, { career, awards }, nationalTeams, knownClubs] =
+    const [player, categories, { career, awards }, nationalTeams, suggestions] =
       await Promise.all([
         getPlayer(db, id),
         db.query.categories.findMany({
@@ -60,7 +60,7 @@ export default async function Page({
         }),
         getClientCareer(db, id),
         listNationalTeams(db, id),
-        listKnownClubs(db),
+        listCareerSuggestions(db),
       ]);
 
     if (!player) {
@@ -139,7 +139,7 @@ export default async function Page({
                 awards={awards}
                 firstNumber={5}
                 nationalTeams={nationalTeams}
-                knownClubs={knownClubs}
+                suggestions={suggestions}
               />
               <PlayerVisibilityCard
                 player={player}
@@ -155,10 +155,10 @@ export default async function Page({
     );
   }
 
-  const [coach, { career, awards }, knownClubs] = await Promise.all([
+  const [coach, { career, awards }, suggestions] = await Promise.all([
     getCoach(db, id),
     getClientCareer(db, id),
-    listKnownClubs(db),
+    listCareerSuggestions(db),
   ]);
 
   if (!coach) {
@@ -217,7 +217,7 @@ export default async function Page({
               career={career}
               awards={awards}
               firstNumber={4}
-              knownClubs={knownClubs}
+              suggestions={suggestions}
             />
             <CoachVisibilityCard coach={coach} gaps={gaps} number={6} />
             <RemoveToTrashCard clientId={coach.id} kind="coach" />

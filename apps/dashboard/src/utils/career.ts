@@ -1,9 +1,13 @@
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { schema, type Database } from "@dtm/database";
 
-import { lastClubLeague } from "@dtm/database/career";
+import { lastClubLeague, splitLeagues } from "@dtm/database/career";
 
-import { pickKnownClubs, type KnownClub } from "./career-clubs";
+import {
+  pickKnownClubs,
+  pickKnownNames,
+  type CareerSuggestions,
+} from "./career-suggestions";
 import { NotFoundError } from "./errors";
 
 export type CareerEntry = {
@@ -254,22 +258,40 @@ export async function removeAward(
 }
 
 /**
- * Every club already in a Career, once per name (case and spaces ignored), with
- * the league and country it is saved with most often. Feeds the Club field.
+ * The clubs, leagues and award titles already in any Career, once per name
+ * (case and spaces ignored). Clubs carry the league and country they are saved
+ * with most often. Feeds the Career fields' suggestions.
  */
-export async function listKnownClubs(db: Database): Promise<KnownClub[]> {
-  const rows = await db
-    .select({
-      club: schema.clientCareerEntries.club,
-      league: schema.clientCareerEntries.league,
-      country: schema.clientCareerEntries.country,
-      uses: count(),
-    })
-    .from(schema.clientCareerEntries)
-    .groupBy(
-      schema.clientCareerEntries.club,
-      schema.clientCareerEntries.league,
-      schema.clientCareerEntries.country,
-    );
-  return pickKnownClubs(rows);
+export async function listCareerSuggestions(
+  db: Database,
+): Promise<CareerSuggestions> {
+  const [clubs, titles] = await Promise.all([
+    db
+      .select({
+        club: schema.clientCareerEntries.club,
+        league: schema.clientCareerEntries.league,
+        country: schema.clientCareerEntries.country,
+        uses: count(),
+      })
+      .from(schema.clientCareerEntries)
+      .groupBy(
+        schema.clientCareerEntries.club,
+        schema.clientCareerEntries.league,
+        schema.clientCareerEntries.country,
+      ),
+    db
+      .select({ name: schema.clientAwards.title, uses: count() })
+      .from(schema.clientAwards)
+      .groupBy(schema.clientAwards.title),
+  ]);
+  return {
+    clubs: pickKnownClubs(clubs),
+    // An entry's leagues are one string, "LNB / Champions League".
+    leagues: pickKnownNames(
+      clubs.flatMap(({ league, uses }) =>
+        splitLeagues(league).map((name) => ({ name, uses })),
+      ),
+    ),
+    titles: pickKnownNames(titles),
+  };
 }

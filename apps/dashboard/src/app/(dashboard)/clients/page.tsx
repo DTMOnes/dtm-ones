@@ -234,9 +234,9 @@ export default async function Page({
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
-                    {client.clubMatches.length > 0 ? (
+                    {client.careerMatches.length > 0 ? (
                       <span className="text-primary truncate text-xs">
-                        {client.clubMatches.join(" / ")}
+                        {client.careerMatches.join(" / ")}
                       </span>
                     ) : null}
                   </div>
@@ -268,10 +268,10 @@ export default async function Page({
                   {client.categoryName ? (
                     <ItemDescription>{client.categoryName}</ItemDescription>
                   ) : null}
-                  {client.clubMatches.length > 0 ? (
+                  {client.careerMatches.length > 0 ? (
                     // The search found a club in this Client's Career.
                     <ItemDescription className="text-primary line-clamp-none">
-                      {client.clubMatches.join(" / ")}
+                      {client.careerMatches.join(" / ")}
                     </ItemDescription>
                   ) : null}
                 </ItemContent>
