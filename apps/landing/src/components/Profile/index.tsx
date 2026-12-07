@@ -76,6 +76,8 @@ export default function Profile({
   const position = positionLabel(client);
   const height = formatHeight(client.height_cm);
   const birthDate = formatBirthDate(client.birth_date);
+  const nationality = withoutFlagEmoji(client.nationality ?? "");
+  const nationalityFlagCodes = nationalityFlags(nationality);
   const prevLeagues = previousLeagues(client);
   const stats = client.season_stats;
   const statItems = stats
@@ -166,23 +168,35 @@ export default function Profile({
                     {birthDate}
                   </li>
                 ) : null}
-                {client.nationality ? (
+                {nationality ? (
                   <li>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden
-                    >
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-                    </svg>
-                    {withoutFlagEmoji(client.nationality)}
+                    {/* The flag when the country is known, else the globe. */}
+                    {nationalityFlagCodes.length > 0 ? (
+                      <span className={styles.withFlag}>
+                        {nationalityFlagCodes.map((code) => (
+                          <Flag key={code} code={code} size={15} />
+                        ))}
+                        {nationality}
+                      </span>
+                    ) : (
+                      <>
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                        </svg>
+                        {nationality}
+                      </>
+                    )}
                   </li>
                 ) : null}
               </ul>
@@ -374,7 +388,7 @@ export default function Profile({
                                   {leagues}
                                   {leagues && country ? " · " : null}
                                   {country ? (
-                                    <span className={styles.clubCountry}>
+                                    <span className={styles.withFlag}>
                                       {nationalityFlags(country).map((code) => (
                                         <Flag
                                           key={code}
