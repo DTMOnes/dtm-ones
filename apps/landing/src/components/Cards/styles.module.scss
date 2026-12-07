@@ -90,11 +90,12 @@
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
   gap: 10px;
+  /* Label and value share a baseline, whatever their sizes. */
+  align-items: baseline;
   font-size: 13px;
 
   dt {
     @include type.label(10px, 0.16em);
-    padding-top: 2px;
     color: var(--ink-2);
   }
 
