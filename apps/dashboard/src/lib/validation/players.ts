@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  CARD_STATS,
+  CARD_STATS_MAX,
+  type CardStatKey,
+} from "@/config/card-stats";
 
 const requiredText = z.string().trim().min(1);
 
@@ -140,6 +145,15 @@ export const updatePlayerSchema = z.object({
   strengths: strengthsList,
   seasonStats,
   instagramHashtag,
+  // The roster card's stats, in order; empty means the default four.
+  cardStats: z
+    .array(
+      z.enum(
+        CARD_STATS.map(({ key }) => key) as [CardStatKey, ...CardStatKey[]],
+      ),
+    )
+    .max(CARD_STATS_MAX, `Up to ${CARD_STATS_MAX} stats on the card.`)
+    .optional(),
 });
 
 export const setPlayerVisibilitySchema = z.object({

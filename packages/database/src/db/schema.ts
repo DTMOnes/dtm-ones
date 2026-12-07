@@ -97,6 +97,8 @@ export const clients = pgTable(
     slug: text("slug").unique("clients_slug_key"),
     /** Players only: shows in the landing's DTM Argentina tab instead of Worldwide. */
     dtmArgentina: boolean("dtm_argentina").notNull().default(false),
+    /** The roster card's season stats, in order (dashboard keys: ppg, fgPct...); empty = default four. */
+    cardStats: text("card_stats").array().notNull().default(sql`'{}'::text[]`),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -262,6 +264,7 @@ export const roster = pgView("roster").as((qb) =>
           AND client_career_entries.is_current
       )`.as("last_club_current"),
       dtmArgentina: clients.dtmArgentina,
+      cardStats: clients.cardStats,
     })
     .from(clients)
     .leftJoin(categories, eq(clients.categoryId, categories.id))

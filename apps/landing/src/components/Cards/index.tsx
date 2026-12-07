@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons";
 import type { PublicRosterPlayer } from "@/types/roster";
+import { cardStats } from "@/utils/card-stats";
 import { nationalityFlags, withoutFlagEmoji } from "@/utils/nationality-flags";
 import {
   formatHeight,
@@ -105,22 +106,12 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
       >
         <p className={styles.statsTitle}>{stats?.season ?? ""} stats</p>
         <dl className={styles.statsRow}>
-          <div>
-            <dt>Pts</dt>
-            <dd>{formatStat(stats?.ppg)}</dd>
-          </div>
-          <div>
-            <dt>Reb</dt>
-            <dd>{formatStat(stats?.rpg)}</dd>
-          </div>
-          <div>
-            <dt>Ast</dt>
-            <dd>{formatStat(stats?.apg)}</dd>
-          </div>
-          <div>
-            <dt>FG%</dt>
-            <dd>{formatStat(stats?.fg_pct, true)}</dd>
-          </div>
+          {cardStats(player.card_stats).map(({ key, label, percent }) => (
+            <div key={key}>
+              <dt>{label}</dt>
+              <dd>{formatStat(stats?.[key], percent)}</dd>
+            </div>
+          ))}
         </dl>
       </div>
 

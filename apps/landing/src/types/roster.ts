@@ -84,6 +84,8 @@ export type PublicRosterPlayer = {
   awards: PublicRosterAward[];
   /** Ongoing first, then newest. */
   national_teams: PublicNationalTeam[];
+  /** The card's season stats, in order (dashboard keys); empty means the default four. */
+  card_stats: string[];
 };
 
 export type PublicRosterCategory = {

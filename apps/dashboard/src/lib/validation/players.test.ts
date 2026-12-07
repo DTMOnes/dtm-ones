@@ -187,3 +187,27 @@ test("update Player takes the birth date as DD-MM-YYYY and stores YYYY-MM-DD", (
   assert.equal(parse("1977-07-28").success, true);
   assert.equal(parse("July 28").success, false);
 });
+
+test("card stats are up to four known stats, in order", () => {
+  const base = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Bryan Carabali",
+    nationality: "Ecuador",
+  };
+  const ok = updatePlayerSchema.safeParse({
+    ...base,
+    cardStats: ["ppg", "bpg", "rpg", "fgPct"],
+  });
+  assert.deepEqual(ok.success && ok.data.cardStats, ["ppg", "bpg", "rpg", "fgPct"]);
+  assert.equal(
+    updatePlayerSchema.safeParse({
+      ...base,
+      cardStats: ["ppg", "rpg", "apg", "bpg", "spg"],
+    }).success,
+    false,
+  );
+  assert.equal(
+    updatePlayerSchema.safeParse({ ...base, cardStats: ["dunks"] }).success,
+    false,
+  );
+});
