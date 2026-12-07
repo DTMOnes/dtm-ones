@@ -35,7 +35,17 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
       // the profile lists them all.
       value: leagues[0] ? (
         <>
-          {leagues[0]}
+          {/* "LNBP · Mexico": the club's country gets its flag. */}
+          {leagues[0].includes(" · ") ? (
+            <>
+              {leagues[0].slice(0, leagues[0].lastIndexOf(" · ") + 3)}
+              <WithFlags
+                country={leagues[0].slice(leagues[0].lastIndexOf(" · ") + 3)}
+              />
+            </>
+          ) : (
+            leagues[0]
+          )}
           {leagues.length > 1 ? (
             <span
               className={styles.more}
@@ -49,27 +59,7 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
     },
     {
       label: "Country",
-      value: country ? (
-        <>
-          {/* The flags stay on the line of the country's first word. */}
-          <span className={styles.nowrap}>
-            {nationalityFlags(country).map((code) => (
-            <Image
-              key={code}
-              src={`/assets/flags-4x3/${code}.svg`}
-              alt=""
-              width={16}
-              height={12}
-              unoptimized
-              draggable={false}
-              className={styles.flag}
-            />
-            ))}
-            {country.split(" ")[0]}
-          </span>
-          {country.slice(country.split(" ")[0]!.length)}
-        </>
-      ) : null,
+      value: country ? <WithFlags country={country} /> : null,
     },
     { label: "Height", value: formatHeight(player.height_cm) },
   ].filter((fact) => Boolean(fact.value));
@@ -139,5 +129,30 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
         <ArrowRightIcon />
       </Link>
     </article>
+  );
+}
+
+/** A country with its flags; the flags stay on the line of its first word. */
+function WithFlags({ country }: { country: string }) {
+  const first = country.split(" ")[0]!;
+  return (
+    <>
+      <span className={styles.nowrap}>
+        {nationalityFlags(country).map((code) => (
+          <Image
+            key={code}
+            src={`/assets/flags-4x3/${code}.svg`}
+            alt=""
+            width={16}
+            height={12}
+            unoptimized
+            draggable={false}
+            className={styles.flag}
+          />
+        ))}
+        {first}
+      </span>
+      {country.slice(first.length)}
+    </>
   );
 }
