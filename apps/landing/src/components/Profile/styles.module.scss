@@ -841,6 +841,21 @@
   color: var(--ink-2);
 }
 
+/* The country's flag, then its name; the flag centred on the capitals. */
+.clubCountry {
+  white-space: nowrap;
+
+  img {
+    display: inline-block;
+    width: auto;
+    margin-right: 6px;
+    height: 11px;
+    vertical-align: -1.5px;
+    height: 1.4cap;
+    vertical-align: -0.2cap;
+  }
+}
+
 .awards {
   display: flex;
   flex-direction: column;

@@ -25,7 +25,7 @@ import {
   previousLeagues,
   splitName,
 } from "@/utils/player-display";
-import { withoutFlagEmoji } from "@/utils/nationality-flags";
+import { nationalityFlags, withoutFlagEmoji } from "@/utils/nationality-flags";
 
 import Gallery from "./Gallery";
 import Highlights from "./Highlights";
@@ -199,7 +199,7 @@ export default function Profile({
                 {(client.league
                   ? currentLeagues(client.league)
                   : client.last_club
-                    ? [client.last_club]
+                    ? [withoutFlagEmoji(client.last_club)]
                     : []
                 ).map((label) => (
                   <li
@@ -341,35 +341,56 @@ export default function Profile({
                     <ShowMore
                       list="ol"
                       className={styles.timeline}
-                      items={client.career.map((entry) => (
-                        <li
-                          key={entry.id}
-                          className={
-                            entry.id === currentId
-                              ? styles.timelineCurrent
-                              : undefined
-                          }
-                        >
-                          <span className={styles.season}>{entry.season}</span>
-                          <div>
-                            <div className={styles.clubRow}>
-                              <span className={styles.club}>{entry.club}</span>
-                              {entry.id === currentId ? (
-                                <span className={styles.currentBadge}>
-                                  Current
+                      items={client.career.map((entry) => {
+                        const leagues = splitLeagues(entry.league).join(" · ");
+                        const country = entry.country
+                          ? withoutFlagEmoji(entry.country)
+                          : "";
+                        return (
+                          <li
+                            key={entry.id}
+                            className={
+                              entry.id === currentId
+                                ? styles.timelineCurrent
+                                : undefined
+                            }
+                          >
+                            <span className={styles.season}>
+                              {entry.season}
+                            </span>
+                            <div>
+                              <div className={styles.clubRow}>
+                                <span className={styles.club}>
+                                  {withoutFlagEmoji(entry.club)}
                                 </span>
+                                {entry.id === currentId ? (
+                                  <span className={styles.currentBadge}>
+                                    Current
+                                  </span>
+                                ) : null}
+                              </div>
+                              {leagues || country ? (
+                                <p className={styles.clubMeta}>
+                                  {leagues}
+                                  {leagues && country ? " · " : null}
+                                  {country ? (
+                                    <span className={styles.clubCountry}>
+                                      {nationalityFlags(country).map((code) => (
+                                        <Flag
+                                          key={code}
+                                          code={code}
+                                          size={11}
+                                        />
+                                      ))}
+                                      {country}
+                                    </span>
+                                  ) : null}
+                                </p>
                               ) : null}
                             </div>
-                            {entry.league || entry.country ? (
-                              <p className={styles.clubMeta}>
-                                {[...splitLeagues(entry.league), entry.country]
-                                  .filter(Boolean)
-                                  .join(" · ")}
-                              </p>
-                            ) : null}
-                          </div>
-                        </li>
-                      ))}
+                          </li>
+                        );
+                      })}
                     />
                   ) : null}
                 </div>
