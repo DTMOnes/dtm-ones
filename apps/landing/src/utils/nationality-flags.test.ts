@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { nationalityFlags } from "./nationality-flags";
+import { nationalityFlags, withoutFlagEmoji } from "./nationality-flags";
 
 test("nationalityFlags reads every nationality on the Roster today", () => {
   const roster: Record<string, string[]> = {
@@ -40,4 +40,11 @@ test("nationalityFlags reads English, Spanish, demonyms and pairs", () => {
   assert.deepEqual(nationalityFlags("Atlantis"), []);
   assert.deepEqual(nationalityFlags("  "), []);
   assert.deepEqual(nationalityFlags(null), []);
+});
+
+test("withoutFlagEmoji drops typed flag emoji, which Windows shows as letters", () => {
+  assert.equal(withoutFlagEmoji("🇺🇸 USA"), "USA");
+  assert.equal(withoutFlagEmoji("🇺🇸 USA - 🇵🇷 Puerto Rico"), "USA - Puerto Rico");
+  assert.equal(withoutFlagEmoji("🏴󠁧󠁢󠁥󠁮󠁧󠁿 England"), "England");
+  assert.equal(withoutFlagEmoji("Argentina"), "Argentina");
 });

@@ -105,3 +105,11 @@ export function nationalityFlags(nationality: string | null): string[] {
     .map(codeOf)
     .filter((code): code is string => Boolean(code));
 }
+
+/** "🇺🇸 USA" → "USA": flag emoji Staff typed, which Windows shows as letters. */
+export function withoutFlagEmoji(nationality: string): string {
+  return nationality
+    .replace(/[\u{1F1E6}-\u{1F1FF}]|\u{1F3F4}[\u{E0061}-\u{E007A}]+\u{E007F}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}

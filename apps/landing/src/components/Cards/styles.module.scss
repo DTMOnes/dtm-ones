@@ -104,6 +104,23 @@
   }
 }
 
+/* Flags, then the name. */
+.country {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* flag-icons 4:3, never stretched; not a save or drag target. */
+.flag {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
 .stats {
   margin-top: auto;
   border-top: 1px solid var(--line);
