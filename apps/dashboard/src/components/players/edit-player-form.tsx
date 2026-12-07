@@ -27,6 +27,7 @@ import { CardStatsField } from "@/components/players/card-stats-field";
 import { DEFAULT_CARD_STATS, type CardStatKey } from "@/config/card-stats";
 import { updatePlayerSchema } from "@/lib/validation/players";
 import type { PlayerDetail } from "@/types/player";
+import { formatDateDigits } from "@/utils/date-input";
 import { notSavedMessage } from "@/utils/form-errors";
 
 const STAT_FIELDS = [
@@ -157,8 +158,10 @@ export function EditPlayerForm({
               <TextField
                 name="birthDate"
                 label="Birth date (DD-MM-YYYY)"
-                placeholder="DD-MM-YYYY"
+                placeholder="Numbers only: 28071997"
                 disabled={isExecuting}
+                format={formatDateDigits}
+                inputMode="numeric"
               />
               <TextField
                 name="heightCm"

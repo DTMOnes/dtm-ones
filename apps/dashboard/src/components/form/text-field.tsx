@@ -10,14 +10,20 @@ export default function TextField({
   label,
   placeholder,
   disabled,
+  format,
+  inputMode,
 }: {
   name: string;
   label: string;
   placeholder?: string;
   disabled?: boolean;
+  /** Rewrites what is typed, e.g. adds a date's dashes. */
+  format?: (typed: string) => string;
+  inputMode?: "numeric";
 }) {
   const {
     register,
+    setValue,
     trigger,
     formState: { errors },
   } = useFormContext();
@@ -33,8 +39,13 @@ export default function TextField({
         placeholder={placeholder || label}
         autoComplete="off"
         disabled={disabled}
+        inputMode={inputMode}
         {...register(name, {
-          onChange: async () => {
+          onChange: async (event: { target: { value: string } }) => {
+            if (format) {
+              const formatted = format(event.target.value);
+              if (formatted !== event.target.value) setValue(name, formatted);
+            }
             await trigger(name);
           },
         })}

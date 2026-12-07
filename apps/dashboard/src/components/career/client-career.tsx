@@ -22,13 +22,17 @@ import {
   updateAwardAction,
   updateCareerEntryAction,
 } from "@/actions/clients/career";
-import { ClubField, KnownClubsContext } from "@/components/career/club-field";
+import {
+  CareerLeaguesField,
+  CareerSuggestionsContext,
+  ClubField,
+  TitleField,
+} from "@/components/career/suggested-fields";
 import { NationalTeams } from "@/components/career/national-teams";
 import { ProfileSection } from "@/components/clients/editor-layout";
 import { RowMenu } from "@/components/form/row-menu";
 import SelectField from "@/components/form/select-field";
 import SubmitButton from "@/components/form/submit-button";
-import LeaguesField from "@/components/form/leagues-field";
 import TextField from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -48,7 +52,7 @@ import {
   updateCareerEntrySchema,
 } from "@/lib/validation/career";
 import type { Award, CareerEntry } from "@/utils/career";
-import type { KnownClub } from "@/utils/career-clubs";
+import type { CareerSuggestions } from "@/utils/career-suggestions";
 import type { NationalTeamPeriod } from "@/utils/national-teams";
 
 const AWARD_KINDS = [
@@ -130,7 +134,7 @@ function CareerEntryEditor({
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={save.isExecuting} />
           <ClubField disabled={save.isExecuting} />
-          <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={save.isExecuting} />
+          <CareerLeaguesField disabled={save.isExecuting} />
           <TextField name="country" label="Country (optional)" placeholder="Country" disabled={save.isExecuting} />
         </div>
         <EditActions isExecuting={save.isExecuting} onCancel={onDone} />
@@ -180,7 +184,7 @@ function AwardEditor({
         <input type="hidden" {...methods.register("awardId")} />
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField name="kind" label="Type" options={AWARD_KINDS} disabled={save.isExecuting} />
-          <TextField name="title" label="Title" placeholder="Award name" disabled={save.isExecuting} />
+          <TitleField disabled={save.isExecuting} />
           <TextField name="detail" label="Club · league (optional)" placeholder="Club name - League" disabled={save.isExecuting} />
           <TextField name="year" label="Year (optional)" placeholder="2026" disabled={save.isExecuting} />
         </div>
@@ -262,7 +266,7 @@ function LastClubForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="season" label="Season" placeholder="2026/2027" disabled={busy} />
           <ClubField disabled={busy} />
-          <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={busy} />
+          <CareerLeaguesField disabled={busy} />
           <TextField name="country" label="Country (optional)" placeholder="Country" disabled={busy} />
         </div>
         <p className="text-muted-foreground text-xs">
@@ -382,7 +386,7 @@ function CareerCard({
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={add.isExecuting} />
               <ClubField disabled={add.isExecuting} />
-              <LeaguesField name="league" label="Leagues (optional)" placeholder="League" disabled={add.isExecuting} />
+              <CareerLeaguesField disabled={add.isExecuting} />
               <TextField name="country" label="Country (optional)" placeholder="Country" disabled={add.isExecuting} />
             </div>
             <div>
@@ -482,7 +486,7 @@ function AwardsCard({
             <input type="hidden" {...methods.register("clientId")} />
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField name="kind" label="Type" options={AWARD_KINDS} disabled={add.isExecuting} />
-              <TextField name="title" label="Title" placeholder="Award name" disabled={add.isExecuting} />
+              <TitleField disabled={add.isExecuting} />
               <TextField name="detail" label="Club · league (optional)" placeholder="Club name - League" disabled={add.isExecuting} />
               <TextField name="year" label="Year (optional)" placeholder="2026" disabled={add.isExecuting} />
             </div>
@@ -502,20 +506,20 @@ export function ClientCareer({
   awards,
   firstNumber,
   nationalTeams,
-  knownClubs,
+  suggestions,
 }: {
   clientId: string;
   career: CareerEntry[];
   awards: Award[];
   /** Clubs already in any Career, suggested by the Club field. */
-  knownClubs: KnownClub[];
+  suggestions: CareerSuggestions;
   /** Players only: their national team stints, shown at the top of Career. */
   nationalTeams?: NationalTeamPeriod[];
   /** Section number of Career in the editor; Titles follows it. */
   firstNumber: number;
 }) {
   return (
-    <KnownClubsContext value={knownClubs}>
+    <CareerSuggestionsContext value={suggestions}>
       <div className="grid gap-6 2xl:grid-cols-2">
         <CareerCard
           clientId={clientId}
@@ -525,6 +529,6 @@ export function ClientCareer({
         />
         <AwardsCard clientId={clientId} awards={awards} number={firstNumber + 1} />
       </div>
-    </KnownClubsContext>
+    </CareerSuggestionsContext>
   );
 }
