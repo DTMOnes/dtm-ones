@@ -27,7 +27,7 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
   const facts = [
     {
       label: player.last_club_current ? "Team" : "Last team",
-      value: player.last_club,
+      value: player.last_club ? withoutFlagEmoji(player.last_club) : null,
     },
     {
       label: "League",
@@ -50,8 +50,10 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
     {
       label: "Country",
       value: country ? (
-        <span className={styles.country}>
-          {nationalityFlags(country).map((code) => (
+        <>
+          {/* The flags stay on the line of the country's first word. */}
+          <span className={styles.nowrap}>
+            {nationalityFlags(country).map((code) => (
             <Image
               key={code}
               src={`/assets/flags-4x3/${code}.svg`}
@@ -62,9 +64,11 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
               draggable={false}
               className={styles.flag}
             />
-          ))}
-          {country}
-        </span>
+            ))}
+            {country.split(" ")[0]}
+          </span>
+          {country.slice(country.split(" ")[0]!.length)}
+        </>
       ) : null,
     },
     { label: "Height", value: formatHeight(player.height_cm) },
