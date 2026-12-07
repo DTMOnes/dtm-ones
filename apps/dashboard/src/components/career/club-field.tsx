@@ -13,9 +13,9 @@ export const KnownClubsContext = createContext<KnownClub[]>([]);
 const MAX_SUGGESTIONS = 8;
 
 /**
- * The Club field, suggesting the clubs already saved as Staff type. Picking one
- * also fills League and Country when they are still empty, so the same club is
- * saved the same way on every Client. A new club is typed as before.
+ * The Club field, suggesting the clubs already saved as Staff type, so the same
+ * club is saved the same way on every Client. Picking one also fills Country
+ * when empty, never League. A new club is typed as before.
  */
 export function ClubField({ disabled }: { disabled?: boolean }) {
   const clubs = useContext(KnownClubsContext);
@@ -42,10 +42,8 @@ export function ClubField({ disabled }: { disabled?: boolean }) {
     : [];
   const shown = open && suggestions.length > 0;
 
-  function fillEmpty(known: KnownClub) {
-    if (!getValues("league") && known.league) {
-      setValue("league", known.league, { shouldDirty: true });
-    }
+  // Country only: a club's league changes with promotion and relegation.
+  function fillCountry(known: KnownClub) {
     if (!getValues("country") && known.country) {
       setValue("country", known.country, { shouldDirty: true });
     }
@@ -53,7 +51,7 @@ export function ClubField({ disabled }: { disabled?: boolean }) {
 
   function pick(known: KnownClub) {
     setValue("club", known.club, { shouldDirty: true, shouldValidate: true });
-    fillEmpty(known);
+    fillCountry(known);
     setOpen(false);
   }
 
@@ -65,7 +63,7 @@ export function ClubField({ disabled }: { disabled?: boolean }) {
       const exact = clubs.find(
         (club) => clubKey(club.club) === clubKey(event.target.value),
       );
-      if (exact) fillEmpty(exact);
+      if (exact) fillCountry(exact);
     },
     onBlur: () => setOpen(false),
   });
