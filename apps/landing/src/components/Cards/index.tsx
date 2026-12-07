@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons";
 import type { PublicRosterPlayer } from "@/types/roster";
+import { nationalityFlags, withoutFlagEmoji } from "@/utils/nationality-flags";
 import {
   formatHeight,
   currentLeagues,
@@ -19,6 +20,9 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
   const position = positionLabel(player);
   const stats = player.season_stats;
   const leagues = currentLeagues(player.league);
+  const country = player.nationality
+    ? withoutFlagEmoji(player.nationality)
+    : null;
 
   const facts = [
     {
@@ -43,7 +47,26 @@ export default function Cards({ player }: { player: PublicRosterPlayer }) {
         </>
       ) : null,
     },
-    { label: "Country", value: player.nationality },
+    {
+      label: "Country",
+      value: country ? (
+        <span className={styles.country}>
+          {nationalityFlags(country).map((code) => (
+            <Image
+              key={code}
+              src={`/assets/flags-4x3/${code}.svg`}
+              alt=""
+              width={16}
+              height={12}
+              unoptimized
+              draggable={false}
+              className={styles.flag}
+            />
+          ))}
+          {country}
+        </span>
+      ) : null,
+    },
     { label: "Height", value: formatHeight(player.height_cm) },
   ].filter((fact) => Boolean(fact.value));
 
