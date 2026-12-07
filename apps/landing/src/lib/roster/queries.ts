@@ -50,6 +50,7 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
         }
       : null,
     instagram_hashtag: player.instagramHashtag,
+    card_stats: player.cardStats,
     categories:
       player.categoryId && player.categoryName
         ? [

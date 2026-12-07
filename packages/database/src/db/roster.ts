@@ -38,6 +38,8 @@ export type RosterPlayer = {
   bio: string | null;
   strengths: string[];
   seasonStats: SeasonStats | null;
+  /** The card's season stats, in order (dashboard keys); empty = default four. */
+  cardStats: string[];
   instagramHashtag: string | null;
   /** Null only for Clients made public before slugs existed and not backfilled. */
   slug: string | null;
@@ -145,6 +147,7 @@ const rosterColumns = {
   bio: roster.bio,
   strengths: roster.strengths,
   seasonStats: roster.seasonStats,
+  cardStats: roster.cardStats,
   instagramHashtag: roster.instagramHashtag,
   slug: roster.slug,
 } as const;
@@ -194,6 +197,7 @@ export async function listPublicRosterPlayers(
     nationality: row.nationality ?? "",
     lastClub: row.lastClub ?? "",
     strengths: row.strengths ?? [],
+    cardStats: row.cardStats ?? [],
     gallery: [],
     videos: [],
     career: [],
@@ -290,6 +294,7 @@ export async function getPublicRosterPlayer(
     nationality: row.nationality ?? "",
     lastClub: row.lastClub ?? "",
     strengths: row.strengths ?? [],
+    cardStats: row.cardStats ?? [],
     gallery,
     videos,
     career,

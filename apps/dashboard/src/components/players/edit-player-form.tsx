@@ -23,6 +23,8 @@ import TextareaField from "@/components/form/textarea-field";
 import TextField from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { CardStatsField } from "@/components/players/card-stats-field";
+import { DEFAULT_CARD_STATS, type CardStatKey } from "@/config/card-stats";
 import { updatePlayerSchema } from "@/lib/validation/players";
 import type { PlayerDetail } from "@/types/player";
 import { notSavedMessage } from "@/utils/form-errors";
@@ -53,6 +55,7 @@ type FormValues = {
   strengths: string;
   instagramHashtag: string;
   seasonStats: { season: string } & Record<StatKey, string>;
+  cardStats: CardStatKey[];
 };
 
 function statValue(value: number | null | undefined): string {
@@ -99,6 +102,11 @@ export function EditPlayerForm({
           ]),
         ) as Record<StatKey, string>),
       },
+      // What the card shows now: Staff's pick, else the default four.
+      cardStats:
+        player.cardStats.length > 0
+          ? (player.cardStats as CardStatKey[])
+          : DEFAULT_CARD_STATS,
     },
   });
 
@@ -234,6 +242,9 @@ export function EditPlayerForm({
                 disabled={isExecuting}
               />
             ))}
+          </div>
+          <div className="mt-5 border-t pt-4">
+            <CardStatsField name="cardStats" disabled={isExecuting} />
           </div>
         </ProfileSection>
         <div className="bg-card ring-foreground/10 sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 px-4 py-3 ring-1 shadow-[0_8px_24px_-12px_oklch(0_0_0/0.35)]">

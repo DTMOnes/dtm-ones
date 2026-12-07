@@ -32,6 +32,8 @@ export type Player = {
   instagramHashtag: string | null;
   /** Shows in the landing's DTM Argentina tab instead of Worldwide. */
   dtmArgentina: boolean;
+  /** The roster card's stats, in order; empty = the default four. */
+  cardStats: string[];
 };
 
 export type PlayerDetail = Player & {

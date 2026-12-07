@@ -29,6 +29,8 @@ export type PlayerWrite = {
   strengths?: string[];
   seasonStats?: SeasonStats | null;
   instagramHashtag?: string | null;
+  /** The roster card's stats, in order; empty = the default four. */
+  cardStats?: string[];
 };
 
 export type PlayerPatch = Partial<Omit<PlayerWrite, "presentationImageUrl">>;
@@ -128,6 +130,7 @@ export async function getPlayer(
       seasonStats: true,
       instagramHashtag: true,
       dtmArgentina: true,
+      cardStats: true,
     },
     where: and(
       eq(schema.clients.id, id),
@@ -280,6 +283,7 @@ export async function updatePlayer(
           patch.instagramHashtag === undefined
             ? existing.instagramHashtag
             : patch.instagramHashtag,
+        cardStats: patch.cardStats ?? existing.cardStats,
         updatedAt: new Date(),
       })
       .where(eq(schema.clients.id, id));
