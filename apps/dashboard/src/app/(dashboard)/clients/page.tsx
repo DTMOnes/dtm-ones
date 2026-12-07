@@ -129,7 +129,7 @@ export default async function Page({
         <PageToolbar>
           <div className="min-w-0 flex-1 basis-56">
             <Suspense>
-              <SearchBar placeholder="Search clients by name..." />
+              <SearchBar placeholder="Search by name or club..." />
             </Suspense>
           </div>
           <Suspense>
@@ -234,6 +234,11 @@ export default async function Page({
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
+                    {client.clubMatches.length > 0 ? (
+                      <span className="text-primary truncate text-xs">
+                        {client.clubMatches.join(" / ")}
+                      </span>
+                    ) : null}
                   </div>
                 </Link>
               </li>
@@ -262,6 +267,12 @@ export default async function Page({
                   </ItemTitle>
                   {client.categoryName ? (
                     <ItemDescription>{client.categoryName}</ItemDescription>
+                  ) : null}
+                  {client.clubMatches.length > 0 ? (
+                    // The search found a club in this Client's Career.
+                    <ItemDescription className="text-primary line-clamp-none">
+                      {client.clubMatches.join(" / ")}
+                    </ItemDescription>
                   ) : null}
                 </ItemContent>
                 <ItemActions>
