@@ -129,7 +129,7 @@ export default async function Page({
         <PageToolbar>
           <div className="min-w-0 flex-1 basis-56">
             <Suspense>
-              <SearchBar placeholder="Search by name or club..." />
+              <SearchBar placeholder="Search by name, club, league or title..." />
             </Suspense>
           </div>
           <Suspense>
