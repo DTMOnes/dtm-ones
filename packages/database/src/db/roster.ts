@@ -333,25 +333,48 @@ export async function listPublicRosterCategories(
   return sortByPosition(categories);
 }
 
-/** Position chips run from the 1 to the 5; any other Category follows, A to Z. */
-const POSITION_ORDER = [
-  "guards",
-  "wings",
-  "forwards",
-  "bigs",
-  "base",
-  "escolta",
-  "alero",
-  "ala-pivot",
-  "pivot",
+/**
+ * Positions from the 1 to the 5: the filter chip name, the name on a profile, then
+ * other spellings. A Category saved under any of them gets both names.
+ */
+const POSITIONS = [
+  ["Guards", "Guard"],
+  ["Wings", "Swingman", "Wing", "Swingmen"],
+  ["Forwards", "Forward"],
+  ["Bigs", "Big"],
+  ["Bases", "Base"],
+  ["Escoltas", "Escolta"],
+  ["Aleros", "Alero"],
+  ["Ala-Pivot", "Ala-Pivot", "Ala-Pivots"],
+  ["Pivots", "Pivot"],
 ];
 
+const positionKey = (name: string) =>
+  name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/\s*-\s*|\s+/g, "-");
+
+function positionIndex(name: string): number {
+  const key = positionKey(name);
+  return POSITIONS.findIndex((names) =>
+    names.some((known) => positionKey(known) === key),
+  );
+}
+
+/** A position's name on the filter chips ("Guards") or on a profile ("Guard"). */
+export function positionName(name: string, on: "filter" | "profile"): string {
+  const names = POSITIONS[positionIndex(name)];
+  return names ? names[on === "filter" ? 0 : 1] : name;
+}
+
+/** Position chips run from the 1 to the 5; any other Category follows, A to Z. */
 export function sortByPosition<T extends { name: string }>(items: T[]): T[] {
   const rank = (name: string) => {
-    const i = POSITION_ORDER.indexOf(
-      name.trim().toLowerCase().replace(/\s*-\s*|\s+/g, "-"),
-    );
-    return i === -1 ? POSITION_ORDER.length : i;
+    const i = positionIndex(name);
+    return i === -1 ? POSITIONS.length : i;
   };
   // Stable sort: the rest keep the A to Z order of the query.
   return [...items].sort((a, b) => rank(a.name) - rank(b.name));
