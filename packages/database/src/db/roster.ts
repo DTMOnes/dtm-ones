@@ -330,5 +330,29 @@ export async function listPublicRosterCategories(
       categories.push({ id: row.id, name: row.name });
     }
   }
-  return categories;
+  return sortByPosition(categories);
+}
+
+/** Position chips run from the 1 to the 5; any other Category follows, A to Z. */
+const POSITION_ORDER = [
+  "guards",
+  "wings",
+  "forwards",
+  "bigs",
+  "base",
+  "escolta",
+  "alero",
+  "ala-pivot",
+  "pivot",
+];
+
+export function sortByPosition<T extends { name: string }>(items: T[]): T[] {
+  const rank = (name: string) => {
+    const i = POSITION_ORDER.indexOf(
+      name.trim().toLowerCase().replace(/\s*-\s*|\s+/g, "-"),
+    );
+    return i === -1 ? POSITION_ORDER.length : i;
+  };
+  // Stable sort: the rest keep the A to Z order of the query.
+  return [...items].sort((a, b) => rank(a.name) - rank(b.name));
 }
