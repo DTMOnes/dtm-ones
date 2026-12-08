@@ -5,6 +5,7 @@ import {
   listPublicRosterCategories as listRosterCategories,
   listPublicRosterPlayers as listRosterPlayers,
   listPublicRosterTabs as listRosterTabs,
+  positionName,
   type ListPublicRosterPlayersParams,
   type RosterTab,
   type RosterCategory,
@@ -56,7 +57,7 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
         ? [
             {
               id: player.categoryId,
-              name: player.categoryName,
+              name: positionName(player.categoryName, "profile"),
               slug: player.categoryId,
             },
           ]
@@ -87,7 +88,7 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
 function toPublicCategory(category: RosterCategory): PublicRosterCategory {
   return {
     id: category.id,
-    name: category.name,
+    name: positionName(category.name, "filter"),
     slug: category.id,
     player_count: 0,
   };

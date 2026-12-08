@@ -5,6 +5,7 @@ export {
   listPublicRosterCategories,
   listPublicRosterPlayers,
   listPublicRosterTabs,
+  positionName,
   ROSTER_TABS,
   type RosterTab,
   type ListPublicRosterPlayersParams,
