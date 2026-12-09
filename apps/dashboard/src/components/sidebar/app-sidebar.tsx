@@ -42,8 +42,8 @@ const clientItems: MenuItem[] = [
     icon: FolderIcon,
   },
   {
-    title: "Clubs",
-    url: "/clubs",
+    title: "Career names",
+    url: "/career-names",
     icon: ShieldIcon,
   },
   {

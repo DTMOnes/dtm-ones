@@ -10,7 +10,7 @@ import type { z } from "zod";
 
 import { ArrowsMergeIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 
-import { renameClubAction } from "@/actions/clubs/renameClub";
+import { renameNameAction } from "@/actions/career-names/renameName";
 import SubmitButton from "@/components/form/submit-button";
 import { SuggestField } from "@/components/form/suggest-field";
 import {
@@ -34,20 +34,33 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
-import { renameClubSchema } from "@/lib/validation/clubs";
+import { renameNameSchema, type NameKind } from "@/lib/validation/career-names";
 import { clubKey, matchSuggestions } from "@/utils/career-suggestions";
-import type { SavedClub } from "@/utils/clubs";
+import type { SavedName } from "@/utils/career-names";
 
-type FormValues = z.infer<typeof renameClubSchema>;
+type FormValues = z.infer<typeof renameNameSchema>;
 
-function useRenameClub(onDone: () => void) {
+/** Where each kind of name is saved, for the dialogs. */
+const SAVED_IN: Record<NameKind, string> = {
+  club: "Career",
+  league: "Career",
+  title: "titles",
+};
+
+function useRenameName(kind: NameKind, onDone: () => void) {
   const router = useRouter();
-  return useAction(renameClubAction, {
+  return useAction(renameNameAction, {
     onSuccess: ({ data, input }) => {
-      const entries = data?.entries ?? 0;
-      toast.success(
-        `${entries} Career ${entries === 1 ? "entry" : "entries"} now say "${input.to}".`,
-      );
+      const changed = data?.changed ?? 0;
+      const what =
+        kind === "title"
+          ? changed === 1
+            ? "title"
+            : "titles"
+          : changed === 1
+            ? "Career entry"
+            : "Career entries";
+      toast.success(`${changed} ${what} now say "${input.to}".`);
       onDone();
       router.refresh();
     },
@@ -60,29 +73,33 @@ function useRenameClub(onDone: () => void) {
 const clientsLabel = (clients: number) =>
   `${clients} ${clients === 1 ? "Client" : "Clients"}`;
 
-/** Rename one club; typing a club already saved merges the two. */
-export function RenameClubDialog({
-  club,
-  clubs,
+/** Rename one name; typing a name already saved merges the two. */
+export function RenameNameDialog({
+  kind,
+  item,
+  names,
 }: {
-  club: SavedClub;
-  clubs: SavedClub[];
+  kind: NameKind;
+  item: SavedName;
+  names: SavedName[];
 }) {
   const [open, setOpen] = useState(false);
   const methods = useForm<FormValues>({
-    resolver: zodResolver(renameClubSchema),
-    defaultValues: { from: [club.club], to: club.club },
+    resolver: zodResolver(renameNameSchema),
+    defaultValues: { kind, from: [item.name], to: item.name },
   });
-  const { executeAsync, isExecuting } = useRenameClub(() => setOpen(false));
+  const { executeAsync, isExecuting } = useRenameName(kind, () =>
+    setOpen(false),
+  );
 
   useEffect(() => {
     if (!open) methods.reset();
   }, [open, methods]);
 
   const typed = useWatch({ control: methods.control, name: "to" }) ?? "";
-  const target = clubs.find(
+  const target = names.find(
     (other) =>
-      other.club !== club.club && clubKey(other.club) === clubKey(typed),
+      other.name !== item.name && clubKey(other.name) === clubKey(typed),
   );
 
   return (
@@ -95,10 +112,10 @@ export function RenameClubDialog({
       </DialogTrigger>
       <DialogContent showCloseButton={!isExecuting}>
         <DialogHeader>
-          <DialogTitle>{club.club}</DialogTitle>
+          <DialogTitle>{item.name}</DialogTitle>
           <DialogDescription>
-            Saved in the Career of {clientsLabel(club.clients)}. Type the right
-            name, or pick a club already saved to merge them into one.
+            Saved in the {SAVED_IN[kind]} of {clientsLabel(item.clients)}. Type
+            the right name, or pick one already saved to merge them into one.
           </DialogDescription>
         </DialogHeader>
         <FormProvider {...methods}>
@@ -111,24 +128,24 @@ export function RenameClubDialog({
               <SuggestField
                 name="to"
                 label="Name"
-                placeholder="Club name"
+                placeholder="Name"
                 disabled={isExecuting}
                 suggestions={(value) =>
                   matchSuggestions(
-                    clubs.map((other) => ({
-                      value: other.club,
+                    names.map((other) => ({
+                      value: other.name,
                       hint: clientsLabel(other.clients),
                     })),
                     value,
-                    [club.club],
+                    [item.name],
                   )
                 }
               />
             </FieldGroup>
             {target ? (
               <p className="text-primary text-sm">
-                &ldquo;{target.club}&rdquo; is already saved (
-                {clientsLabel(target.clients)}): the two will become one club.
+                &ldquo;{target.name}&rdquo; is already saved (
+                {clientsLabel(target.clients)}): the two will become one.
               </p>
             ) : null}
             <DialogFooter className="gap-2 border-t pt-4 sm:justify-end">
@@ -156,17 +173,21 @@ export function RenameClubDialog({
   );
 }
 
-/** Merges every other spelling of a club into this one, after a confirm. */
+/** Merges every other spelling into this one, after a confirm. */
 export function KeepNameButton({
+  kind,
   keep,
   others,
 }: {
-  keep: SavedClub;
-  others: SavedClub[];
+  kind: NameKind;
+  keep: SavedName;
+  others: SavedName[];
 }) {
   const [open, setOpen] = useState(false);
-  const { executeAsync, isExecuting } = useRenameClub(() => setOpen(false));
-  const names = others.map((other) => `“${other.club}”`).join(", ");
+  const { executeAsync, isExecuting } = useRenameName(kind, () =>
+    setOpen(false),
+  );
+  const names = others.map((other) => `“${other.name}”`).join(", ");
 
   return (
     <AlertDialog
@@ -183,10 +204,10 @@ export function KeepNameButton({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Merge into “{keep.club}”?</AlertDialogTitle>
+          <AlertDialogTitle>Merge into “{keep.name}”?</AlertDialogTitle>
           <AlertDialogDescription>
-            Every Career entry saved as {names} will say “{keep.club}”, on the
-            dashboard and on the website.
+            Everything saved as {names} will say “{keep.name}”, on the dashboard
+            and on the website.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -196,8 +217,9 @@ export function KeepNameButton({
             disabled={isExecuting}
             onClick={() =>
               executeAsync({
-                from: others.map((other) => other.club),
-                to: keep.club,
+                kind,
+                from: others.map((other) => other.name),
+                to: keep.name,
               })
             }
           >
