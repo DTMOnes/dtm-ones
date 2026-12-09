@@ -6,6 +6,7 @@ import {
   EnvelopeSimpleIcon,
   FolderIcon,
   GearSixIcon,
+  ShieldIcon,
   TrashIcon,
   UserGearIcon,
   UsersIcon,
@@ -39,6 +40,11 @@ const clientItems: MenuItem[] = [
     title: "Categories",
     url: "/categories",
     icon: FolderIcon,
+  },
+  {
+    title: "Clubs",
+    url: "/clubs",
+    icon: ShieldIcon,
   },
   {
     title: "Trash",

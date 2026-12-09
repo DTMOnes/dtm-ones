@@ -22,6 +22,7 @@ const routeLabels: Array<{
   { prefix: "/contacts", label: "Inbox" },
   { prefix: "/clients", label: "Clients" },
   { prefix: "/categories", label: "Categories" },
+  { prefix: "/clubs", label: "Clubs" },
   { prefix: "/trash", label: "Trash" },
   { prefix: "/users", label: "Users" },
   { prefix: "/settings", label: "Settings" },
