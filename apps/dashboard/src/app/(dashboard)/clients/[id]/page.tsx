@@ -73,6 +73,7 @@ export default async function Page({
     return (
       <PageShell>
         <ProfileHeader
+          basePath={basePath}
           name={clientDisplayName("player", player.name)}
           kind="Player"
           isPublic={isPublic}
@@ -171,6 +172,7 @@ export default async function Page({
   return (
     <PageShell>
       <ProfileHeader
+        basePath={basePath}
         name={clientDisplayName("coach", coach.name)}
         kind="Coach"
         isPublic={isPublic}

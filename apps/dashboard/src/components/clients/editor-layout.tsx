@@ -21,6 +21,7 @@ export function ProfileHeader({
   dtmArgentina = false,
   missing,
   progress,
+  basePath,
 }: {
   name: string;
   kind: "Player" | "Coach";
@@ -29,6 +30,8 @@ export function ProfileHeader({
   dtmArgentina?: boolean;
   missing: number;
   progress?: { done: number; total: number };
+  /** The editor's Info tab; the readiness link opens its Visibility section from Media too. */
+  basePath: string;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -70,8 +73,9 @@ export function ProfileHeader({
             ) : null}
           </div>
         </div>
+        {/* A plain link: from Media it loads Info, and the browser scrolls to the section. */}
         <a
-          href="#visibility"
+          href={`${basePath}#visibility`}
           className="hover:bg-muted/60 flex min-w-40 flex-col gap-1.5 px-2 py-1 text-right"
         >
           <span className="text-muted-foreground text-xs">
