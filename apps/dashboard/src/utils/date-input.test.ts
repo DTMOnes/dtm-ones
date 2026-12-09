@@ -14,9 +14,10 @@ test("a date typed as digits gets its dashes", () => {
   assert.equal(formatDateDigits(""), "");
 });
 
-test("a season keeps only digits, slash and dash", () => {
+test("a season keeps only digits, slash, dash and spaces", () => {
   assert.equal(seasonChars("2026/2027"), "2026/2027");
   assert.equal(seasonChars("2024-2026"), "2024-2026");
   assert.equal(seasonChars("2025-26a"), "2025-26");
-  assert.equal(seasonChars("abc 2024 / 25"), "2024/25");
+  assert.equal(seasonChars("2023 - 2025"), "2023 - 2025");
+  assert.equal(seasonChars("abc2024 / 25x"), "2024 / 25");
 });

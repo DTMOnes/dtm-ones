@@ -6,7 +6,7 @@ export function formatDateDigits(typed: string): string {
     .join("-");
 }
 
-/** A season or range keeps only digits, "/" and "-": "2026/2027" or "2024-2026". */
+/** A season or range keeps only digits, "/", "-" and spaces: "2026/2027" or "2023 - 2025". */
 export function seasonChars(typed: string): string {
-  return typed.replace(/[^\d/-]/g, "");
+  return typed.replace(/[^\d/ -]/g, "");
 }
