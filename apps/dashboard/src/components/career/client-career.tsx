@@ -53,6 +53,7 @@ import {
 } from "@/lib/validation/career";
 import type { Award, CareerEntry } from "@/utils/career";
 import type { CareerSuggestions } from "@/utils/career-suggestions";
+import { seasonChars } from "@/utils/date-input";
 import type { NationalTeamPeriod } from "@/utils/national-teams";
 
 const AWARD_KINDS = [
@@ -132,7 +133,7 @@ function CareerEntryEditor({
         <input type="hidden" {...methods.register("clientId")} />
         <input type="hidden" {...methods.register("entryId")} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={save.isExecuting} />
+          <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" format={seasonChars} disabled={save.isExecuting} />
           <ClubField disabled={save.isExecuting} />
           <CareerLeaguesField disabled={save.isExecuting} />
           <TextField name="country" label="Country (optional)" placeholder="Country" disabled={save.isExecuting} />
@@ -264,7 +265,7 @@ function LastClubForm({
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="season" label="Season" placeholder="2026/2027" disabled={busy} />
+          <TextField name="season" label="Season" placeholder="2026/2027" format={seasonChars} disabled={busy} />
           <ClubField disabled={busy} />
           <CareerLeaguesField disabled={busy} />
           <TextField name="country" label="Country (optional)" placeholder="Country" disabled={busy} />
@@ -384,7 +385,7 @@ function CareerCard({
           >
             <input type="hidden" {...methods.register("clientId")} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" disabled={add.isExecuting} />
+              <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" format={seasonChars} disabled={add.isExecuting} />
               <ClubField disabled={add.isExecuting} />
               <CareerLeaguesField disabled={add.isExecuting} />
               <TextField name="country" label="Country (optional)" placeholder="Country" disabled={add.isExecuting} />

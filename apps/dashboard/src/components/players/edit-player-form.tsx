@@ -27,7 +27,7 @@ import { CardStatsField } from "@/components/players/card-stats-field";
 import { DEFAULT_CARD_STATS, type CardStatKey } from "@/config/card-stats";
 import { updatePlayerSchema } from "@/lib/validation/players";
 import type { PlayerDetail } from "@/types/player";
-import { formatDateDigits } from "@/utils/date-input";
+import { formatDateDigits, seasonChars } from "@/utils/date-input";
 import { notSavedMessage } from "@/utils/form-errors";
 
 const STAT_FIELDS = [
@@ -234,6 +234,7 @@ export function EditPlayerForm({
               name="seasonStats.season"
               label="Season"
               placeholder="2025-26"
+              format={seasonChars}
               disabled={isExecuting}
             />
             {STAT_FIELDS.map(({ key, label }) => (
