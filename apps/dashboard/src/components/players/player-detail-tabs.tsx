@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ImagesIcon, InfoIcon } from "@phosphor-icons/react";
 
@@ -26,6 +27,14 @@ export function PlayerDetailTabs({
   media: React.ReactNode;
 }) {
   const router = useRouter();
+
+  // The editor streams in after its loading screen, too late for the browser's own
+  // jump to "#visibility" (the header's readiness link): jump once it has rendered.
+  useEffect(() => {
+    if (location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+  }, []);
 
   return (
     <Tabs
