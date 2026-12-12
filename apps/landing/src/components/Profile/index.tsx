@@ -33,6 +33,7 @@ import { nationalityFlags, withoutFlagEmoji } from "@/utils/nationality-flags";
 
 import Gallery from "./Gallery";
 import Highlights from "./Highlights";
+import { brandCase } from "@/utils/brand";
 import ProfilePhoto from "./ProfilePhoto";
 import ShowMore from "./ShowMore";
 import WatchHighlightsLink from "./WatchHighlightsLink";
@@ -91,7 +92,7 @@ export default function Profile({
   const legendStats = legend
     ? [
         {
-          label: "Seasons with DTM",
+          label: "Seasons with DTMones",
           value: dtmSeasons(legend.dtm_from, legend.dtm_to),
         },
         {
@@ -169,7 +170,9 @@ export default function Profile({
             </div>
             <div className={styles.who}>
               {legend ? (
-                <p className={styles.legendBadge}>★ DTM Legend</p>
+                <p className={styles.legendBadge}>
+                  ★ <span className="brand">DTMones</span> Legend
+                </p>
               ) : null}
               {first ? <p className={styles.first}>{first}</p> : null}
               <div className={styles.nameRow}>
@@ -254,7 +257,7 @@ export default function Profile({
                 ) : null}
                 {withDtm ? (
                   <li>
-                    With DTM{" "}
+                    With DTMones{" "}
                     <span className={styles.metaStrong}>{withDtm}</span>
                   </li>
                 ) : null}
@@ -303,7 +306,7 @@ export default function Profile({
                   {legendStats.map((stat) => (
                     <div key={stat.label}>
                       <dd>{stat.value}</dd>
-                      <dt>{stat.label}</dt>
+                      <dt>{brandCase(stat.label)}</dt>
                     </div>
                   ))}
                 </dl>

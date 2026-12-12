@@ -10,6 +10,7 @@ import { SearchIcon } from "@/components/icons";
 import type { RosterTab } from "@dtm/database";
 
 import { ROSTER_TAB_LABELS } from "@/lib/roster/constants";
+import { brandCase } from "@/utils/brand";
 import type { PublicRosterPlayer } from "@/types/roster";
 
 import styles from "./styles.module.scss";
@@ -96,7 +97,7 @@ export default function Roster({
               }
               onClick={() => setTab(id)}
             >
-              {ROSTER_TAB_LABELS[id]}
+              {brandCase(ROSTER_TAB_LABELS[id])}
             </button>
           ))}
         </div>

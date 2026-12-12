@@ -15,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const legend = await getPublicLegend((await params).slug);
   return {
-    title: legend ? `${legend.full_name} | DTM Legends` : "Legends | DTMones",
+    title: legend ? `${legend.full_name} | DTMones Legends` : "Legends | DTMones",
   };
 }
 

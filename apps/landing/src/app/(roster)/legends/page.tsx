@@ -36,7 +36,12 @@ export default async function Page() {
           The players who wrote DTMones&apos; history, on and off the court.
         </p>
 
-        <p className={`kicker ${styles.listKicker}`}>Forever DTMones</p>
+        <p className={`kicker ${styles.listKicker}`}>
+          {/* One flex item, so the name sits a normal space after "Forever". */}
+          <span>
+            Forever <span className="brand">DTMones</span>
+          </span>
+        </p>
         <h2 className={styles.subtitle}>The legends</h2>
         {legends.length > 0 ? (
           <Legends legends={legends} />

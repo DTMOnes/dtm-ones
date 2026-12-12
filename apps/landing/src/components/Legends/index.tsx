@@ -8,6 +8,7 @@ import type { PublicLegend } from "@dtm/database";
 import { ArrowRightIcon } from "@/components/icons";
 import { dtmSeasons, dtmYears, splitName } from "@/utils/player-display";
 import { withoutFlagEmoji } from "@/utils/nationality-flags";
+import { brandCase } from "@/utils/brand";
 
 import styles from "./styles.module.scss";
 
@@ -76,7 +77,9 @@ export default function Legends({ legends }: { legends: Legend[] }) {
                   ) : null}
                 </span>
                 {years ? (
-                  <span className={styles.rowYears}>With DTM {years}</span>
+                  <span className={styles.rowYears}>
+                    With <span className="brand">DTMones</span> {years}
+                  </span>
                 ) : null}
                 <Chevron />
               </button>
@@ -92,8 +95,8 @@ export default function Legends({ legends }: { legends: Legend[] }) {
         const facts = [
           legend.position,
           withoutFlagEmoji(legend.nationality),
-          years ? `With DTM ${years}` : null,
-        ].filter(Boolean);
+          years ? `With DTMones ${years}` : null,
+        ].filter((fact): fact is string => Boolean(fact));
 
         return (
           <li key={legend.id} className={`${styles.item} ${styles.itemOpen}`}>
@@ -125,7 +128,7 @@ export default function Legends({ legends }: { legends: Legend[] }) {
                       // Each fact on one line: "With DTM 2009–2021" never breaks at the dash.
                       <span key={fact} className={styles.fact}>
                         {index > 0 ? " · " : null}
-                        {fact}
+                        {brandCase(fact)}
                       </span>
                     ))}
                   </p>
