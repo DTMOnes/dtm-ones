@@ -8,6 +8,7 @@ import {
   addAwardSchema,
   addCareerEntrySchema,
   addNationalTeamSchema,
+  endNationalTeamSchema,
   moveLastClubSchema,
   removeAwardSchema,
   removeCareerEntrySchema,
@@ -29,6 +30,7 @@ import {
 } from "@/utils/career";
 import {
   addNationalTeam,
+  endNationalTeam,
   removeNationalTeam,
   updateNationalTeam,
 } from "@/utils/national-teams";
@@ -157,6 +159,22 @@ export const removeNationalTeamAction = staffActionClient
     await removeNationalTeam(db, parsedInput.clientId, parsedInput.periodId);
 
     revalidatePath(`/clients/${parsedInput.clientId}`);
+
+    return { ok: true as const };
+  });
+
+export const endNationalTeamAction = staffActionClient
+  .metadata({ actionName: "endNationalTeam" })
+  .inputSchema(endNationalTeamSchema)
+  .action(async ({ parsedInput }) => {
+    const { clientId } = await endNationalTeam(
+      db,
+      parsedInput.periodId,
+      parsedInput.toYear,
+    );
+
+    revalidatePath("/national-teams");
+    revalidatePath(`/clients/${clientId}`);
 
     return { ok: true as const };
   });

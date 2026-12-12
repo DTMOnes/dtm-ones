@@ -98,3 +98,8 @@ export const removeNationalTeamSchema = z.object({
   clientId: z.uuid(),
   periodId: z.uuid(),
 });
+
+export const endNationalTeamSchema = z.object({
+  periodId: z.uuid(),
+  toYear: year,
+});

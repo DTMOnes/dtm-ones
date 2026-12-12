@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { schema, type Database } from "@dtm/database";
 
 import { ConflictError, NotFoundError } from "./errors";
@@ -130,4 +130,75 @@ export function nationalTeamYears(period: {
   if (period.toYear === null) return `${period.fromYear} – Present`;
   if (period.toYear === period.fromYear) return String(period.fromYear);
   return `${period.fromYear} – ${period.toYear}`;
+}
+
+export type CurrentNationalTeamRow = NationalTeamPeriod & {
+  clientId: string;
+  kind: "player" | "coach";
+  name: string | null;
+};
+
+/** Every ongoing stint of a Client not in Trash and not a Legend, by name. */
+export async function listCurrentNationalTeams(
+  db: Database,
+): Promise<CurrentNationalTeamRow[]> {
+  return db
+    .select({
+      ...columns,
+      clientId: schema.clients.id,
+      kind: schema.clients.kind,
+      name: schema.clients.name,
+    })
+    .from(schema.clientNationalTeams)
+    .innerJoin(
+      schema.clients,
+      eq(schema.clients.id, schema.clientNationalTeams.clientId),
+    )
+    .where(
+      and(
+        isNull(schema.clientNationalTeams.toYear),
+        isNull(schema.clients.trashedAt),
+        eq(schema.clients.isLegend, false),
+      ),
+    )
+    .orderBy(asc(schema.clients.name));
+}
+
+/** Give an ongoing stint its end year. */
+export async function endNationalTeam(
+  db: Database,
+  periodId: string,
+  toYear: number,
+): Promise<{ clientId: string }> {
+  const [period] = await db
+    .select({ fromYear: schema.clientNationalTeams.fromYear })
+    .from(schema.clientNationalTeams)
+    .where(
+      and(
+        eq(schema.clientNationalTeams.id, periodId),
+        isNull(schema.clientNationalTeams.toYear),
+      ),
+    );
+  if (!period) {
+    throw new NotFoundError("Ongoing national team period");
+  }
+  if (toYear < period.fromYear) {
+    throw new ConflictError(
+      `The end year comes before the start (${period.fromYear}).`,
+    );
+  }
+  const [row] = await db
+    .update(schema.clientNationalTeams)
+    .set({ toYear })
+    .where(
+      and(
+        eq(schema.clientNationalTeams.id, periodId),
+        isNull(schema.clientNationalTeams.toYear),
+      ),
+    )
+    .returning({ clientId: schema.clientNationalTeams.clientId });
+  if (!row) {
+    throw new NotFoundError("Ongoing national team period");
+  }
+  return row;
 }
