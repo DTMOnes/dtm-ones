@@ -33,7 +33,6 @@ import { nationalityFlags, withoutFlagEmoji } from "@/utils/nationality-flags";
 
 import Gallery from "./Gallery";
 import Highlights from "./Highlights";
-import { brandCase } from "@/utils/brand";
 import ProfilePhoto from "./ProfilePhoto";
 import ShowMore from "./ShowMore";
 import WatchHighlightsLink from "./WatchHighlightsLink";
@@ -306,7 +305,7 @@ export default function Profile({
                   {legendStats.map((stat) => (
                     <div key={stat.label}>
                       <dd>{stat.value}</dd>
-                      <dt>{brandCase(stat.label)}</dt>
+                      <dt>{stat.label}</dt>
                     </div>
                   ))}
                 </dl>
