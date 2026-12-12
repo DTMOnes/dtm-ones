@@ -285,17 +285,37 @@
 .moments {
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 24px;
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* Each Moment in a box a shade lighter than the page, a hairline between text and image. */
 .moment {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 48px;
+  gap: 56px;
   align-items: center;
+  padding: 28px;
+  background: var(--navy-800);
+  border: 1px solid var(--line);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    bottom: 28px;
+    left: 50%;
+    width: 1px;
+    background: var(--line);
+  }
+
+  /* No text: no line. */
+  &:has(> .momentImage:only-child)::before {
+    display: none;
+  }
 
   > div > p:first-child {
     margin-top: 0;
@@ -1092,12 +1112,17 @@
 
   /* Stacked: image first, its text below. */
   .moments {
-    gap: 40px;
+    gap: 20px;
   }
 
   .moment {
     grid-template-columns: 1fr;
     gap: 20px;
+    padding: 16px;
+
+    &::before {
+      display: none;
+    }
 
     .momentImage,
     > .momentImage:only-child,
