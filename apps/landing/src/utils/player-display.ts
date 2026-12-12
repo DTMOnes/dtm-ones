@@ -95,6 +95,41 @@ export function sortCareer<
   );
 }
 
+/**
+ * Competitions played across countries: their tag shows no country
+ * ("Liga Sudamericana", not "Liga Sudamericana · Argentina"). Add new ones here.
+ */
+const INTERNATIONAL_LEAGUES = new Set(
+  [
+    "Liga Sudamericana",
+    "Liga Sudamericana de Clubes",
+    "Liga de las Américas",
+    "BCL Americas",
+    "Basketball Champions League Americas",
+    "FIBA Americas League",
+    "Basketball Champions League",
+    "EuroLeague",
+    "EuroCup",
+    "FIBA Europe Cup",
+  ].map(leagueKey),
+);
+
+/** Same league whatever the case, accents, spaces or dashes: "Liga de las Americas" = "LIGA DE LAS AMÉRICAS". */
+function leagueKey(league: string): string {
+  return league
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/** "Liga Sudamericana · Argentina" → "Liga Sudamericana"; other labels as they are. */
+function withoutCountryIfInternational(label: string): string {
+  const cut = label.lastIndexOf(" · ");
+  const league = cut === -1 ? label : label.slice(0, cut);
+  return INTERNATIONAL_LEAGUES.has(leagueKey(league)) ? league : label;
+}
+
 /** "League · Country" for each league of a career entry; just the country if no league. */
 function leagueLabels(entry: {
   league: string | null;
@@ -103,7 +138,11 @@ function leagueLabels(entry: {
   const country = entry.country?.trim();
   const leagues = splitLeagues(entry.league);
   if (leagues.length === 0) return country ? [country] : [];
-  return leagues.map((league) => [league, country].filter(Boolean).join(" · "));
+  return leagues.map((league) =>
+    withoutCountryIfInternational(
+      [league, country].filter(Boolean).join(" · "),
+    ),
+  );
 }
 
 /**
@@ -117,7 +156,9 @@ export function currentLeagues(value: string | null): string[] {
     ?.split(" · ")
     .at(-1);
   return labels.map((label) =>
-    label.includes(" · ") || !country ? label : `${label} · ${country}`,
+    withoutCountryIfInternational(
+      label.includes(" · ") || !country ? label : `${label} · ${country}`,
+    ),
   );
 }
 

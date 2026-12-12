@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { PublicRosterPlayer } from "@/types/roster";
 
 import {
+  currentLeagues,
   formatBirthDate,
   formatHeight,
   formatLeague,
@@ -151,6 +152,51 @@ test("previousLeagues lists earlier leagues once, without the current one", () =
     "Winner League · Israel",
     "BSN · Puerto Rico",
     "Brazil",
+  ]);
+});
+
+test("international competitions show no country", () => {
+  assert.deepEqual(currentLeagues("La Liga / Liga Sudamericana - Argentina"), [
+    "La Liga · Argentina",
+    "Liga Sudamericana",
+  ]);
+  assert.deepEqual(currentLeagues("LIGA SUDAMERICANA / La Liga - Argentina"), [
+    "LIGA SUDAMERICANA",
+    "La Liga · Argentina",
+  ]);
+  assert.deepEqual(currentLeagues("Liga de las Americas - Brazil"), [
+    "Liga de las Americas",
+  ]);
+  const client = {
+    league: "LNBP - Mexico",
+    career: [
+      {
+        id: "1",
+        season: "2026",
+        club: "Soles",
+        league: "LNBP",
+        country: "Mexico",
+      },
+      {
+        id: "2",
+        season: "2025",
+        club: "Quimsa",
+        league: "La Liga / Liga Sudamericana",
+        country: "Argentina",
+      },
+      {
+        id: "3",
+        season: "2024",
+        club: "Libertad",
+        league: "LigaPro / Liga Sudamericana",
+        country: "Ecuador",
+      },
+    ],
+  } as PublicRosterPlayer;
+  assert.deepEqual(previousLeagues(client), [
+    "La Liga · Argentina",
+    "Liga Sudamericana",
+    "LigaPro · Ecuador",
   ]);
 });
 
