@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import {
   EnvelopeSimpleIcon,
+  FlagIcon,
   FolderIcon,
   GearSixIcon,
   StarIcon,
@@ -40,6 +41,11 @@ const clientItems: MenuItem[] = [
     title: "Legends",
     url: "/legends",
     icon: StarIcon,
+  },
+  {
+    title: "National teams",
+    url: "/national-teams",
+    icon: FlagIcon,
   },
   {
     title: "Categories",
