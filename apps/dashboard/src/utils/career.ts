@@ -1,4 +1,13 @@
-import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  eq,
+  inArray,
+  isNull,
+  sql,
+  type Column,
+} from "drizzle-orm";
 import { schema, type Database } from "@dtm/database";
 
 import { lastClubLeague, splitLeagues } from "@dtm/database/career";
@@ -30,9 +39,12 @@ export type Award = {
   kind: "team" | "individual";
 };
 
-async function assertClient(db: Database, clientId: string): Promise<void> {
+async function assertClient(
+  db: Database,
+  clientId: string,
+): Promise<{ isLegend: boolean }> {
   const client = await db.query.clients.findFirst({
-    columns: { id: true },
+    columns: { isLegend: true },
     where: and(
       eq(schema.clients.id, clientId),
       isNull(schema.clients.trashedAt),
@@ -42,6 +54,7 @@ async function assertClient(db: Database, clientId: string): Promise<void> {
   if (!client) {
     throw new NotFoundError("Client");
   }
+  return client;
 }
 
 export async function getClientCareer(
@@ -99,7 +112,9 @@ export async function addCareerEntry(
     .from(schema.clientCareerEntries)
     .where(eq(schema.clientCareerEntries.clientId, clientId));
 
-  await db.insert(schema.clientCareerEntries).values({ clientId, sortOrder, ...entry });
+  await db
+    .insert(schema.clientCareerEntries)
+    .values({ clientId, sortOrder, ...entry });
 }
 
 /** Previous clubs only: the Last club changes through saveLastClub. */
@@ -149,9 +164,11 @@ export async function removeCareerEntry(
 export async function saveLastClub(
   db: Database,
   clientId: string,
-  entry: ClubFields & { isCurrent: boolean },
+  input: ClubFields & { isCurrent: boolean },
 ): Promise<void> {
-  await assertClient(db, clientId);
+  const { isLegend } = await assertClient(db, clientId);
+  // A Legend is retired: their Last club is never Current.
+  const entry = isLegend ? { ...input, isCurrent: false } : input;
 
   await db.batch([
     db
@@ -212,7 +229,9 @@ export async function addAward(
     .from(schema.clientAwards)
     .where(eq(schema.clientAwards.clientId, clientId));
 
-  await db.insert(schema.clientAwards).values({ clientId, sortOrder, ...award });
+  await db
+    .insert(schema.clientAwards)
+    .values({ clientId, sortOrder, ...award });
 }
 
 export async function updateAward(
@@ -258,13 +277,23 @@ export async function removeAward(
 }
 
 /**
- * The clubs, leagues and award titles already in any Career, once per name
+ * The clubs, leagues and award titles already in a Career, once per name
  * (case and spaces ignored). Clubs carry the league and country they are saved
- * with most often. Feeds the Career fields' suggestions.
+ * with most often. Feeds the Career fields' suggestions. Legends and the other
+ * Clients each see only their own names (`legends`).
  */
 export async function listCareerSuggestions(
   db: Database,
+  { legends }: { legends: boolean },
 ): Promise<CareerSuggestions> {
+  const ofGroup = (clientId: Column) =>
+    inArray(
+      clientId,
+      db
+        .select({ id: schema.clients.id })
+        .from(schema.clients)
+        .where(eq(schema.clients.isLegend, legends)),
+    );
   const [clubs, titles] = await Promise.all([
     db
       .select({
@@ -274,6 +303,7 @@ export async function listCareerSuggestions(
         uses: count(),
       })
       .from(schema.clientCareerEntries)
+      .where(ofGroup(schema.clientCareerEntries.clientId))
       .groupBy(
         schema.clientCareerEntries.club,
         schema.clientCareerEntries.league,
@@ -282,6 +312,7 @@ export async function listCareerSuggestions(
     db
       .select({ name: schema.clientAwards.title, uses: count() })
       .from(schema.clientAwards)
+      .where(ofGroup(schema.clientAwards.clientId))
       .groupBy(schema.clientAwards.title),
   ]);
   return {

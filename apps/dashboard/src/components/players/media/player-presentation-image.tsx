@@ -7,7 +7,9 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
+  clearAboutImageAction,
   clearPresentationImageAction,
+  commitAboutImageAction,
   commitPresentationImageAction,
 } from "@/actions/players/playerImages";
 import { uploadPlayerImage } from "@/lib/blob-client";
@@ -47,20 +49,25 @@ export function PlayerPresentationImage({
   clientId,
   kind,
   url,
+  slot = "presentation",
 }: {
   clientId: string;
   kind: ClientBlobKind;
   url: string | null;
+  /** "about": a Legend's optional image beside the About text. */
+  slot?: "presentation" | "about";
 }) {
+  const about = slot === "about";
+  const label = about ? "About image" : "Presentation image";
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
   const { executeAsync: commit, isExecuting: isCommitting } = useAction(
-    commitPresentationImageAction,
+    about ? commitAboutImageAction : commitPresentationImageAction,
     {
       onSuccess: () => {
-        toast.success("Presentation image saved.");
+        toast.success(`${label} saved.`);
         router.refresh();
       },
       onError: ({ error }) => {
@@ -72,10 +79,10 @@ export function PlayerPresentationImage({
   );
 
   const { executeAsync: clear, isExecuting: isClearing } = useAction(
-    clearPresentationImageAction,
+    about ? clearAboutImageAction : clearPresentationImageAction,
     {
       onSuccess: () => {
-        toast.success("Presentation image removed.");
+        toast.success(`${label} removed.`);
         router.refresh();
       },
       onError: ({ error }) => {
@@ -100,16 +107,14 @@ export function PlayerPresentationImage({
 
     setUploading(true);
     try {
-      const blob = await uploadPlayerImage(kind, clientId, "presentation", file);
+      const blob = await uploadPlayerImage(kind, clientId, slot, file);
       await commit({
         clientId,
         url: blob.url,
         pathname: blob.pathname,
       });
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Upload failed.",
-      );
+      toast.error(error instanceof Error ? error.message : "Upload failed.");
     } finally {
       setUploading(false);
       if (inputRef.current) {
@@ -174,11 +179,13 @@ export function PlayerPresentationImage({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Presentation image</CardTitle>
+        <CardTitle>{label}</CardTitle>
         <CardDescription>
-          {kind === "player"
-            ? "This will be the first picture they see for the Player, the one displayed on the main roster grid."
-            : "This is the presentation image for this Coach."}
+          {about
+            ? "Optional. Shown beside the About text on the Legend's profile."
+            : kind === "player"
+              ? "This will be the first picture they see for the Player, the one displayed on the main roster grid."
+              : "This is the presentation image for this Coach."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -186,7 +193,7 @@ export function PlayerPresentationImage({
           <div className="bg-muted/30 w-fit rounded-lg p-2 ring-1 ring-foreground/10">
             <Image
               src={url}
-              alt="Presentation"
+              alt={label}
               width={352}
               height={469}
               className="aspect-[3/4] w-52 rounded-md object-cover"
@@ -198,11 +205,13 @@ export function PlayerPresentationImage({
               <EmptyMedia variant="icon">
                 <ImageIcon />
               </EmptyMedia>
-              <EmptyTitle>No presentation image yet</EmptyTitle>
+              <EmptyTitle>No {label.toLowerCase()} yet</EmptyTitle>
               <EmptyDescription>
-                {kind === "player"
-                  ? "Upload a photo so this Player can be public on the Roster."
-                  : "Upload a photo for this Coach."}
+                {about
+                  ? "Upload a photo to show beside the About text."
+                  : kind === "player"
+                    ? "Upload a photo so this Player can be public on the Roster."
+                    : "Upload a photo for this Coach."}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

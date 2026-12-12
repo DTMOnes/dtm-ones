@@ -4,6 +4,7 @@ import {
   CARD_STATS_MAX,
   type CardStatKey,
 } from "@/config/card-stats";
+import { PLAYER_BLOB_SLOTS } from "@/utils/player-blob-path";
 
 const requiredText = z.string().trim().min(1);
 
@@ -216,7 +217,7 @@ export const reorderPlayerVideosSchema = z.object({
 export const playerBlobClientPayloadSchema = z.object({
   clientId: z.uuid(),
   kind: z.enum(["player", "coach"]),
-  slot: z.enum(["presentation", "gallery"]),
+  slot: z.enum(PLAYER_BLOB_SLOTS),
 });
 
 export const commitPlayerImageSchema = z.object({

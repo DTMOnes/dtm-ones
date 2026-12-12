@@ -12,7 +12,9 @@ import {
 } from "@/lib/validation/players";
 import {
   addPlayerGalleryImage,
+  clearAboutImage,
   clearPresentationImage,
+  commitAboutImage,
   commitPresentationImage,
   removePlayerGalleryImage,
 } from "@/utils/players";
@@ -80,6 +82,33 @@ export const removePlayerGalleryImageAction = staffActionClient
     );
 
     revalidatePath(`/clients/${parsedInput.clientId}`);
+
+    return { ok: true as const };
+  });
+
+export const commitAboutImageAction = staffActionClient
+  .metadata({ actionName: "commitAboutImage" })
+  .inputSchema(commitPlayerImageSchema)
+  .action(async ({ parsedInput }) => {
+    const client = await commitAboutImage(
+      db,
+      parsedInput.clientId,
+      { url: parsedInput.url, pathname: parsedInput.pathname },
+      deleteBlobs,
+    );
+
+    revalidatePath(`/legends/${parsedInput.clientId}`);
+
+    return { ok: true as const, client };
+  });
+
+export const clearAboutImageAction = staffActionClient
+  .metadata({ actionName: "clearAboutImage" })
+  .inputSchema(clearPresentationImageSchema)
+  .action(async ({ parsedInput }) => {
+    await clearAboutImage(db, parsedInput.clientId, deleteBlobs);
+
+    revalidatePath(`/legends/${parsedInput.clientId}`);
 
     return { ok: true as const };
   });

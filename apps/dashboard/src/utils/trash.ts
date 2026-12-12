@@ -36,6 +36,7 @@ export async function deleteClientFromTrash(
     columns: {
       id: true,
       presentationImageKey: true,
+      aboutImageKey: true,
     },
     where: and(eq(schema.clients.id, id), isNotNull(schema.clients.trashedAt)),
     with: {
@@ -53,6 +54,7 @@ export async function deleteClientFromTrash(
 
   const blobKeys = [
     client.presentationImageKey,
+    client.aboutImageKey,
     ...client.galleryImages.map((image) => image.storageKey),
   ].filter((key): key is string => key != null && key.length > 0);
 
