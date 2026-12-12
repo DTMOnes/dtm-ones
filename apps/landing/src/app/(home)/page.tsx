@@ -23,14 +23,20 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const [{ clients: publicPlayers }, agencyPosts] = await Promise.all([
-    // ponytail: reads up to 100 public players to find the featured ones; page through if the roster outgrows it.
-    listPublicRosterPlayers({ kind: "player", limit: 100 }),
+    // Every public Worldwide player, so a featured one is found wherever it sorts
+    // and a gap is filled from Worldwide, never DTM Argentina.
+    // ponytail: one read of up to 1000 rows; page through if the roster ever gets there.
+    listPublicRosterPlayers({ tab: "worldwide", limit: 1000 }),
     listAgencyPosts(),
   ]);
   // Five fixed players (config/site.ts); a hidden one is replaced by the next public player.
   const players = pickFeatured(publicPlayers, featuredClientIds, 5);
   // Two rows of six: the agency's latest Instagram posts tagged #dtmsigned (what it uses) or #signed.
-  const signedPosts = postsWithHashtag(agencyPosts, ["dtmsigned", "signed"], 12);
+  const signedPosts = postsWithHashtag(
+    agencyPosts,
+    ["dtmsigned", "signed"],
+    12,
+  );
   // Until Instagram is connected, the static posters stand in.
   const showStaticSignings = !(await hasInstagram());
 
