@@ -169,9 +169,7 @@ export default function Profile({
             </div>
             <div className={styles.who}>
               {legend ? (
-                <p className={styles.legendBadge}>
-                  ★ <span className="brand">DTMones</span> Legend
-                </p>
+                <p className={styles.legendBadge}>★ DTMones Legend</p>
               ) : null}
               {first ? <p className={styles.first}>{first}</p> : null}
               <div className={styles.nameRow}>
