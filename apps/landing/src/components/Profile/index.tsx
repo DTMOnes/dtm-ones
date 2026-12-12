@@ -360,11 +360,12 @@ export default function Profile({
               ) : null}
               {aboutImage ? (
                 <div className={styles.aboutImage}>
-                  <Image
+                  <ProfilePhoto
                     src={aboutImage}
-                    alt={client.full_name}
-                    fill
+                    name={client.full_name}
                     sizes="(max-width: 1000px) 100vw, 380px"
+                    priority={false}
+                    label={`Open About photo of ${client.full_name}`}
                   />
                 </div>
               ) : strengths ? (
