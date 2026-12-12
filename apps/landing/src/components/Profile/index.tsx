@@ -113,6 +113,17 @@ export default function Profile({
     ? STAT_LABELS.filter(({ key }) => stats[key] != null)
     : [];
   const aboutImage = legend?.about_image ?? null;
+  const strengths =
+    client.strengths.length > 0 ? (
+      <>
+        <h2 className="kicker">Strengths</h2>
+        <ul className={styles.strengths}>
+          {client.strengths.map((strength) => (
+            <li key={strength}>{strength}</li>
+          ))}
+        </ul>
+      </>
+    ) : null;
   const hasAbout =
     Boolean(client.bio?.trim()) ||
     client.strengths.length > 0 ||
@@ -324,45 +335,40 @@ export default function Profile({
             </div>
           ) : null}
 
-          {/* about + strengths */}
+          {/* about + strengths; a Legend's About image takes the side column alone */}
           {hasAbout ? (
             <section className={styles.about}>
-              {client.bio?.trim() ? (
+              {client.bio?.trim() || (aboutImage && strengths) ? (
                 <div>
-                  <h2 className="kicker">About</h2>
-                  {client.bio.split(/\n\s*\n/).map((paragraph, index) => (
-                    <p
-                      key={index}
-                      className={index === 0 ? styles.lead : styles.copy}
-                    >
-                      {paragraph.trim()}
-                    </p>
-                  ))}
-                </div>
-              ) : null}
-              {aboutImage || client.strengths.length > 0 ? (
-                <div>
-                  {aboutImage ? (
-                    <div className={styles.aboutImage}>
-                      <Image
-                        src={aboutImage}
-                        alt={client.full_name}
-                        fill
-                        sizes="(max-width: 1000px) 100vw, 380px"
-                      />
-                    </div>
-                  ) : null}
-                  {client.strengths.length > 0 ? (
+                  {client.bio?.trim() ? (
                     <>
-                      <h2 className="kicker">Strengths</h2>
-                      <ul className={styles.strengths}>
-                        {client.strengths.map((strength) => (
-                          <li key={strength}>{strength}</li>
-                        ))}
-                      </ul>
+                      <h2 className="kicker">About</h2>
+                      {client.bio.split(/\n\s*\n/).map((paragraph, index) => (
+                        <p
+                          key={index}
+                          className={index === 0 ? styles.lead : styles.copy}
+                        >
+                          {paragraph.trim()}
+                        </p>
+                      ))}
                     </>
                   ) : null}
+                  {aboutImage && strengths ? (
+                    <div className={styles.strengthsBelow}>{strengths}</div>
+                  ) : null}
                 </div>
+              ) : null}
+              {aboutImage ? (
+                <div className={styles.aboutImage}>
+                  <Image
+                    src={aboutImage}
+                    alt={client.full_name}
+                    fill
+                    sizes="(max-width: 1000px) 100vw, 380px"
+                  />
+                </div>
+              ) : strengths ? (
+                <div>{strengths}</div>
               ) : null}
             </section>
           ) : null}

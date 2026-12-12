@@ -279,10 +279,11 @@
   img {
     object-fit: cover;
   }
+}
 
-  & + :global(.kicker) {
-    margin-top: 32px;
-  }
+/* With an About image, Strengths go under the About text. */
+.strengthsBelow {
+  margin-top: 40px;
 }
 
 .lead {
