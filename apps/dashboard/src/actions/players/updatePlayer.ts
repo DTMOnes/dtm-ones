@@ -15,6 +15,7 @@ export const updatePlayerAction = staffActionClient
     const player = await updatePlayer(db, id, patch);
 
     revalidatePath("/clients");
+    revalidatePath("/legends");
     revalidatePath(`/clients/${id}`);
 
     return { ok: true as const, player };

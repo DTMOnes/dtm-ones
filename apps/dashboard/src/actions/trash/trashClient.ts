@@ -14,6 +14,7 @@ export const trashClientAction = staffActionClient
     await trashClient(db, parsedInput.id);
 
     revalidatePath("/clients");
+    revalidatePath("/legends");
     revalidatePath("/trash");
     revalidatePath(`/clients/${parsedInput.id}`);
 

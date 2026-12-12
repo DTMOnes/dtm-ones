@@ -26,6 +26,37 @@ export function formatBirthDate(birthDate: string | null): string | null {
   return match ? `${match[3]}-${match[2]}-${match[1]}` : null;
 }
 
+/** A Legend's years with DTM: "2009–2021", or the one year Staff entered. */
+export function dtmYears(
+  from: number | null,
+  to: number | null,
+): string | null {
+  if (from && to) return from === to ? String(from) : `${from}–${to}`;
+  return from || to ? String(from ?? to) : null;
+}
+
+/** Seasons with DTM from the years: 2009–2021 is 12 seasons. */
+export function dtmSeasons(
+  from: number | null,
+  to: number | null,
+): number | null {
+  return from && to ? Math.max(1, to - from) : null;
+}
+
+/** Different values, ignoring case, spaces and flag emoji: clubs or countries in a Career. */
+export function countDistinct(values: Array<string | null>): number {
+  return new Set(
+    values
+      .map((value) =>
+        value
+          ?.replace(/\p{Regional_Indicator}/gu, "")
+          .trim()
+          .toLowerCase(),
+      )
+      .filter(Boolean),
+  ).size;
+}
+
 export function positionLabel(client: PublicRosterPlayer): string | null {
   if (client.kind === "coach") return "Coach";
   return client.categories[0]?.name ?? null;

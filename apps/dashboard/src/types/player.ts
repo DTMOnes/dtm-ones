@@ -34,6 +34,12 @@ export type Player = {
   dtmArgentina: boolean;
   /** The roster card's stats, in order; empty = the default four. */
   cardStats: string[];
+  /** On the landing's Legends page instead of the roster. */
+  isLegend: boolean;
+  dtmFrom: number | null;
+  dtmTo: number | null;
+  retiredYear: number | null;
+  legendHighlight: string | null;
 };
 
 export type PlayerDetail = Player & {

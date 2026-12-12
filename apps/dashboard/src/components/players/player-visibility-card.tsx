@@ -24,12 +24,12 @@ import type { PlayerDetail } from "@/types/player";
 function RequirementList({
   heading,
   checks,
-  playerId,
+  mediaHref,
   muted = false,
 }: {
   heading: string;
   checks: Array<{ label: string; met: boolean }>;
-  playerId: string;
+  mediaHref: string;
   muted?: boolean;
 }) {
   if (checks.length === 0) {
@@ -63,10 +63,7 @@ function RequirementList({
                 check.label === "Gallery image" ||
                 check.label === "Video") &&
               !check.met ? (
-                <Link
-                  href={`/clients/${playerId}?tab=media`}
-                  className="underline underline-offset-2"
-                >
+                <Link href={mediaHref} className="underline underline-offset-2">
                   {check.label}
                 </Link>
               ) : (
@@ -94,11 +91,13 @@ export function PlayerVisibilityCard({
   const isPublic = player.visibility === "public";
   const nextVisibility = isPublic ? "private" : "public";
   const gaps = checks.filter((check) => !check.met);
+  const legend = player.isLegend;
+  const mediaHref = `/${legend ? "legends" : "clients"}/${player.id}?tab=media`;
 
   const { executeAsync, isExecuting } = useAction(setPlayerVisibilityAction, {
     onSuccess: () => {
       toast.success(
-        isPublic ? "Player is now private." : "Player is now public.",
+        `${legend ? "Legend" : "Player"} is now ${isPublic ? "private" : "public"}.`,
       );
       router.refresh();
     },
@@ -131,14 +130,18 @@ export function PlayerVisibilityCard({
       number={number}
       title={`Visibility · ${isPublic ? "Public" : "Private"}`}
       icon={<GlobeSimpleIcon />}
-      description="Does this player show in the landing page? Private means no, public means yes."
+      description={
+        legend
+          ? "Does this legend show on the Legends page? Private means no, public means yes."
+          : "Does this player show in the landing page? Private means no, public means yes."
+      }
     >
       <div className="grid gap-6 sm:grid-cols-2">
         {gaps.length > 0 ? (
           <RequirementList
             heading="Still needed"
             checks={gaps}
-            playerId={player.id}
+            mediaHref={mediaHref}
           />
         ) : (
           <p className="text-muted-foreground text-sm">
@@ -148,40 +151,45 @@ export function PlayerVisibilityCard({
         <RequirementList
           heading="Ready"
           checks={checks.filter((check) => check.met)}
-          playerId={player.id}
+          mediaHref={mediaHref}
           muted
         />
       </div>
-      <fieldset className="mt-5 flex flex-col gap-2 border-t pt-4">
-        <legend className="float-left mb-1 text-sm font-medium">
-          Roster tab
-        </legend>
-        <p className="text-muted-foreground clear-left text-xs">
-          Which tab of the landing&apos;s Roster shows this player. A DTM
-          Argentina player shows only there, not in Worldwide.
-        </p>
-        {[
-          { value: false, label: "Worldwide" },
-          { value: true, label: "DTM Argentina" },
-        ].map((option) => (
-          <label
-            key={option.label}
-            className="flex w-fit cursor-pointer items-center gap-2 text-sm"
-          >
-            <input
-              type="radio"
-              name={`roster-tab-${player.id}`}
-              className="accent-primary size-4 cursor-pointer"
-              checked={player.dtmArgentina === option.value}
-              disabled={rosterTab.isExecuting}
-              onChange={() =>
-                rosterTab.execute({ id: player.id, dtmArgentina: option.value })
-              }
-            />
-            {option.label}
-          </label>
-        ))}
-      </fieldset>
+      {legend ? null : (
+        <fieldset className="mt-5 flex flex-col gap-2 border-t pt-4">
+          <legend className="float-left mb-1 text-sm font-medium">
+            Roster tab
+          </legend>
+          <p className="text-muted-foreground clear-left text-xs">
+            Which tab of the landing&apos;s Roster shows this player. A DTM
+            Argentina player shows only there, not in Worldwide.
+          </p>
+          {[
+            { value: false, label: "Worldwide" },
+            { value: true, label: "DTM Argentina" },
+          ].map((option) => (
+            <label
+              key={option.label}
+              className="flex w-fit cursor-pointer items-center gap-2 text-sm"
+            >
+              <input
+                type="radio"
+                name={`roster-tab-${player.id}`}
+                className="accent-primary size-4 cursor-pointer"
+                checked={player.dtmArgentina === option.value}
+                disabled={rosterTab.isExecuting}
+                onChange={() =>
+                  rosterTab.execute({
+                    id: player.id,
+                    dtmArgentina: option.value,
+                  })
+                }
+              />
+              {option.label}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="mt-5 border-t pt-4">
         <Button
           type="button"

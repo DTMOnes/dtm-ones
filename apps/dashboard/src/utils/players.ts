@@ -31,6 +31,11 @@ export type PlayerWrite = {
   instagramHashtag?: string | null;
   /** The roster card's stats, in order; empty = the default four. */
   cardStats?: string[];
+  /** Legends only. */
+  dtmFrom?: number | null;
+  dtmTo?: number | null;
+  retiredYear?: number | null;
+  legendHighlight?: string | null;
 };
 
 export type PlayerPatch = Partial<Omit<PlayerWrite, "presentationImageUrl">>;
@@ -50,6 +55,10 @@ type PlayerCompletenessInput = {
   eurobasketLink: string | null;
   /** DTM Argentina Players may go without a Eurobasket link. */
   dtmArgentina?: boolean;
+  /** Legends need their years with DTM, not a Eurobasket link or a video. */
+  isLegend?: boolean;
+  dtmFrom?: number | null;
+  dtmTo?: number | null;
   gallery: { length: number };
   videos: { length: number };
 };
@@ -57,6 +66,22 @@ type PlayerCompletenessInput = {
 export function playerCompletenessChecks(
   player: PlayerCompletenessInput,
 ): PlayerCompletenessCheck[] {
+  if (player.isLegend) {
+    return [
+      { label: "Name", met: Boolean(player.name?.trim()) },
+      { label: "Nationality", met: Boolean(player.nationality?.trim()) },
+      {
+        label: "Years with DTM",
+        met: player.dtmFrom != null && player.dtmTo != null,
+      },
+      { label: "Category", met: Boolean(player.categoryId) },
+      {
+        label: "Presentation image",
+        met: Boolean(player.presentationImageUrl),
+      },
+      { label: "Gallery image", met: player.gallery.length > 0 },
+    ];
+  }
   return [
     { label: "Name", met: Boolean(player.name?.trim()) },
     { label: "Nationality", met: Boolean(player.nationality?.trim()) },
@@ -131,6 +156,11 @@ export async function getPlayer(
       instagramHashtag: true,
       dtmArgentina: true,
       cardStats: true,
+      isLegend: true,
+      dtmFrom: true,
+      dtmTo: true,
+      retiredYear: true,
+      legendHighlight: true,
     },
     where: and(
       eq(schema.clients.id, id),
@@ -249,6 +279,9 @@ export async function updatePlayer(
         ? existing.eurobasketLink
         : patch.eurobasketLink,
     dtmArgentina: existing.dtmArgentina,
+    isLegend: existing.isLegend,
+    dtmFrom: patch.dtmFrom === undefined ? existing.dtmFrom : patch.dtmFrom,
+    dtmTo: patch.dtmTo === undefined ? existing.dtmTo : patch.dtmTo,
     gallery: existing.gallery,
     videos: existing.videos,
   };
@@ -284,6 +317,16 @@ export async function updatePlayer(
             ? existing.instagramHashtag
             : patch.instagramHashtag,
         cardStats: patch.cardStats ?? existing.cardStats,
+        dtmFrom: next.dtmFrom,
+        dtmTo: next.dtmTo,
+        retiredYear:
+          patch.retiredYear === undefined
+            ? existing.retiredYear
+            : patch.retiredYear,
+        legendHighlight:
+          patch.legendHighlight === undefined
+            ? existing.legendHighlight
+            : patch.legendHighlight,
         updatedAt: new Date(),
       })
       .where(eq(schema.clients.id, id));

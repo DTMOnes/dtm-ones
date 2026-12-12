@@ -198,7 +198,12 @@ test("card stats are up to four known stats, in order", () => {
     ...base,
     cardStats: ["ppg", "bpg", "rpg", "fgPct"],
   });
-  assert.deepEqual(ok.success && ok.data.cardStats, ["ppg", "bpg", "rpg", "fgPct"]);
+  assert.deepEqual(ok.success && ok.data.cardStats, [
+    "ppg",
+    "bpg",
+    "rpg",
+    "fgPct",
+  ]);
   assert.equal(
     updatePlayerSchema.safeParse({
       ...base,
@@ -208,6 +213,37 @@ test("card stats are up to four known stats, in order", () => {
   );
   assert.equal(
     updatePlayerSchema.safeParse({ ...base, cardStats: ["dunks"] }).success,
+    false,
+  );
+});
+
+test("Legend years: empty is null, words fail, the last can't come first", () => {
+  const base = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Legend",
+    nationality: "Argentina",
+  };
+  const ok = updatePlayerSchema.safeParse({
+    ...base,
+    dtmFrom: "2009",
+    dtmTo: "2021",
+    retiredYear: "",
+  });
+  assert.equal(ok.success, true);
+  if (ok.success) {
+    assert.equal(ok.data.dtmFrom, 2009);
+    assert.equal(ok.data.retiredYear, null);
+  }
+  // A Player's form sends none of them: nothing to overwrite.
+  const player = updatePlayerSchema.safeParse(base);
+  assert.equal(player.success && player.data.dtmFrom, undefined);
+  assert.equal(
+    updatePlayerSchema.safeParse({ ...base, dtmFrom: "twenty" }).success,
+    false,
+  );
+  assert.equal(
+    updatePlayerSchema.safeParse({ ...base, dtmFrom: "2021", dtmTo: "2009" })
+      .success,
     false,
   );
 });

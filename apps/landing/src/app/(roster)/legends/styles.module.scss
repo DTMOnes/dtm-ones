@@ -1,0 +1,85 @@
+@use "styles/typography" as type;
+
+.main {
+  position: relative;
+  padding: 72px 64px 104px;
+  background:
+    radial-gradient(
+      ellipse 50% 380px at 15% 0%,
+      rgb(3 105 176 / 0.35),
+      transparent 70%
+    ),
+    var(--navy-950);
+}
+
+/* Dot pattern from the feed posters, fading out down the page. */
+.dots {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 520px;
+  background-image: radial-gradient(
+    rgb(255 255 255 / 0.12) 1px,
+    transparent 1.6px
+  );
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, #000, transparent);
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.title {
+  @include type.display(clamp(72px, 10vw, 144px));
+  margin: 14px 0 0;
+  line-height: 0.92;
+}
+
+.intro {
+  @include type.body(17px);
+  max-width: 520px;
+  margin: 18px 0 0;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.listKicker {
+  margin-top: 72px;
+}
+
+.subtitle {
+  @include type.display(clamp(40px, 5vw, 64px));
+  margin: 12px 0 28px;
+}
+
+.empty {
+  @include type.body(16px);
+  color: var(--ink-2);
+}
+
+@media (width < 720px) {
+  .main {
+    padding: 44px var(--gutter) 64px;
+  }
+
+  .title {
+    margin-top: 10px;
+    font-size: 72px;
+  }
+
+  .intro {
+    font-size: 15px;
+  }
+
+  .listKicker {
+    margin-top: 48px;
+  }
+
+  .subtitle {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+}

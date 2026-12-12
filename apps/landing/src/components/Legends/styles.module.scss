@@ -1,0 +1,259 @@
+@use "styles/typography" as type;
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.item {
+  border-top: 1px solid var(--line);
+}
+
+/* Photos in black and white; colour on hover (rows) or once open. */
+.thumb img,
+.photo img {
+  object-fit: cover;
+  object-position: 50% 25%;
+  filter: grayscale(1);
+  transition: filter 0.3s;
+}
+
+/* collapsed row: the whole row opens it */
+.row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 16px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.03);
+
+    .thumb img {
+      filter: none;
+    }
+
+    .chevron {
+      color: var(--color-white);
+    }
+  }
+}
+
+.thumb {
+  position: relative;
+  width: 64px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--navy-900);
+}
+
+.rowName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.first {
+  @include type.label(13px, 0.28em);
+  margin: 0;
+  font-weight: 700;
+  color: var(--sky-300);
+}
+
+.lastSmall {
+  @include type.display(30px);
+  line-height: 1;
+}
+
+.highlight {
+  flex-basis: 100%;
+  font: 500 14px var(--font-body);
+  color: var(--ink-2);
+}
+
+.rowYears {
+  @include type.label(11px, 0.16em);
+  color: var(--ink-2);
+}
+
+.chevron {
+  flex: none;
+  color: var(--ink-2);
+  transition:
+    transform 0.2s,
+    color 0.2s;
+}
+
+/* open */
+.panel {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 40px;
+  padding: 32px 0;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--navy-900);
+
+  &:hover img {
+    filter: none;
+  }
+}
+
+.retired {
+  @include type.label(10.5px, 0.16em);
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 10px;
+  background: var(--red-500);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.last {
+  @include type.display(clamp(56px, 7vw, 96px));
+  margin: 4px 0 0;
+  overflow-wrap: break-word;
+}
+
+.facts {
+  @include type.label(12px, 0.18em);
+  margin: 14px 0 0;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.fact {
+  white-space: nowrap;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 140px));
+  gap: 12px;
+  margin: 28px 0 0;
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--navy-900);
+  }
+
+  dd {
+    @include type.display(40px);
+    margin: 0;
+    line-height: 1;
+  }
+
+  dt {
+    @include type.label(10.5px, 0.18em);
+    color: var(--ink-2);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.close {
+  @include type.label(12px, 0.18em);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+
+  .chevron {
+    transform: rotate(180deg);
+  }
+
+  &:hover,
+  &:hover .chevron {
+    color: var(--color-white);
+  }
+}
+
+@media (width < 720px) {
+  .row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+
+  .thumb {
+    width: 52px;
+  }
+
+  .lastSmall {
+    font-size: 24px;
+  }
+
+  .first {
+    font-size: 11px;
+  }
+
+  /* The years go under the name on phones. */
+  .rowYears {
+    display: none;
+  }
+
+  .highlight {
+    font-size: 13px;
+  }
+
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px 0 28px;
+  }
+
+  .photo {
+    width: min(100%, 280px);
+  }
+
+  .last {
+    font-size: 56px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+
+    div {
+      padding: 12px;
+    }
+
+    dd {
+      font-size: 32px;
+    }
+  }
+}
