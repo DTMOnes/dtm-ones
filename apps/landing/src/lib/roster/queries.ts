@@ -2,6 +2,8 @@ import { cache } from "react";
 import { connection } from "next/server";
 import {
   getPublicRosterPlayer as getRosterPlayer,
+  listPublicLegends as listLegends,
+  type PublicLegend,
   listPublicRosterCategories as listRosterCategories,
   listPublicRosterPlayers as listRosterPlayers,
   listPublicRosterTabs as listRosterTabs,
@@ -82,6 +84,13 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
       from_year: period.fromYear,
       to_year: period.toYear,
     })),
+    legend: player.isLegend
+      ? {
+          dtm_from: player.dtmFrom,
+          dtm_to: player.dtmTo,
+          retired_year: player.retiredYear,
+        }
+      : null,
   };
 }
 
@@ -127,6 +136,19 @@ export const listPublicRosterCategories = cache(
     return categories.map(toPublicCategory);
   },
 );
+
+export const getPublicLegend = cache(
+  async (slug: string): Promise<PublicRosterPlayer | null> => {
+    await connection();
+    const legend = await getRosterPlayer(db, slug, { legend: true });
+    return legend ? toPublicPlayer(legend) : null;
+  },
+);
+
+export const listPublicLegends = cache(async (): Promise<PublicLegend[]> => {
+  await connection();
+  return listLegends(db);
+});
 
 /** The /players tabs that have public Clients. */
 export const listPublicRosterTabs = cache(async (): Promise<RosterTab[]> => {

@@ -86,6 +86,12 @@ export type PublicRosterPlayer = {
   national_teams: PublicNationalTeam[];
   /** The card's season stats, in order (dashboard keys); empty means the default four. */
   card_stats: string[];
+  /** Set only on a Legend's profile (/legends/<slug>). */
+  legend: {
+    dtm_from: number | null;
+    dtm_to: number | null;
+    retired_year: number | null;
+  } | null;
 };
 
 export type PublicRosterCategory = {

@@ -929,6 +929,90 @@
   color: var(--navy-900);
 }
 
+/* Legend profile */
+.retired {
+  @include type.label(10.5px, 0.16em);
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 10px;
+  background: var(--red-500);
+  pointer-events: none;
+}
+
+.legendBadge {
+  @include type.label(11px, 0.2em);
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 7px 12px;
+  border: 1px solid var(--red-500);
+  color: var(--color-white);
+}
+
+.legendBand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 24px 36px;
+  background: var(--blue-500);
+}
+
+.legendStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+  }
+
+  dd {
+    @include type.display(44px);
+    margin: 0;
+    line-height: 1;
+  }
+
+  dt {
+    @include type.label(11px, 0.18em);
+  }
+}
+
+.legendNav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    @include type.display(24px);
+    line-height: 1.1;
+
+    &:hover {
+      color: var(--sky-300);
+    }
+  }
+
+  small {
+    @include type.label(11px, 0.18em);
+    display: block;
+    margin-bottom: 6px;
+    color: var(--sky-300);
+  }
+}
+
+.legendNext {
+  text-align: right;
+}
+
 @media (width < 1000px) {
   .about,
   .career {
@@ -1059,6 +1143,22 @@
 
   .contact {
     padding: 24px 20px;
+  }
+
+  .legendBand {
+    padding: 20px;
+  }
+
+  .legendStats {
+    gap: 14px 28px;
+
+    dd {
+      font-size: 34px;
+    }
+  }
+
+  .legendNav a {
+    font-size: 18px;
   }
 
   .contactTitle {

@@ -133,28 +133,55 @@ export const youtubeUrlSchema = z
     );
   }, "Enter a YouTube URL.");
 
-export const updatePlayerSchema = z.object({
-  id: z.uuid(),
-  name: requiredText,
-  nationality: requiredText,
-  heightCm: optionalHeightCm,
-  categoryId: optionalCategoryId,
-  eurobasketLink: optionalUrl,
-  birthDate: optionalDate,
-  bio: optionalText,
-  strengths: strengthsList,
-  seasonStats,
-  instagramHashtag,
-  // The roster card's stats, in order; empty means the default four.
-  cardStats: z
-    .array(
-      z.enum(
-        CARD_STATS.map(({ key }) => key) as [CardStatKey, ...CardStatKey[]],
-      ),
-    )
-    .max(CARD_STATS_MAX, `Up to ${CARD_STATS_MAX} stats on the card.`)
-    .optional(),
-});
+/** A four-digit year, or empty. */
+const optionalYear = z
+  .preprocess((value) => {
+    if (typeof value !== "string") return value;
+    return value.trim() === "" ? null : Number(value.trim());
+  }, z.number("Enter a year, like 2015.").int("Enter a year, like 2015.").min(1900, "Enter a year, like 2015.").max(2100, "Enter a year, like 2015.").nullable())
+  .optional();
+
+export const updatePlayerSchema = z
+  .object({
+    id: z.uuid(),
+    name: requiredText,
+    nationality: requiredText,
+    heightCm: optionalHeightCm,
+    categoryId: optionalCategoryId,
+    eurobasketLink: optionalUrl,
+    birthDate: optionalDate,
+    bio: optionalText,
+    strengths: strengthsList,
+    seasonStats,
+    instagramHashtag,
+    // The roster card's stats, in order; empty means the default four.
+    cardStats: z
+      .array(
+        z.enum(
+          CARD_STATS.map(({ key }) => key) as [CardStatKey, ...CardStatKey[]],
+        ),
+      )
+      .max(CARD_STATS_MAX, `Up to ${CARD_STATS_MAX} stats on the card.`)
+      .optional(),
+    // Legends only; a Player's form leaves them out.
+    dtmFrom: optionalYear,
+    dtmTo: optionalYear,
+    retiredYear: optionalYear,
+    legendHighlight: z
+      .preprocess(
+        (value) =>
+          typeof value === "string" && value.trim() === "" ? null : value,
+        z.string().trim().max(120, "Up to 120 characters.").nullable(),
+      )
+      .optional(),
+  })
+  .refine(
+    (player) =>
+      player.dtmFrom == null ||
+      player.dtmTo == null ||
+      player.dtmTo >= player.dtmFrom,
+    { message: "The last year can't be before the first.", path: ["dtmTo"] },
+  );
 
 export const setPlayerVisibilitySchema = z.object({
   id: z.uuid(),

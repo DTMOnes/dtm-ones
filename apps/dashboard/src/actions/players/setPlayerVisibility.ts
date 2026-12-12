@@ -21,6 +21,7 @@ export const setPlayerVisibilityAction = staffActionClient
     );
 
     revalidatePath("/clients");
+    revalidatePath("/legends");
     revalidatePath(`/clients/${parsedInput.id}`);
 
     return { ok: true as const, player };
@@ -33,6 +34,7 @@ export const setPlayerDtmArgentinaAction = staffActionClient
     await setPlayerDtmArgentina(db, parsedInput.id, parsedInput.dtmArgentina);
 
     revalidatePath("/clients");
+    revalidatePath("/legends");
     revalidatePath(`/clients/${parsedInput.id}`);
 
     return { ok: true as const };

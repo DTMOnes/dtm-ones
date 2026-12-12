@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
   ExternalIcon,
   StarIcon,
   TrophyIcon,
@@ -15,6 +16,9 @@ import type {
   PublicRosterSeasonStats,
 } from "@/types/roster";
 import {
+  countDistinct,
+  dtmSeasons,
+  dtmYears,
   formatBirthDate,
   formatHeight,
   currentLeagues,
@@ -65,17 +69,42 @@ const STAT_LABELS: Array<{
   { key: "ft_pct", label: "FT%", percent: true },
 ];
 
+type LegendLink = { slug: string; name: string } | null;
+
 export default function Profile({
   client,
   news,
+  legendNav,
 }: {
   client: PublicRosterPlayer;
   news: NewsPost[];
+  /** A Legend's profile: the legends before and after it on the Legends page. */
+  legendNav?: { prev: LegendLink; next: LegendLink };
 }) {
   const { first, last } = splitName(client.full_name);
+  const legend = client.legend;
   const position = positionLabel(client);
   const height = formatHeight(client.height_cm);
-  const birthDate = formatBirthDate(client.birth_date);
+  // A Legend's age is beside the point: "With DTM" years instead.
+  const birthDate = legend ? null : formatBirthDate(client.birth_date);
+  const withDtm = legend ? dtmYears(legend.dtm_from, legend.dtm_to) : null;
+  const legendStats = legend
+    ? [
+        {
+          label: "Seasons with DTM",
+          value: dtmSeasons(legend.dtm_from, legend.dtm_to),
+        },
+        {
+          label: "Clubs",
+          value: countDistinct(client.career.map((entry) => entry.club)),
+        },
+        { label: "Titles", value: client.awards.length },
+        {
+          label: "Countries",
+          value: countDistinct(client.career.map((entry) => entry.country)),
+        },
+      ].filter((stat) => stat.value)
+    : [];
   const nationality = withoutFlagEmoji(client.nationality ?? "");
   const nationalityFlagCodes = nationalityFlags(nationality);
   const prevLeagues = previousLeagues(client);
@@ -90,16 +119,17 @@ export default function Profile({
     client.national_teams.length > 0;
   const nationalTag = nationalTeamTag(client.national_teams);
   // Only the Last club, while Staff has it marked Current; otherwise none.
-  const currentId = currentEntryId(client.career);
+  // A Legend is retired: no club is current.
+  const currentId = legend ? null : currentEntryId(client.career);
 
   return (
     <main className={styles.main}>
       <div className={styles.dots} aria-hidden />
       <div className={styles.container}>
         <div className={styles.toolbar}>
-          <Link className={styles.back} href="/players">
+          <Link className={styles.back} href={legend ? "/legends" : "/players"}>
             <ArrowLeftIcon />
-            All clients
+            {legend ? "All legends" : "All clients"}
           </Link>
         </div>
 
@@ -115,9 +145,17 @@ export default function Profile({
                     name={client.full_name}
                   />
                 ) : null}
+                {legend?.retired_year ? (
+                  <span className={styles.retired}>
+                    Retired {legend.retired_year}
+                  </span>
+                ) : null}
               </div>
             </div>
             <div className={styles.who}>
+              {legend ? (
+                <p className={styles.legendBadge}>★ DTM Legend</p>
+              ) : null}
               {first ? <p className={styles.first}>{first}</p> : null}
               <div className={styles.nameRow}>
                 <h1 className={styles.last}>
@@ -199,6 +237,12 @@ export default function Profile({
                     )}
                   </li>
                 ) : null}
+                {withDtm ? (
+                  <li>
+                    With DTM{" "}
+                    <span className={styles.metaStrong}>{withDtm}</span>
+                  </li>
+                ) : null}
               </ul>
               <ul className={styles.tags}>
                 {nationalTag ? (
@@ -236,8 +280,25 @@ export default function Profile({
             </div>
           </div>
 
+          {/* legend band: the numbers of the career, and the highlights when there are */}
+          {legend && (legendStats.length > 0 || client.videos.length > 0) ? (
+            <div className={styles.legendBand}>
+              {legendStats.length > 0 ? (
+                <dl className={styles.legendStats}>
+                  {legendStats.map((stat) => (
+                    <div key={stat.label}>
+                      <dd>{stat.value}</dd>
+                      <dt>{stat.label}</dt>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {client.videos.length > 0 ? <WatchHighlightsLink /> : null}
+            </div>
+          ) : null}
+
           {/* scout band */}
-          {client.videos.length > 0 || client.eurobasket_link ? (
+          {!legend && (client.videos.length > 0 || client.eurobasket_link) ? (
             <div className={styles.scout}>
               <p className={styles.scoutTitle}>
                 Scout this {client.kind === "coach" ? "coach" : "player"}
@@ -292,7 +353,8 @@ export default function Profile({
           {stats && statItems.length > 0 ? (
             <section className={styles.section}>
               <h2 className={`kicker ${styles.centerKicker}`}>
-                {stats.season} · Season statistics
+                {stats.season} ·{" "}
+                {legend ? "Career-best season" : "Season statistics"}
               </h2>
               <dl className={styles.statGrid}>
                 {statItems.map(({ key, label, percent }, index) => (
@@ -506,12 +568,44 @@ export default function Profile({
           ) : null}
         </article>
 
-        <div className={styles.contact}>
-          <p className={styles.contactTitle}>Interested in {first || last}?</p>
-          <Link className="btn btn-red" href="/contact">
-            Contact DTMones
-          </Link>
-        </div>
+        {legend ? (
+          legendNav?.prev || legendNav?.next ? (
+            <nav className={styles.legendNav} aria-label="Other legends">
+              {legendNav.prev ? (
+                <Link href={`/legends/${legendNav.prev.slug}`}>
+                  <ArrowLeftIcon />
+                  <span>
+                    <small>Previous legend</small>
+                    {legendNav.prev.name}
+                  </span>
+                </Link>
+              ) : (
+                <span />
+              )}
+              {legendNav.next ? (
+                <Link
+                  href={`/legends/${legendNav.next.slug}`}
+                  className={styles.legendNext}
+                >
+                  <span>
+                    <small>Next legend</small>
+                    {legendNav.next.name}
+                  </span>
+                  <ArrowRightIcon />
+                </Link>
+              ) : null}
+            </nav>
+          ) : null
+        ) : (
+          <div className={styles.contact}>
+            <p className={styles.contactTitle}>
+              Interested in {first || last}?
+            </p>
+            <Link className="btn btn-red" href="/contact">
+              Contact DTMones
+            </Link>
+          </div>
+        )}
       </div>
     </main>
   );

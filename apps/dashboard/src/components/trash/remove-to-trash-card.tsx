@@ -14,17 +14,20 @@ import { kindLabel } from "@/utils/clients";
 export function RemoveToTrashCard({
   clientId,
   kind,
+  legend = false,
 }: {
   clientId: string;
   kind: "player" | "coach";
+  /** A Legend goes back to the Legends list. */
+  legend?: boolean;
 }) {
   const router = useRouter();
-  const label = kindLabel(kind);
+  const label = legend ? "Legend" : kindLabel(kind);
 
   const { executeAsync, isExecuting } = useAction(trashClientAction, {
     onSuccess: () => {
       toast.success(`${label} moved to the Trash.`);
-      router.push("/clients");
+      router.push(legend ? "/legends" : "/clients");
     },
     onError: ({ error }) => {
       if (error.serverError) {
@@ -41,21 +44,21 @@ export function RemoveToTrashCard({
         Restore keeps Visibility.
       </p>
       <Button
-          type="button"
-          variant="destructive"
-          disabled={isExecuting}
-          onClick={() => {
-            void executeAsync({ id: clientId });
-          }}
-        >
-          {isExecuting ? (
-            <Spinner />
-          ) : (
-            <>
-              <TrashIcon />
-              Move to trash bin
-            </>
-          )}
+        type="button"
+        variant="destructive"
+        disabled={isExecuting}
+        onClick={() => {
+          void executeAsync({ id: clientId });
+        }}
+      >
+        {isExecuting ? (
+          <Spinner />
+        ) : (
+          <>
+            <TrashIcon />
+            Move to trash bin
+          </>
+        )}
       </Button>
     </div>
   );

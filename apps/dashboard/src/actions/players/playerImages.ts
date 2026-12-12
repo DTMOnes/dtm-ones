@@ -29,6 +29,7 @@ export const commitPresentationImageAction = staffActionClient
     );
 
     revalidatePath("/clients");
+    revalidatePath("/legends");
     revalidatePath(`/clients/${parsedInput.clientId}`);
 
     return { ok: true as const, client };
@@ -45,6 +46,7 @@ export const clearPresentationImageAction = staffActionClient
     );
 
     revalidatePath("/clients");
+    revalidatePath("/legends");
     revalidatePath(`/clients/${parsedInput.clientId}`);
 
     return { ok: true as const, client };

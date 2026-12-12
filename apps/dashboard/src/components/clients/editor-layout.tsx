@@ -24,7 +24,7 @@ export function ProfileHeader({
   basePath,
 }: {
   name: string;
-  kind: "Player" | "Coach";
+  kind: "Player" | "Coach" | "Legend";
   isPublic: boolean;
   /** Players in the landing's DTM Argentina tab get a chip. */
   dtmArgentina?: boolean;
@@ -41,9 +41,9 @@ export function ProfileHeader({
         size="sm"
         className="text-muted-foreground -ml-2 w-fit"
       >
-        <Link href="/clients">
+        <Link href={kind === "Legend" ? "/legends" : "/clients"}>
           <ArrowLeftIcon />
-          Clients
+          {kind === "Legend" ? "Legends" : "Clients"}
         </Link>
       </Button>
       <div className="bg-card ring-foreground/10 border-t-destructive flex flex-wrap items-center gap-4 border-t-[3px] px-5 py-4 ring-1">

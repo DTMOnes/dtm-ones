@@ -157,6 +157,8 @@ export async function listClients(
     with: { category: { columns: { name: true } } },
     where: and(
       isNull(schema.clients.trashedAt),
+      // Legends have their own list.
+      eq(schema.clients.isLegend, false),
       options.kind ? eq(schema.clients.kind, options.kind) : undefined,
       options.visibility
         ? eq(schema.clients.visibility, options.visibility)

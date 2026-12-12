@@ -98,7 +98,19 @@ export const clients = pgTable(
     /** Players only: shows in the landing's DTM Argentina tab instead of Worldwide. */
     dtmArgentina: boolean("dtm_argentina").notNull().default(false),
     /** The roster card's season stats, in order (dashboard keys: ppg, fgPct...); empty = default four. */
-    cardStats: text("card_stats").array().notNull().default(sql`'{}'::text[]`),
+    cardStats: text("card_stats")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** A retired Player on the landing's Legends page, not in the roster (migrations/0016_legends.sql). */
+    isLegend: boolean("is_legend").notNull().default(false),
+    /** Legends: years with DTM, retirement year (optional) and the one-line highlight. */
+    dtmFrom: integer("dtm_from"),
+    dtmTo: integer("dtm_to"),
+    retiredYear: integer("retired_year"),
+    legendHighlight: text("legend_highlight"),
+    /** Legends page order, Staff's drag; the first one opens on load. */
+    legendOrder: integer("legend_order").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -118,6 +130,10 @@ export const clients = pgTable(
     check(
       "clients_dtm_argentina_players_only",
       sql`${table.kind} = 'player' OR NOT ${table.dtmArgentina}`,
+    ),
+    check(
+      "clients_legend_players_only",
+      sql`${table.kind} = 'player' OR NOT ${table.isLegend}`,
     ),
   ],
 );
@@ -265,6 +281,12 @@ export const roster = pgView("roster").as((qb) =>
       )`.as("last_club_current"),
       dtmArgentina: clients.dtmArgentina,
       cardStats: clients.cardStats,
+      isLegend: clients.isLegend,
+      dtmFrom: clients.dtmFrom,
+      dtmTo: clients.dtmTo,
+      retiredYear: clients.retiredYear,
+      legendHighlight: clients.legendHighlight,
+      legendOrder: clients.legendOrder,
     })
     .from(clients)
     .leftJoin(categories, eq(clients.categoryId, categories.id))

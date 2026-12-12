@@ -13,6 +13,7 @@ import {
   ChartBarIcon,
   FloppyDiskIcon,
   IdentificationCardIcon,
+  StarIcon,
   UserIcon,
 } from "@phosphor-icons/react";
 
@@ -57,7 +58,14 @@ type FormValues = {
   instagramHashtag: string;
   seasonStats: { season: string } & Record<StatKey, string>;
   cardStats: CardStatKey[];
+  /** Legends only (undefined on a Player, so nothing is sent). */
+  dtmFrom?: string;
+  dtmTo?: string;
+  retiredYear?: string;
+  legendHighlight?: string;
 };
+
+const yearText = (year: number | null) => (year == null ? "" : String(year));
 
 function statValue(value: number | null | undefined): string {
   return value == null ? "" : String(value);
@@ -71,6 +79,9 @@ export function EditPlayerForm({
   categories: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
+  const legend = player.isLegend;
+  // A Legend has one more section (3, Legend) before About.
+  const shift = legend ? 1 : 0;
 
   const methods = useForm<
     FormValues,
@@ -108,12 +119,22 @@ export function EditPlayerForm({
         player.cardStats.length > 0
           ? (player.cardStats as CardStatKey[])
           : DEFAULT_CARD_STATS,
+      ...(legend
+        ? {
+            dtmFrom: yearText(player.dtmFrom),
+            dtmTo: yearText(player.dtmTo),
+            retiredYear: yearText(player.retiredYear),
+            legendHighlight: player.legendHighlight ?? "",
+          }
+        : {}),
     },
   });
 
   const { executeAsync, isExecuting } = useAction(updatePlayerAction, {
     onSuccess: () => {
-      toast.success("Player updated successfully.");
+      toast.success(
+        legend ? "Legend updated." : "Player updated successfully.",
+      );
       router.refresh();
     },
     onError: ({ error }) => {
@@ -185,20 +206,68 @@ export function EditPlayerForm({
                 emptyMessage="No categories created yet"
                 disabled={isExecuting}
               />
+              {legend ? null : (
+                <TextField
+                  name="eurobasketLink"
+                  label={
+                    player.dtmArgentina
+                      ? "Eurobasket link (optional)"
+                      : "Eurobasket link"
+                  }
+                  placeholder="https://basketball.eurobasket.com/..."
+                  disabled={isExecuting}
+                />
+              )}
+            </div>
+          </ProfileSection>
+        </div>
+        {legend ? (
+          <ProfileSection
+            id="legend"
+            number={3}
+            title="Legend"
+            icon={<StarIcon />}
+            description="Years with DTM, retirement, and the highlight: one line under the name in the Legends list."
+          >
+            <div className="grid gap-4 sm:grid-cols-3">
               <TextField
-                name="eurobasketLink"
-                label={
-                  player.dtmArgentina
-                    ? "Eurobasket link (optional)"
-                    : "Eurobasket link"
-                }
-                placeholder="https://basketball.eurobasket.com/..."
+                name="dtmFrom"
+                label="With DTM from"
+                placeholder="2009"
+                inputMode="numeric"
+                disabled={isExecuting}
+              />
+              <TextField
+                name="dtmTo"
+                label="With DTM to"
+                placeholder="2021"
+                inputMode="numeric"
+                disabled={isExecuting}
+              />
+              <TextField
+                name="retiredYear"
+                label="Retired (optional)"
+                placeholder="2021"
+                inputMode="numeric"
+                disabled={isExecuting}
+              />
+            </div>
+            <div className="mt-4">
+              <TextField
+                name="legendHighlight"
+                label="Highlight (optional)"
+                placeholder="5× LNB champion"
                 disabled={isExecuting}
               />
             </div>
           </ProfileSection>
-        </div>
-        <ProfileSection id="about" number={3} title="About" icon={<UserIcon />}>
+        ) : null}
+        <ProfileSection
+          id="about"
+          number={3 + shift}
+          title="About"
+          icon={<UserIcon />}
+        >
           <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <TextareaField
               name="bio"
@@ -225,8 +294,8 @@ export function EditPlayerForm({
         </ProfileSection>
         <ProfileSection
           id="stats"
-          number={4}
-          title="Season statistics"
+          number={4 + shift}
+          title={legend ? "Career-best season" : "Season statistics"}
           icon={<ChartBarIcon />}
         >
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -247,13 +316,16 @@ export function EditPlayerForm({
               />
             ))}
           </div>
-          <div className="mt-5 border-t pt-4">
-            <CardStatsField name="cardStats" disabled={isExecuting} />
-          </div>
+          {/* A Legend has no roster card. */}
+          {legend ? null : (
+            <div className="mt-5 border-t pt-4">
+              <CardStatsField name="cardStats" disabled={isExecuting} />
+            </div>
+          )}
         </ProfileSection>
         <div className="bg-card ring-foreground/10 sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 px-4 py-3 ring-1 shadow-[0_8px_24px_-12px_oklch(0_0_0/0.35)]">
           <p className="text-muted-foreground mr-auto text-sm">
-            Sections 1 to 4 save together.
+            Sections 1 to {4 + shift} save together.
           </p>
           <Button
             type="button"

@@ -6,6 +6,7 @@ import {
   EnvelopeSimpleIcon,
   FolderIcon,
   GearSixIcon,
+  StarIcon,
   TrashIcon,
   UserGearIcon,
   UsersIcon,
@@ -34,6 +35,11 @@ const clientItems: MenuItem[] = [
     title: "Clients",
     url: "/clients",
     icon: UsersIcon,
+  },
+  {
+    title: "Legends",
+    url: "/legends",
+    icon: StarIcon,
   },
   {
     title: "Categories",

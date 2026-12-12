@@ -2,6 +2,7 @@ export { createDatabase, schema, type Database } from "./db";
 export type { SeasonStats } from "./db/schema";
 export {
   getPublicRosterPlayer,
+  listPublicLegends,
   listPublicRosterCategories,
   listPublicRosterPlayers,
   listPublicRosterTabs,
@@ -9,6 +10,7 @@ export {
   ROSTER_TABS,
   type RosterTab,
   type ListPublicRosterPlayersParams,
+  type PublicLegend,
   type RosterCategory,
   type RosterPlayer,
 } from "./db/roster";
