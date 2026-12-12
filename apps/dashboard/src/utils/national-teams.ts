@@ -180,7 +180,9 @@ export async function endNationalTeam(
       ),
     );
   if (!period) {
-    throw new NotFoundError("Ongoing national team period");
+    throw new ConflictError(
+      "This period already has an end year, or was removed. Reload the page.",
+    );
   }
   if (toYear < period.fromYear) {
     throw new ConflictError(
@@ -198,7 +200,9 @@ export async function endNationalTeam(
     )
     .returning({ clientId: schema.clientNationalTeams.clientId });
   if (!row) {
-    throw new NotFoundError("Ongoing national team period");
+    throw new ConflictError(
+      "This period already has an end year, or was removed. Reload the page.",
+    );
   }
   return row;
 }

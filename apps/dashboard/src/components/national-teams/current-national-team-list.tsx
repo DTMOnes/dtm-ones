@@ -111,7 +111,13 @@ function PeriodRow({ period }: { period: CurrentNationalTeamRow }) {
         <AlertDialog
           open={open}
           onOpenChange={(next) => {
-            if (!end.isExecuting) setOpen(next);
+            if (end.isExecuting) return;
+            // Each time it opens: this year again, no error from last time.
+            if (next) {
+              setToYear(String(new Date().getFullYear()));
+              end.reset();
+            }
+            setOpen(next);
           }}
         >
           <AlertDialogTrigger asChild>
@@ -124,6 +130,7 @@ function PeriodRow({ period }: { period: CurrentNationalTeamRow }) {
               className="contents"
               onSubmit={(event) => {
                 event.preventDefault();
+                if (end.isExecuting) return;
                 end.execute({ periodId: period.id, toYear });
               }}
             >

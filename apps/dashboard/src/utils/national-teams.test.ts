@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { sql } from "drizzle-orm";
 import { createDatabase, schema } from "@dtm/database";
 
-import { ConflictError, NotFoundError } from "./errors";
+import { ConflictError } from "./errors";
 import { endNationalTeam, listCurrentNationalTeams } from "./national-teams";
 import { testDatabaseUrl } from "@dtm/database/testing";
 
@@ -53,6 +53,13 @@ async function period(clientId: string, toYear: number | null) {
   return row!.id;
 }
 
+async function allPeriods() {
+  return db
+    .select()
+    .from(schema.clientNationalTeams)
+    .orderBy(schema.clientNationalTeams.id);
+}
+
 test("National teams list only ongoing periods of active, non-Legend Clients, and ending one takes it off", async () => {
   const ongoing = await period(await client("Bruno Ongoing"), null);
   await period(await client("Ana Ended"), 2023);
@@ -66,7 +73,14 @@ test("National teams list only ongoing periods of active, non-Legend Clients, an
   );
 
   await assert.rejects(endNationalTeam(db, ongoing, 2019), ConflictError);
+  const before = await allPeriods();
   await endNationalTeam(db, ongoing, 2026);
+  const after = await allPeriods();
+  // Only that period's end year changed; every other row and column is as it was.
+  assert.deepEqual(
+    after,
+    before.map((row) => (row.id === ongoing ? { ...row, toYear: 2026 } : row)),
+  );
   assert.deepEqual(await listCurrentNationalTeams(db), []);
-  await assert.rejects(endNationalTeam(db, ongoing, 2026), NotFoundError);
+  await assert.rejects(endNationalTeam(db, ongoing, 2026), ConflictError);
 });
