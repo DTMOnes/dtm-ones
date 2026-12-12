@@ -973,19 +973,31 @@
   justify-content: space-between;
   gap: 20px 32px;
   padding: 24px 36px;
-  background: var(--blue-500);
+  /* The page's navy and hairlines, like the stat grid; red stays on the button. */
+  background: var(--navy-800);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .legendStats {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 40px;
+  row-gap: 16px;
   margin: 0;
 
   div {
     display: flex;
     flex-direction: column-reverse;
     gap: 6px;
+    padding: 0 32px;
+
+    &:first-child {
+      padding-left: 0;
+    }
+
+    & + div {
+      border-left: 1px solid var(--line);
+    }
   }
 
   dd {
@@ -996,6 +1008,7 @@
 
   dt {
     @include type.label(11px, 0.18em);
+    color: var(--sky-300);
   }
 }
 
@@ -1166,8 +1179,20 @@
     padding: 20px;
   }
 
+  /* Two by two on a phone, with no dividers. */
   .legendStats {
-    gap: 14px 28px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+    width: 100%;
+
+    div {
+      padding: 0;
+
+      & + div {
+        border-left: 0;
+      }
+    }
 
     dd {
       font-size: 34px;
