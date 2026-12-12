@@ -91,7 +91,7 @@ export default function Profile({
   const legendStats = legend
     ? [
         {
-          label: "Seasons with DTM",
+          label: "Seasons with DTMones",
           value: dtmSeasons(legend.dtm_from, legend.dtm_to),
         },
         {
@@ -169,7 +169,7 @@ export default function Profile({
             </div>
             <div className={styles.who}>
               {legend ? (
-                <p className={styles.legendBadge}>★ DTM Legend</p>
+                <p className={styles.legendBadge}>★ DTMones Legend</p>
               ) : null}
               {first ? <p className={styles.first}>{first}</p> : null}
               <div className={styles.nameRow}>
@@ -254,7 +254,7 @@ export default function Profile({
                 ) : null}
                 {withDtm ? (
                   <li>
-                    With DTM{" "}
+                    With DTMones{" "}
                     <span className={styles.metaStrong}>{withDtm}</span>
                   </li>
                 ) : null}

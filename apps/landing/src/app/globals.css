@@ -225,6 +225,11 @@ body::-webkit-scrollbar {
     color: var(--color-white);
   }
 
+  /* The DTMones name keeps its casing inside all-caps labels (utils/brand.tsx). */
+  .brand {
+    text-transform: none;
+  }
+
   .btn:disabled {
     cursor: wait;
     opacity: 0.6;
