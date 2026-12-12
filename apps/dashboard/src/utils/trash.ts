@@ -45,6 +45,11 @@ export async function deleteClientFromTrash(
           storageKey: true,
         },
       },
+      legendMoments: {
+        columns: {
+          imageKey: true,
+        },
+      },
     },
   });
 
@@ -56,6 +61,7 @@ export async function deleteClientFromTrash(
     client.presentationImageKey,
     client.aboutImageKey,
     ...client.galleryImages.map((image) => image.storageKey),
+    ...client.legendMoments.map((moment) => moment.imageKey),
   ].filter((key): key is string => key != null && key.length > 0);
 
   await deleteBlobs(blobKeys);

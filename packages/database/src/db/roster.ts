@@ -16,6 +16,7 @@ import {
   rosterAwards,
   rosterCareerEntries,
   rosterGalleryImages,
+  rosterLegendMoments,
   rosterNationalTeams,
   rosterVideos,
   type SeasonStats,
@@ -53,6 +54,8 @@ export type RosterPlayer = {
   /** Legends: the image beside the About text. */
   aboutImageUrl: string | null;
   gallery: { id: string; url: string; sortOrder: number }[];
+  /** Legends only: image + caption, in Staff's order. */
+  moments: { id: string; imageUrl: string; caption: string }[];
   videos: {
     id: string;
     youtubeUrl: string;
@@ -218,6 +221,7 @@ export async function listPublicRosterPlayers(
     strengths: row.strengths ?? [],
     cardStats: row.cardStats ?? [],
     gallery: [],
+    moments: [],
     videos: [],
     career: [],
     awards: [],
@@ -260,6 +264,21 @@ export async function getPublicRosterPlayer(
     .from(rosterGalleryImages)
     .where(eq(rosterGalleryImages.clientId, id))
     .orderBy(asc(rosterGalleryImages.sortOrder));
+
+  const moments = row.isLegend
+    ? await db
+        .select({
+          id: rosterLegendMoments.id,
+          imageUrl: rosterLegendMoments.imageUrl,
+          caption: rosterLegendMoments.caption,
+        })
+        .from(rosterLegendMoments)
+        .where(eq(rosterLegendMoments.clientId, id))
+        .orderBy(
+          asc(rosterLegendMoments.sortOrder),
+          asc(rosterLegendMoments.createdAt),
+        )
+    : [];
 
   const videos = await db
     .select({
@@ -322,6 +341,7 @@ export async function getPublicRosterPlayer(
     strengths: row.strengths ?? [],
     cardStats: row.cardStats ?? [],
     gallery,
+    moments,
     videos,
     career,
     awards,

@@ -1,5 +1,10 @@
-// "about": a Legend's image beside the About text.
-export const PLAYER_BLOB_SLOTS = ["presentation", "gallery", "about"] as const;
+// "about": a Legend's image beside the About text; "moments": a Legend's Moments.
+export const PLAYER_BLOB_SLOTS = [
+  "presentation",
+  "gallery",
+  "about",
+  "moments",
+] as const;
 
 export type PlayerBlobSlot = (typeof PLAYER_BLOB_SLOTS)[number];
 

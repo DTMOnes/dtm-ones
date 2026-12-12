@@ -43,7 +43,16 @@ export type Player = {
   aboutImageUrl: string | null;
 };
 
+/** A Legend's Moment: an image with a caption on the profile. */
+export type LegendMoment = {
+  id: string;
+  imageUrl: string;
+  caption: string;
+};
+
 export type PlayerDetail = Player & {
   gallery: PlayerGalleryImage[];
+  /** Legends only; empty for other Players. */
+  moments: LegendMoment[];
   videos: PlayerVideo[];
 };

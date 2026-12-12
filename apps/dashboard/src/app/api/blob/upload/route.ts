@@ -62,9 +62,9 @@ export async function POST(request: Request): Promise<NextResponse> {
           );
         }
 
-        // Only a Legend has the About image.
+        // Only a Legend has the About image and Moments.
         if (
-          parsed.data.slot === "about" &&
+          (parsed.data.slot === "about" || parsed.data.slot === "moments") &&
           !(client as { isLegend?: boolean }).isLegend
         ) {
           throw new Error("Invalid upload.");

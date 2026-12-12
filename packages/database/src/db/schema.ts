@@ -4,6 +4,7 @@ import {
   check,
   date,
   foreignKey,
+  index,
   integer,
   jsonb,
   pgEnum,
@@ -236,6 +237,25 @@ export const clientNationalTeams = pgTable(
   ],
 );
 
+/** Legends: an image with a caption on the profile, in Staff's order (migrations/0018). */
+export const legendMoments = pgTable(
+  "legend_moments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    imageUrl: text("image_url").notNull(),
+    imageKey: text("image_key"),
+    caption: text("caption").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("legend_moments_client_id").on(table.clientId)],
+);
+
 export const clientAwards = pgTable("client_awards", {
   id: uuid("id").primaryKey().defaultRandom(),
   clientId: uuid("client_id")
@@ -340,6 +360,21 @@ export const rosterCareerEntries = pgView("roster_career_entries").as((qb) =>
     })
     .from(clientCareerEntries)
     .innerJoin(clients, eq(clientCareerEntries.clientId, clients.id))
+    .where(and(eq(clients.visibility, "public"), isNull(clients.trashedAt))),
+);
+
+export const rosterLegendMoments = pgView("roster_legend_moments").as((qb) =>
+  qb
+    .select({
+      id: legendMoments.id,
+      clientId: legendMoments.clientId,
+      imageUrl: legendMoments.imageUrl,
+      caption: legendMoments.caption,
+      sortOrder: legendMoments.sortOrder,
+      createdAt: legendMoments.createdAt,
+    })
+    .from(legendMoments)
+    .innerJoin(clients, eq(legendMoments.clientId, clients.id))
     .where(and(eq(clients.visibility, "public"), isNull(clients.trashedAt))),
 );
 
@@ -499,6 +534,7 @@ export const clientsRelations = relations(clients, ({ one, many }) => ({
   careerEntries: many(clientCareerEntries),
   nationalTeams: many(clientNationalTeams),
   awards: many(clientAwards),
+  legendMoments: many(legendMoments),
 }));
 
 export const clientCareerEntriesRelations = relations(
@@ -520,6 +556,13 @@ export const clientNationalTeamsRelations = relations(
     }),
   }),
 );
+
+export const legendMomentsRelations = relations(legendMoments, ({ one }) => ({
+  client: one(clients, {
+    fields: [legendMoments.clientId],
+    references: [clients.id],
+  }),
+}));
 
 export const clientAwardsRelations = relations(clientAwards, ({ one }) => ({
   client: one(clients, {

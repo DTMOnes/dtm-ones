@@ -196,6 +196,17 @@ export async function getPlayer(
           desc(schema.playerVideos.createdAt),
         ],
       },
+      legendMoments: {
+        columns: {
+          id: true,
+          imageUrl: true,
+          caption: true,
+        },
+        orderBy: [
+          asc(schema.legendMoments.sortOrder),
+          asc(schema.legendMoments.createdAt),
+        ],
+      },
     },
   });
 
@@ -203,11 +214,12 @@ export async function getPlayer(
     return null;
   }
 
-  const { category, galleryImages, videos, ...player } = row;
+  const { category, galleryImages, videos, legendMoments, ...player } = row;
   return {
     ...player,
     categoryName: category?.name ?? null,
     gallery: galleryImages,
+    moments: legendMoments,
     videos,
   };
 }
