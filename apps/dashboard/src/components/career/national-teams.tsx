@@ -64,7 +64,13 @@ const countryName = new Map(
 );
 
 /** flag-icons 4:3, shown as is. */
-export function Flag({ code, className }: { code: string; className?: string }) {
+export function Flag({
+  code,
+  className,
+}: {
+  code: string;
+  className?: string;
+}) {
   return (
     <Image
       src={`/assets/flags-4x3/${code}.svg`}
@@ -117,7 +123,10 @@ function CountryField({ disabled }: { disabled: boolean }) {
                 // ("Bahamas U20").
                 const previous = countryName.get(field.value);
                 const team = getValues("team").trim();
-                if (country && (!team || (previous && team === `${previous} National Team`))) {
+                if (
+                  country &&
+                  (!team || (previous && team === `${previous} National Team`))
+                ) {
                   setValue("team", `${country.name} National Team`, {
                     shouldValidate: true,
                   });
@@ -163,10 +172,13 @@ function PeriodForm({
   clientId,
   period,
   onDone,
+  legend,
 }: {
   clientId: string;
   period?: NationalTeamPeriod;
   onDone?: () => void;
+  /** A Legend is retired: no "Still plays" (Present). */
+  legend: boolean;
 }) {
   const router = useRouter();
   const empty: FormValues = {
@@ -177,7 +189,11 @@ function PeriodForm({
     toYear: period?.toYear ? String(period.toYear) : "",
     ongoing: period ? period.toYear === null : false,
   };
-  const methods = useForm<FormValues, unknown, z.output<typeof addNationalTeamSchema>>({
+  const methods = useForm<
+    FormValues,
+    unknown,
+    z.output<typeof addNationalTeamSchema>
+  >({
     resolver: zodResolver(addNationalTeamSchema),
     defaultValues: empty,
   });
@@ -224,7 +240,12 @@ function PeriodForm({
             placeholder="Bahamas National Team"
             disabled={busy}
           />
-          <TextField name="fromYear" label="From" placeholder="2019" disabled={busy} />
+          <TextField
+            name="fromYear"
+            label="From"
+            placeholder="2019"
+            disabled={busy}
+          />
           <TextField
             name="toYear"
             label="To"
@@ -233,38 +254,54 @@ function PeriodForm({
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Controller
-            name="ongoing"
-            control={methods.control}
-            render={({ field }) => (
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id={period ? `ongoing-${period.id}` : "ongoing-new"}
-                  checked={field.value}
-                  disabled={busy}
-                  onCheckedChange={(checked) => {
-                    field.onChange(checked === true);
-                    if (checked === true) {
-                      methods.setValue("toYear", "");
-                      methods.clearErrors("toYear");
-                    }
-                  }}
-                />
-                <Label htmlFor={period ? `ongoing-${period.id}` : "ongoing-new"} className="text-sm">
-                  Still plays for this team (Present)
-                </Label>
-              </div>
-            )}
-          />
+          {legend ? (
+            <span />
+          ) : (
+            <Controller
+              name="ongoing"
+              control={methods.control}
+              render={({ field }) => (
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={period ? `ongoing-${period.id}` : "ongoing-new"}
+                    checked={field.value}
+                    disabled={busy}
+                    onCheckedChange={(checked) => {
+                      field.onChange(checked === true);
+                      if (checked === true) {
+                        methods.setValue("toYear", "");
+                        methods.clearErrors("toYear");
+                      }
+                    }}
+                  />
+                  <Label
+                    htmlFor={period ? `ongoing-${period.id}` : "ongoing-new"}
+                    className="text-sm"
+                  >
+                    Still plays for this team (Present)
+                  </Label>
+                </div>
+              )}
+            />
+          )}
           {period ? (
             <div className="flex gap-2">
               <SubmitButton label="Save" isExecuting={update.isExecuting} />
-              <Button type="button" variant="outline" disabled={busy} onClick={onDone}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={onDone}
+              >
                 Cancel
               </Button>
             </div>
           ) : (
-            <SubmitButton label="Add period" icon={<PlusIcon />} isExecuting={add.isExecuting} />
+            <SubmitButton
+              label="Add period"
+              icon={<PlusIcon />}
+              isExecuting={add.isExecuting}
+            />
           )}
         </div>
       </form>
@@ -279,9 +316,11 @@ function PeriodForm({
 export function NationalTeams({
   clientId,
   periods,
+  legend,
 }: {
   clientId: string;
   periods: NationalTeamPeriod[];
+  legend: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(periods.length > 0);
@@ -301,7 +340,10 @@ export function NationalTeams({
           disabled={hasPeriods}
           onCheckedChange={(checked) => setOpen(checked === true)}
         />
-        <Label htmlFor={`national-team-${clientId}`} className="text-sm font-medium">
+        <Label
+          htmlFor={`national-team-${clientId}`}
+          className="text-sm font-medium"
+        >
           Plays or played for a national team
         </Label>
         {hasPeriods ? (
@@ -322,6 +364,7 @@ export function NationalTeams({
                       clientId={clientId}
                       period={period}
                       onDone={() => setEditingId(null)}
+                      legend={legend}
                     />
                   ) : (
                     <Item variant="muted" className="items-center">
@@ -329,7 +372,7 @@ export function NationalTeams({
                       <ItemContent className="min-w-0">
                         <ItemTitle>
                           {period.team}
-                          {period.toYear === null ? (
+                          {period.toYear === null && !legend ? (
                             <span className="bg-primary text-primary-foreground ml-2 px-1.5 py-px text-[11px] font-medium">
                               Current
                             </span>
@@ -337,7 +380,8 @@ export function NationalTeams({
                         </ItemTitle>
                         <ItemDescription>
                           {nationalTeamYears(period)} ·{" "}
-                          {countryName.get(period.countryCode) ?? period.countryCode}
+                          {countryName.get(period.countryCode) ??
+                            period.countryCode}
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions>
@@ -360,7 +404,7 @@ export function NationalTeams({
             <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
               {hasPeriods ? "Add another period" : "Add a period"}
             </p>
-            <PeriodForm clientId={clientId} />
+            <PeriodForm clientId={clientId} legend={legend} />
           </div>
         </>
       ) : null}

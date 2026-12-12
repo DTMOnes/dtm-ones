@@ -384,7 +384,11 @@ function CareerCard({
     >
       <div className="flex flex-col gap-4">
         {nationalTeams ? (
-          <NationalTeams clientId={clientId} periods={nationalTeams} />
+          <NationalTeams
+            clientId={clientId}
+            periods={nationalTeams}
+            legend={legend}
+          />
         ) : null}
         {/* Remounts after "Move to previous clubs", so the form starts empty. */}
         <LastClubForm

@@ -414,7 +414,7 @@ export default function Profile({
                                     {group.team}
                                   </span>
                                 </span>
-                                {group.current ? (
+                                {group.current && !legend ? (
                                   <span className={styles.currentBadge}>
                                     Current
                                   </span>
