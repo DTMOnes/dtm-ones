@@ -133,10 +133,21 @@ function CareerEntryEditor({
         <input type="hidden" {...methods.register("clientId")} />
         <input type="hidden" {...methods.register("entryId")} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" format={seasonChars} disabled={save.isExecuting} />
+          <TextField
+            name="season"
+            label="Season or range"
+            placeholder="2026/2027 or 2024-2026"
+            format={seasonChars}
+            disabled={save.isExecuting}
+          />
           <ClubField disabled={save.isExecuting} />
           <CareerLeaguesField disabled={save.isExecuting} />
-          <TextField name="country" label="Country (optional)" placeholder="Country" disabled={save.isExecuting} />
+          <TextField
+            name="country"
+            label="Country (optional)"
+            placeholder="Country"
+            disabled={save.isExecuting}
+          />
         </div>
         <EditActions isExecuting={save.isExecuting} onCancel={onDone} />
       </form>
@@ -184,10 +195,25 @@ function AwardEditor({
         <input type="hidden" {...methods.register("clientId")} />
         <input type="hidden" {...methods.register("awardId")} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField name="kind" label="Type" options={AWARD_KINDS} disabled={save.isExecuting} />
+          <SelectField
+            name="kind"
+            label="Type"
+            options={AWARD_KINDS}
+            disabled={save.isExecuting}
+          />
           <TitleField disabled={save.isExecuting} />
-          <TextField name="detail" label="Club · league (optional)" placeholder="Club name - League" disabled={save.isExecuting} />
-          <TextField name="year" label="Year (optional)" placeholder="2026" disabled={save.isExecuting} />
+          <TextField
+            name="detail"
+            label="Club · league (optional)"
+            placeholder="Club name - League"
+            disabled={save.isExecuting}
+          />
+          <TextField
+            name="year"
+            label="Year (optional)"
+            placeholder="2026"
+            disabled={save.isExecuting}
+          />
         </div>
         <EditActions isExecuting={save.isExecuting} onCancel={onDone} />
       </form>
@@ -202,9 +228,12 @@ function AwardEditor({
 function LastClubForm({
   clientId,
   entry,
+  legend,
 }: {
   clientId: string;
   entry: CareerEntry | undefined;
+  /** A Legend is retired: no Current switch, always off. */
+  legend: boolean;
 }) {
   const router = useRouter();
   const methods = useForm<z.input<typeof saveLastClubSchema>>({
@@ -215,7 +244,7 @@ function LastClubForm({
       club: entry?.club ?? "",
       league: entry?.league ?? "",
       country: entry?.country ?? "",
-      isCurrent: entry?.isCurrent ?? true,
+      isCurrent: legend ? false : (entry?.isCurrent ?? true),
     },
   });
   const save = useAction(saveLastClubAction, {
@@ -243,37 +272,55 @@ function LastClubForm({
           <p className="text-primary text-xs font-semibold tracking-wide uppercase">
             Last club
           </p>
-          <Controller
-            name="isCurrent"
-            control={methods.control}
-            render={({ field }) => (
-              <div className="flex items-center gap-2">
-                <Label htmlFor={`last-current-${clientId}`} className="text-sm">
-                  Current
-                </Label>
-                <Switch.Root
-                  id={`last-current-${clientId}`}
-                  checked={field.value === true}
-                  disabled={busy}
-                  onCheckedChange={field.onChange}
-                  className="bg-input data-[state=checked]:bg-primary focus-visible:ring-ring/50 relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Switch.Thumb className="bg-background block size-4 translate-x-0.5 rounded-full shadow transition-transform data-[state=checked]:translate-x-[18px]" />
-                </Switch.Root>
-              </div>
-            )}
-          />
+          {legend ? null : (
+            <Controller
+              name="isCurrent"
+              control={methods.control}
+              render={({ field }) => (
+                <div className="flex items-center gap-2">
+                  <Label
+                    htmlFor={`last-current-${clientId}`}
+                    className="text-sm"
+                  >
+                    Current
+                  </Label>
+                  <Switch.Root
+                    id={`last-current-${clientId}`}
+                    checked={field.value === true}
+                    disabled={busy}
+                    onCheckedChange={field.onChange}
+                    className="bg-input data-[state=checked]:bg-primary focus-visible:ring-ring/50 relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Switch.Thumb className="bg-background block size-4 translate-x-0.5 rounded-full shadow transition-transform data-[state=checked]:translate-x-[18px]" />
+                  </Switch.Root>
+                </div>
+              )}
+            />
+          )}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="season" label="Season" placeholder="2026/2027" format={seasonChars} disabled={busy} />
+          <TextField
+            name="season"
+            label="Season"
+            placeholder="2026/2027"
+            format={seasonChars}
+            disabled={busy}
+          />
           <ClubField disabled={busy} />
           <CareerLeaguesField disabled={busy} />
-          <TextField name="country" label="Country (optional)" placeholder="Country" disabled={busy} />
+          <TextField
+            name="country"
+            label="Country (optional)"
+            placeholder="Country"
+            disabled={busy}
+          />
         </div>
-        <p className="text-muted-foreground text-xs">
-          Current on: the profile shows Team and a Current tag. Off: the player left, and the
-          card shows Last team.
-        </p>
+        {legend ? null : (
+          <p className="text-muted-foreground text-xs">
+            Current on: the profile shows Team and a Current tag. Off: the
+            player left, and the card shows Last team.
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <SubmitButton label="Save" isExecuting={save.isExecuting} />
           {entry ? (
@@ -297,11 +344,13 @@ function CareerCard({
   career,
   number,
   nationalTeams,
+  legend,
 }: {
   clientId: string;
   career: CareerEntry[];
   number: number;
   nationalTeams?: NationalTeamPeriod[];
+  legend: boolean;
 }) {
   const router = useRouter();
   const empty = { clientId, season: "", club: "", league: "", country: "" };
@@ -338,7 +387,12 @@ function CareerCard({
           <NationalTeams clientId={clientId} periods={nationalTeams} />
         ) : null}
         {/* Remounts after "Move to previous clubs", so the form starts empty. */}
-        <LastClubForm key={last?.id ?? "none"} clientId={clientId} entry={last} />
+        <LastClubForm
+          key={last?.id ?? "none"}
+          clientId={clientId}
+          entry={last}
+          legend={legend}
+        />
         <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
           Previous clubs
         </p>
@@ -359,8 +413,9 @@ function CareerCard({
                         {entry.season} · {entry.club}
                       </ItemTitle>
                       <ItemDescription>
-                        {[...splitLeagues(entry.league), entry.country].filter(Boolean).join(" · ") ||
-                          "No league or country"}
+                        {[...splitLeagues(entry.league), entry.country]
+                          .filter(Boolean)
+                          .join(" · ") || "No league or country"}
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
@@ -368,7 +423,9 @@ function CareerCard({
                         label={entry.club}
                         busy={remove.isExecuting}
                         onEdit={() => setEditingId(entry.id)}
-                        onDelete={() => remove.execute({ clientId, entryId: entry.id })}
+                        onDelete={() =>
+                          remove.execute({ clientId, entryId: entry.id })
+                        }
                       />
                     </ItemActions>
                   </Item>
@@ -380,18 +437,35 @@ function CareerCard({
         <FormProvider {...methods}>
           <form
             className="flex flex-col gap-4"
-            onSubmit={methods.handleSubmit((values) => add.executeAsync(values))}
+            onSubmit={methods.handleSubmit((values) =>
+              add.executeAsync(values),
+            )}
             noValidate
           >
             <input type="hidden" {...methods.register("clientId")} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField name="season" label="Season or range" placeholder="2026/2027 or 2024-2026" format={seasonChars} disabled={add.isExecuting} />
+              <TextField
+                name="season"
+                label="Season or range"
+                placeholder="2026/2027 or 2024-2026"
+                format={seasonChars}
+                disabled={add.isExecuting}
+              />
               <ClubField disabled={add.isExecuting} />
               <CareerLeaguesField disabled={add.isExecuting} />
-              <TextField name="country" label="Country (optional)" placeholder="Country" disabled={add.isExecuting} />
+              <TextField
+                name="country"
+                label="Country (optional)"
+                placeholder="Country"
+                disabled={add.isExecuting}
+              />
             </div>
             <div>
-              <SubmitButton label="Add previous club" icon={<PlusIcon />} isExecuting={add.isExecuting} />
+              <SubmitButton
+                label="Add previous club"
+                icon={<PlusIcon />}
+                isExecuting={add.isExecuting}
+              />
             </div>
           </form>
         </FormProvider>
@@ -410,7 +484,13 @@ function AwardsCard({
   number: number;
 }) {
   const router = useRouter();
-  const empty = { clientId, title: "", detail: "", year: "", kind: "team" as const };
+  const empty = {
+    clientId,
+    title: "",
+    detail: "",
+    year: "",
+    kind: "team" as const,
+  };
   const methods = useForm<z.input<typeof addAwardSchema>>({
     resolver: zodResolver(addAwardSchema),
     defaultValues: empty,
@@ -456,7 +536,12 @@ function AwardsCard({
                         {award.year ? ` · ${award.year}` : ""}
                       </ItemTitle>
                       <ItemDescription>
-                        {[award.kind === "individual" ? "Individual award" : "Team title", award.detail]
+                        {[
+                          award.kind === "individual"
+                            ? "Individual award"
+                            : "Team title",
+                          award.detail,
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </ItemDescription>
@@ -481,18 +566,39 @@ function AwardsCard({
         <FormProvider {...methods}>
           <form
             className="flex flex-col gap-4"
-            onSubmit={methods.handleSubmit((values) => add.executeAsync(values))}
+            onSubmit={methods.handleSubmit((values) =>
+              add.executeAsync(values),
+            )}
             noValidate
           >
             <input type="hidden" {...methods.register("clientId")} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField name="kind" label="Type" options={AWARD_KINDS} disabled={add.isExecuting} />
+              <SelectField
+                name="kind"
+                label="Type"
+                options={AWARD_KINDS}
+                disabled={add.isExecuting}
+              />
               <TitleField disabled={add.isExecuting} />
-              <TextField name="detail" label="Club · league (optional)" placeholder="Club name - League" disabled={add.isExecuting} />
-              <TextField name="year" label="Year (optional)" placeholder="2026" disabled={add.isExecuting} />
+              <TextField
+                name="detail"
+                label="Club · league (optional)"
+                placeholder="Club name - League"
+                disabled={add.isExecuting}
+              />
+              <TextField
+                name="year"
+                label="Year (optional)"
+                placeholder="2026"
+                disabled={add.isExecuting}
+              />
             </div>
             <div>
-              <SubmitButton label="Add award" icon={<PlusIcon />} isExecuting={add.isExecuting} />
+              <SubmitButton
+                label="Add award"
+                icon={<PlusIcon />}
+                isExecuting={add.isExecuting}
+              />
             </div>
           </form>
         </FormProvider>
@@ -508,6 +614,7 @@ export function ClientCareer({
   firstNumber,
   nationalTeams,
   suggestions,
+  legend = false,
 }: {
   clientId: string;
   career: CareerEntry[];
@@ -518,6 +625,8 @@ export function ClientCareer({
   nationalTeams?: NationalTeamPeriod[];
   /** Section number of Career in the editor; Titles follows it. */
   firstNumber: number;
+  /** Legends: no Current switch on the Last club. */
+  legend?: boolean;
 }) {
   return (
     <CareerSuggestionsContext value={suggestions}>
@@ -527,8 +636,13 @@ export function ClientCareer({
           career={career}
           number={firstNumber}
           nationalTeams={nationalTeams}
+          legend={legend}
         />
-        <AwardsCard clientId={clientId} awards={awards} number={firstNumber + 1} />
+        <AwardsCard
+          clientId={clientId}
+          awards={awards}
+          number={firstNumber + 1}
+        />
       </div>
     </CareerSuggestionsContext>
   );

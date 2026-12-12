@@ -89,6 +89,7 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
           dtm_from: player.dtmFrom,
           dtm_to: player.dtmTo,
           retired_year: player.retiredYear,
+          about_image: player.aboutImageUrl,
         }
       : null,
   };

@@ -161,6 +161,7 @@ export async function getPlayer(
       dtmTo: true,
       retiredYear: true,
       legendHighlight: true,
+      aboutImageUrl: true,
     },
     where: and(
       eq(schema.clients.id, id),
@@ -806,5 +807,85 @@ export async function removePlayerGalleryImage(
 
   if (image.storageKey) {
     await deleteBlobs([image.storageKey]);
+  }
+}
+
+/** A Legend's image beside the About text: stores it and deletes the one it replaces. */
+export async function commitAboutImage(
+  db: Database,
+  clientId: string,
+  blob: PlayerImageBlob,
+  deleteBlobs: DeleteBlobs,
+): Promise<PlayerDetail> {
+  const existing = await db.query.clients.findFirst({
+    columns: { aboutImageKey: true },
+    where: and(
+      eq(schema.clients.id, clientId),
+      eq(schema.clients.isLegend, true),
+      isNull(schema.clients.trashedAt),
+    ),
+  });
+  if (
+    !existing ||
+    !isClientBlobPathname("player", clientId, "about", blob.pathname)
+  ) {
+    await deleteBlobs([blob.pathname]);
+    throw existing
+      ? new ConflictError("Invalid image path.")
+      : new NotFoundError("Legend");
+  }
+
+  try {
+    await db
+      .update(schema.clients)
+      .set({
+        aboutImageUrl: blob.url,
+        aboutImageKey: blob.pathname,
+        updatedAt: new Date(),
+      })
+      .where(eq(schema.clients.id, clientId));
+  } catch (error) {
+    await deleteBlobs([blob.pathname]);
+    throw error;
+  }
+
+  if (existing.aboutImageKey && existing.aboutImageKey !== blob.pathname) {
+    try {
+      await deleteBlobs([existing.aboutImageKey]);
+    } catch {
+      // ponytail: old object may linger until Trash; the new URL is already stored.
+    }
+  }
+
+  const player = await getPlayer(db, clientId);
+  if (!player) {
+    throw new NotFoundError("Legend");
+  }
+  return player;
+}
+
+/** Removes a Legend's About image. Optional, so it never blocks Visibility. */
+export async function clearAboutImage(
+  db: Database,
+  clientId: string,
+  deleteBlobs: DeleteBlobs,
+): Promise<void> {
+  const [row] = await db
+    .select({ key: schema.clients.aboutImageKey })
+    .from(schema.clients)
+    .where(
+      and(eq(schema.clients.id, clientId), isNull(schema.clients.trashedAt)),
+    );
+  if (!row) {
+    throw new NotFoundError("Legend");
+  }
+
+  await db
+    .update(schema.clients)
+    .set({ aboutImageUrl: null, aboutImageKey: null, updatedAt: new Date() })
+    .where(eq(schema.clients.id, clientId));
+
+  if (row.key) {
+    await deleteBlobs([row.key]);
   }
 }

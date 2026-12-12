@@ -71,7 +71,8 @@ export async function ClientEditorPage({
         }),
         getClientCareer(db, id),
         listNationalTeams(db, id),
-        listCareerSuggestions(db),
+        // Legends keep their own names: leagues and titles changed over the years.
+        listCareerSuggestions(db, { legends: row.isLegend }),
       ]);
 
     if (!player) {
@@ -167,6 +168,7 @@ export async function ClientEditorPage({
                 firstNumber={5 + shift}
                 nationalTeams={nationalTeams}
                 suggestions={suggestions}
+                legend={legend}
               />
               <PlayerVisibilityCard
                 player={player}
@@ -189,7 +191,7 @@ export async function ClientEditorPage({
   const [coach, { career, awards }, suggestions] = await Promise.all([
     getCoach(db, id),
     getClientCareer(db, id),
-    listCareerSuggestions(db),
+    listCareerSuggestions(db, { legends: false }),
   ]);
 
   if (!coach) {

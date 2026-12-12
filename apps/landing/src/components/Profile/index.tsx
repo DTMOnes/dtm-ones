@@ -112,7 +112,11 @@ export default function Profile({
   const statItems = stats
     ? STAT_LABELS.filter(({ key }) => stats[key] != null)
     : [];
-  const hasAbout = Boolean(client.bio?.trim()) || client.strengths.length > 0;
+  const aboutImage = legend?.about_image ?? null;
+  const hasAbout =
+    Boolean(client.bio?.trim()) ||
+    client.strengths.length > 0 ||
+    Boolean(aboutImage);
   const hasCareer =
     client.career.length > 0 ||
     client.awards.length > 0 ||
@@ -336,14 +340,28 @@ export default function Profile({
                   ))}
                 </div>
               ) : null}
-              {client.strengths.length > 0 ? (
+              {aboutImage || client.strengths.length > 0 ? (
                 <div>
-                  <h2 className="kicker">Strengths</h2>
-                  <ul className={styles.strengths}>
-                    {client.strengths.map((strength) => (
-                      <li key={strength}>{strength}</li>
-                    ))}
-                  </ul>
+                  {aboutImage ? (
+                    <div className={styles.aboutImage}>
+                      <Image
+                        src={aboutImage}
+                        alt={client.full_name}
+                        fill
+                        sizes="(max-width: 1000px) 100vw, 380px"
+                      />
+                    </div>
+                  ) : null}
+                  {client.strengths.length > 0 ? (
+                    <>
+                      <h2 className="kicker">Strengths</h2>
+                      <ul className={styles.strengths}>
+                        {client.strengths.map((strength) => (
+                          <li key={strength}>{strength}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
                 </div>
               ) : null}
             </section>

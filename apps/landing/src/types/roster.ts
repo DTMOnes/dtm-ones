@@ -91,6 +91,8 @@ export type PublicRosterPlayer = {
     dtm_from: number | null;
     dtm_to: number | null;
     retired_year: number | null;
+    /** Beside the About text. */
+    about_image: string | null;
   } | null;
 };
 

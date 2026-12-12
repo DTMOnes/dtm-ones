@@ -1,4 +1,5 @@
-export const PLAYER_BLOB_SLOTS = ["presentation", "gallery"] as const;
+// "about": a Legend's image beside the About text.
+export const PLAYER_BLOB_SLOTS = ["presentation", "gallery", "about"] as const;
 
 export type PlayerBlobSlot = (typeof PLAYER_BLOB_SLOTS)[number];
 
@@ -37,7 +38,10 @@ export function clientBlobPathname(
   fileName: string,
 ): string {
   const base =
-    fileName.split(/[/\\]/).pop()?.replace(/[^\w.\-]+/g, "-") || "image";
+    fileName
+      .split(/[/\\]/)
+      .pop()
+      ?.replace(/[^\w.\-]+/g, "-") || "image";
   return `${clientBlobPrefix(kind, clientId, slot)}${base}`;
 }
 

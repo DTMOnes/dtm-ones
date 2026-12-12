@@ -111,6 +111,9 @@ export const clients = pgTable(
     legendHighlight: text("legend_highlight"),
     /** Legends page order, Staff's drag; the first one opens on load. */
     legendOrder: integer("legend_order").notNull().default(0),
+    /** Legends: the image beside the About text on the profile (migrations/0017). */
+    aboutImageUrl: text("about_image_url"),
+    aboutImageKey: text("about_image_key"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -287,6 +290,7 @@ export const roster = pgView("roster").as((qb) =>
       retiredYear: clients.retiredYear,
       legendHighlight: clients.legendHighlight,
       legendOrder: clients.legendOrder,
+      aboutImageUrl: clients.aboutImageUrl,
     })
     .from(clients)
     .leftJoin(categories, eq(clients.categoryId, categories.id))

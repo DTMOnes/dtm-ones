@@ -29,6 +29,14 @@ export function PlayerMedia({ player }: { player: PlayerDetail }) {
         kind="player"
         url={player.presentationImageUrl}
       />
+      {player.isLegend ? (
+        <PlayerPresentationImage
+          clientId={player.id}
+          kind="player"
+          slot="about"
+          url={player.aboutImageUrl}
+        />
+      ) : null}
       <PlayerGallery
         clientId={player.id}
         kind="player"

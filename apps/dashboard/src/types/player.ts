@@ -40,6 +40,7 @@ export type Player = {
   dtmTo: number | null;
   retiredYear: number | null;
   legendHighlight: string | null;
+  aboutImageUrl: string | null;
 };
 
 export type PlayerDetail = Player & {

@@ -62,6 +62,14 @@ export async function POST(request: Request): Promise<NextResponse> {
           );
         }
 
+        // Only a Legend has the About image.
+        if (
+          parsed.data.slot === "about" &&
+          !(client as { isLegend?: boolean }).isLegend
+        ) {
+          throw new Error("Invalid upload.");
+        }
+
         return {
           allowedContentTypes: [...PLAYER_IMAGE_CONTENT_TYPES],
           maximumSizeInBytes: PLAYER_IMAGE_MAX_BYTES,

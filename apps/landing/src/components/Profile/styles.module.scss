@@ -269,6 +269,22 @@
   }
 }
 
+/* A Legend's image beside the About text; Strengths, if any, follow it. */
+.aboutImage {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--navy-900);
+
+  img {
+    object-fit: cover;
+  }
+
+  & + :global(.kicker) {
+    margin-top: 32px;
+  }
+}
+
 .lead {
   @include type.body(20px);
   margin: 20px 0 0;

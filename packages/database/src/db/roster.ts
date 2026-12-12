@@ -50,6 +50,8 @@ export type RosterPlayer = {
   dtmTo: number | null;
   retiredYear: number | null;
   legendHighlight: string | null;
+  /** Legends: the image beside the About text. */
+  aboutImageUrl: string | null;
   gallery: { id: string; url: string; sortOrder: number }[];
   videos: {
     id: string;
@@ -166,6 +168,7 @@ const rosterColumns = {
   dtmTo: roster.dtmTo,
   retiredYear: roster.retiredYear,
   legendHighlight: roster.legendHighlight,
+  aboutImageUrl: roster.aboutImageUrl,
 } as const;
 
 export async function listPublicRosterPlayers(

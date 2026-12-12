@@ -11,13 +11,10 @@
   border-top: 1px solid var(--line);
 }
 
-/* Photos in black and white; colour on hover (rows) or once open. */
 .thumb img,
 .photo img {
   object-fit: cover;
   object-position: 50% 25%;
-  filter: grayscale(1);
-  transition: filter 0.3s;
 }
 
 /* collapsed row: the whole row opens it */
@@ -36,10 +33,6 @@
 
   &:hover {
     background: rgb(255 255 255 / 0.03);
-
-    .thumb img {
-      filter: none;
-    }
 
     .chevron {
       color: var(--color-white);
@@ -107,10 +100,6 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--navy-900);
-
-  &:hover img {
-    filter: none;
-  }
 }
 
 .retired {
