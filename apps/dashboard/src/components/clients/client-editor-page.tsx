@@ -82,8 +82,6 @@ export async function ClientEditorPage({
     const checks = playerCompletenessChecks(player);
     const isPublic = player.visibility === "public";
     const legend = player.isLegend;
-    // A Legend has one more section (3, Legend).
-    const shift = legend ? 1 : 0;
 
     return (
       <PageShell>
@@ -141,14 +139,19 @@ export async function ClientEditorPage({
                       label: "About",
                       done:
                         filled(player.bio) &&
-                        (player.strengths ?? []).length > 0 &&
+                        (legend || (player.strengths ?? []).length > 0) &&
                         filled(player.instagramHashtag),
                     },
-                    {
-                      id: "stats",
-                      label: legend ? "Best season" : "Statistics",
-                      done: filled(player.seasonStats?.season),
-                    },
+                    // A Legend has the Legend section instead of Statistics.
+                    ...(legend
+                      ? []
+                      : [
+                          {
+                            id: "stats",
+                            label: "Statistics",
+                            done: filled(player.seasonStats?.season),
+                          },
+                        ]),
                     {
                       id: "career",
                       label: "Career",
@@ -165,7 +168,7 @@ export async function ClientEditorPage({
                 clientId={player.id}
                 career={career}
                 awards={awards}
-                firstNumber={5 + shift}
+                firstNumber={5}
                 nationalTeams={nationalTeams}
                 suggestions={suggestions}
                 legend={legend}
@@ -173,7 +176,7 @@ export async function ClientEditorPage({
               <PlayerVisibilityCard
                 player={player}
                 checks={checks}
-                number={7 + shift}
+                number={7}
               />
               <RemoveToTrashCard
                 clientId={player.id}

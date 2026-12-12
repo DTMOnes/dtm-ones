@@ -80,7 +80,7 @@ export function EditPlayerForm({
 }) {
   const router = useRouter();
   const legend = player.isLegend;
-  // A Legend has one more section (3, Legend) before About.
+  // A Legend has one more section (3, Legend) before About, and no statistics.
   const shift = legend ? 1 : 0;
 
   const methods = useForm<
@@ -276,13 +276,16 @@ export function EditPlayerForm({
               disabled={isExecuting}
             />
             <div className="flex flex-col gap-4">
-              <TextareaField
-                name="strengths"
-                label="Strengths"
-                placeholder={"Scorer\nPlaymaker"}
-                description="One per line, up to 8."
-                disabled={isExecuting}
-              />
+              {/* A Legend's profile shows no Strengths. */}
+              {legend ? null : (
+                <TextareaField
+                  name="strengths"
+                  label="Strengths"
+                  placeholder={"Scorer\nPlaymaker"}
+                  description="One per line, up to 8."
+                  disabled={isExecuting}
+                />
+              )}
               <TextField
                 name="instagramHashtag"
                 label="Instagram hashtag (for NEWS)"
@@ -292,40 +295,40 @@ export function EditPlayerForm({
             </div>
           </div>
         </ProfileSection>
-        <ProfileSection
-          id="stats"
-          number={4 + shift}
-          title={legend ? "Career-best season" : "Season statistics"}
-          icon={<ChartBarIcon />}
-        >
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            <TextField
-              name="seasonStats.season"
-              label="Season"
-              placeholder="2025-26"
-              format={seasonChars}
-              disabled={isExecuting}
-            />
-            {STAT_FIELDS.map(({ key, label }) => (
+        {/* A Legend's profile shows no statistics. */}
+        {legend ? null : (
+          <ProfileSection
+            id="stats"
+            number={4}
+            title="Season statistics"
+            icon={<ChartBarIcon />}
+          >
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
               <TextField
-                key={key}
-                name={`seasonStats.${key}`}
-                label={label}
-                placeholder="0.0"
+                name="seasonStats.season"
+                label="Season"
+                placeholder="2025-26"
+                format={seasonChars}
                 disabled={isExecuting}
               />
-            ))}
-          </div>
-          {/* A Legend has no roster card. */}
-          {legend ? null : (
+              {STAT_FIELDS.map(({ key, label }) => (
+                <TextField
+                  key={key}
+                  name={`seasonStats.${key}`}
+                  label={label}
+                  placeholder="0.0"
+                  disabled={isExecuting}
+                />
+              ))}
+            </div>
             <div className="mt-5 border-t pt-4">
               <CardStatsField name="cardStats" disabled={isExecuting} />
             </div>
-          )}
-        </ProfileSection>
+          </ProfileSection>
+        )}
         <div className="bg-card ring-foreground/10 sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 px-4 py-3 ring-1 shadow-[0_8px_24px_-12px_oklch(0_0_0/0.35)]">
           <p className="text-muted-foreground mr-auto text-sm">
-            Sections 1 to {4 + shift} save together.
+            Sections 1 to 4 save together.
           </p>
           <Button
             type="button"

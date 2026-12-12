@@ -230,6 +230,22 @@ export const clearPresentationImageSchema = z.object({
   clientId: z.uuid(),
 });
 
+export const updateLegendMomentSchema = z.object({
+  clientId: z.uuid(),
+  momentId: z.uuid(),
+  caption: z.string().trim().max(2000, "Up to 2000 characters."),
+});
+
+export const removeLegendMomentSchema = z.object({
+  clientId: z.uuid(),
+  momentId: z.uuid(),
+});
+
+export const reorderLegendMomentsSchema = z.object({
+  clientId: z.uuid(),
+  momentIds: z.array(z.uuid()).max(100),
+});
+
 export const removePlayerGalleryImageSchema = z.object({
   clientId: z.uuid(),
   imageId: z.uuid(),

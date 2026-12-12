@@ -93,6 +93,8 @@ export type PublicRosterPlayer = {
     retired_year: number | null;
     /** Beside the About text. */
     about_image: string | null;
+    /** Image + caption, alternating sides, in Staff's order. */
+    moments: { id: string; image: string; caption: string }[];
   } | null;
 };
 

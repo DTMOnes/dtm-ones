@@ -90,6 +90,11 @@ function toPublicPlayer(player: RosterPlayer): PublicRosterPlayer {
           dtm_to: player.dtmTo,
           retired_year: player.retiredYear,
           about_image: player.aboutImageUrl,
+          moments: player.moments.map((moment) => ({
+            id: moment.id,
+            image: moment.imageUrl,
+            caption: moment.caption,
+          })),
         }
       : null,
   };

@@ -1,3 +1,4 @@
+import { LegendMoments } from "@/components/players/media/legend-moments";
 import { PlayerGallery } from "@/components/players/media/player-gallery";
 import { PlayerPresentationImage } from "@/components/players/media/player-presentation-image";
 import { PlayerVideoField } from "@/components/players/media/player-video-field";
@@ -36,6 +37,9 @@ export function PlayerMedia({ player }: { player: PlayerDetail }) {
           slot="about"
           url={player.aboutImageUrl}
         />
+      ) : null}
+      {player.isLegend ? (
+        <LegendMoments clientId={player.id} moments={player.moments} />
       ) : null}
       <PlayerGallery
         clientId={player.id}

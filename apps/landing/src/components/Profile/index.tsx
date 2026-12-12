@@ -108,13 +108,14 @@ export default function Profile({
   const nationality = withoutFlagEmoji(client.nationality ?? "");
   const nationalityFlagCodes = nationalityFlags(nationality);
   const prevLeagues = previousLeagues(client);
-  const stats = client.season_stats;
+  // A Legend's profile has no statistics and no Strengths.
+  const stats = legend ? null : client.season_stats;
   const statItems = stats
     ? STAT_LABELS.filter(({ key }) => stats[key] != null)
     : [];
   const aboutImage = legend?.about_image ?? null;
   const strengths =
-    client.strengths.length > 0 ? (
+    !legend && client.strengths.length > 0 ? (
       <>
         <h2 className="kicker">Strengths</h2>
         <ul className={styles.strengths}>
@@ -125,9 +126,8 @@ export default function Profile({
       </>
     ) : null;
   const hasAbout =
-    Boolean(client.bio?.trim()) ||
-    client.strengths.length > 0 ||
-    Boolean(aboutImage);
+    Boolean(client.bio?.trim()) || Boolean(strengths) || Boolean(aboutImage);
+  const moments = legend?.moments ?? [];
   const hasCareer =
     client.career.length > 0 ||
     client.awards.length > 0 ||
@@ -335,27 +335,20 @@ export default function Profile({
             </div>
           ) : null}
 
-          {/* about + strengths; a Legend's About image takes the side column alone */}
+          {/* about + strengths (Clients) or the About image (Legends) */}
           {hasAbout ? (
             <section className={styles.about}>
-              {client.bio?.trim() || (aboutImage && strengths) ? (
+              {client.bio?.trim() ? (
                 <div>
-                  {client.bio?.trim() ? (
-                    <>
-                      <h2 className="kicker">About</h2>
-                      {client.bio.split(/\n\s*\n/).map((paragraph, index) => (
-                        <p
-                          key={index}
-                          className={index === 0 ? styles.lead : styles.copy}
-                        >
-                          {paragraph.trim()}
-                        </p>
-                      ))}
-                    </>
-                  ) : null}
-                  {aboutImage && strengths ? (
-                    <div className={styles.strengthsBelow}>{strengths}</div>
-                  ) : null}
+                  <h2 className="kicker">About</h2>
+                  {client.bio.split(/\n\s*\n/).map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className={index === 0 ? styles.lead : styles.copy}
+                    >
+                      {paragraph.trim()}
+                    </p>
+                  ))}
                 </div>
               ) : null}
               {aboutImage ? (
@@ -374,12 +367,47 @@ export default function Profile({
             </section>
           ) : null}
 
+          {/* a Legend's Moments: image and text, the image right then left */}
+          {moments.length > 0 ? (
+            <section className={styles.section}>
+              <h2 className="kicker">Moments</h2>
+              <ol className={styles.moments}>
+                {moments.map((moment, index) => (
+                  <li key={moment.id} className={styles.moment}>
+                    {moment.caption.trim() ? (
+                      <div>
+                        {moment.caption
+                          .split(/\n\s*\n/)
+                          .map((paragraph, line) => (
+                            <p
+                              key={line}
+                              className={line === 0 ? styles.lead : styles.copy}
+                            >
+                              {paragraph.trim()}
+                            </p>
+                          ))}
+                      </div>
+                    ) : null}
+                    <div className={styles.momentImage}>
+                      <ProfilePhoto
+                        src={moment.image}
+                        name={client.full_name}
+                        sizes="(max-width: 1000px) 100vw, 560px"
+                        priority={false}
+                        label={`Open Moment ${index + 1} photo of ${client.full_name}`}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
           {/* season statistics */}
           {stats && statItems.length > 0 ? (
             <section className={styles.section}>
               <h2 className={`kicker ${styles.centerKicker}`}>
-                {stats.season} ·{" "}
-                {legend ? "Career-best season" : "Season statistics"}
+                {stats.season} · Season statistics
               </h2>
               <dl className={styles.statGrid}>
                 {statItems.map(({ key, label, percent }, index) => (
