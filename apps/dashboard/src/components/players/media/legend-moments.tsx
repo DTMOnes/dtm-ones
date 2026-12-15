@@ -30,6 +30,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { FieldDescription } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { LegendMoment } from "@/types/player";
@@ -37,6 +38,7 @@ import {
   PLAYER_IMAGE_CONTENT_TYPES,
   isAllowedPlayerImage,
 } from "@/utils/player-blob-path";
+import { joinMomentCaption, splitMomentCaption } from "@/utils/moment-caption";
 
 import {
   ArrowDownIcon,
@@ -55,7 +57,7 @@ function showError({
   if (error.serverError) toast.error(error.serverError.message);
 }
 
-/** A Legend's Moments: image + caption, alternating sides on the profile. */
+/** A Legend's Moments: image, title and description; a row each on the profile. */
 export function LegendMoments({
   clientId,
   moments,
@@ -137,8 +139,9 @@ export function LegendMoments({
       <CardHeader>
         <CardTitle>Moments</CardTitle>
         <CardDescription>
-          An image with its text, as many as you like. On the profile they
-          alternate: image on the right, then on the left, and so on.
+          An image with a title and a description, as many as you like. On the
+          profile each one is a row with its title that opens to the image and
+          the description.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -223,8 +226,13 @@ function MomentRow({
   onDown?: () => void;
 }) {
   const router = useRouter();
-  const [caption, setCaption] = useState(moment.caption);
-  const dirty = caption.trim() !== moment.caption;
+  const saved = splitMomentCaption(moment.caption);
+  const [title, setTitle] = useState(saved.title);
+  const [description, setDescription] = useState(saved.description);
+  const dirty =
+    joinMomentCaption(title, description) !==
+    joinMomentCaption(saved.title, saved.description);
+  const needsTitle = !title.trim() && Boolean(description.trim());
 
   const save = useAction(updateLegendMomentAction, {
     onSuccess: () => {
@@ -257,25 +265,40 @@ function MomentRow({
         </span>
       </div>
       <div className="flex flex-col gap-3">
+        <Input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="Title"
+          maxLength={120}
+          disabled={busy}
+          aria-label={`Title of Moment ${number}`}
+          aria-invalid={needsTitle || undefined}
+        />
         <Textarea
-          value={caption}
-          onChange={(event) => setCaption(event.target.value)}
-          placeholder={"Title\n\nWhat happened in this picture."}
-          rows={5}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="What happened in this picture."
+          rows={4}
           maxLength={2000}
           disabled={busy}
-          aria-label={`Text of Moment ${number}`}
+          aria-label={`Description of Moment ${number}`}
         />
+        {needsTitle ? (
+          <p className="text-destructive text-sm">
+            Write a title for this description.
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             size="sm"
-            disabled={busy || !dirty}
+            disabled={busy || !dirty || needsTitle}
             onClick={() => {
               void save.executeAsync({
                 clientId,
                 momentId: moment.id,
-                caption,
+                title,
+                description,
               });
             }}
           >
