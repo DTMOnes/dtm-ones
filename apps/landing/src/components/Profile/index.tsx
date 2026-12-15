@@ -367,38 +367,75 @@ export default function Profile({
             </section>
           ) : null}
 
-          {/* a Legend's Moments: image and text, the image right then left */}
+          {/* a Legend's Moments: a row each (thumbnail, title) that opens to the photo and its text */}
           {moments.length > 0 ? (
             <section className={styles.section}>
               <h2 className="kicker">Moments</h2>
               <ol className={styles.moments}>
-                {moments.map((moment, index) => (
-                  <li key={moment.id} className={styles.moment}>
-                    {moment.caption.trim() ? (
-                      <div>
-                        {moment.caption
-                          .split(/\n\s*\n/)
-                          .map((paragraph, line) => (
-                            <p
-                              key={line}
-                              className={line === 0 ? styles.lead : styles.copy}
-                            >
-                              {paragraph.trim()}
-                            </p>
-                          ))}
-                      </div>
-                    ) : null}
-                    <div className={styles.momentImage}>
-                      <ProfilePhoto
-                        src={moment.image}
-                        name={client.full_name}
-                        sizes="(max-width: 1000px) 100vw, 560px"
-                        priority={false}
-                        label={`Open Moment ${index + 1} photo of ${client.full_name}`}
-                      />
-                    </div>
-                  </li>
-                ))}
+                {moments.map((moment, index) => {
+                  const [title, ...rest] = moment.caption
+                    .split(/\n\s*\n/)
+                    .map((paragraph) => paragraph.trim())
+                    .filter(Boolean);
+                  return (
+                    <li key={moment.id}>
+                      {/* One `name` for every Moment: opening one closes the one that was open. */}
+                      <details
+                        className={styles.fold}
+                        name="moments"
+                        open={index === 0}
+                      >
+                        <summary className={styles.foldRow}>
+                          <span className={styles.foldThumb}>
+                            <Image
+                              src={moment.image}
+                              alt=""
+                              fill
+                              sizes="56px"
+                            />
+                          </span>
+                          <span className={styles.foldTitle}>
+                            {title ?? `Moment ${index + 1}`}
+                          </span>
+                          <svg
+                            className={styles.foldChevron}
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden
+                          >
+                            <path d="m6 9 6 6 6-6" />
+                          </svg>
+                        </summary>
+                        <div className={styles.moment}>
+                          <div className={styles.momentImage}>
+                            <ProfilePhoto
+                              src={moment.image}
+                              name={client.full_name}
+                              sizes="(max-width: 1000px) 100vw, 560px"
+                              priority={false}
+                              label={`Open Moment ${index + 1} photo of ${client.full_name}`}
+                            />
+                          </div>
+                          {rest.length > 0 ? (
+                            <div>
+                              {rest.map((paragraph, line) => (
+                                <p key={line} className={styles.copy}>
+                                  {paragraph}
+                                </p>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+                      </details>
+                    </li>
+                  );
+                })}
               </ol>
             </section>
           ) : null}
