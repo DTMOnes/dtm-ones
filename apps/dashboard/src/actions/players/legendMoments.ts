@@ -17,6 +17,7 @@ import {
   reorderLegendMoments,
   updateLegendMomentCaption,
 } from "@/utils/legend-moments";
+import { joinMomentCaption } from "@/utils/moment-caption";
 
 export const addLegendMomentAction = staffActionClient
   .metadata({ actionName: "addLegendMoment" })
@@ -40,7 +41,7 @@ export const updateLegendMomentAction = staffActionClient
       db,
       parsedInput.clientId,
       parsedInput.momentId,
-      parsedInput.caption,
+      joinMomentCaption(parsedInput.title, parsedInput.description),
     );
     revalidatePath(`/legends/${parsedInput.clientId}`);
     return { ok: true as const };

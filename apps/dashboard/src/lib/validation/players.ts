@@ -230,11 +230,17 @@ export const clearPresentationImageSchema = z.object({
   clientId: z.uuid(),
 });
 
-export const updateLegendMomentSchema = z.object({
-  clientId: z.uuid(),
-  momentId: z.uuid(),
-  caption: z.string().trim().max(2000, "Up to 2000 characters."),
-});
+export const updateLegendMomentSchema = z
+  .object({
+    clientId: z.uuid(),
+    momentId: z.uuid(),
+    title: z.string().trim().max(120, "Up to 120 characters."),
+    description: z.string().trim().max(2000, "Up to 2000 characters."),
+  })
+  .refine((moment) => moment.title || !moment.description, {
+    message: "Write a title for this text.",
+    path: ["title"],
+  });
 
 export const removeLegendMomentSchema = z.object({
   clientId: z.uuid(),
