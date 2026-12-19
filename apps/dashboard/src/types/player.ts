@@ -32,6 +32,8 @@ export type Player = {
   instagramHashtag: string | null;
   /** Shows in the landing's DTM Argentina tab instead of Worldwide. */
   dtmArgentina: boolean;
+  /** Shows in the landing's DTMones Fem tab (women) instead of Worldwide. */
+  dtmFem: boolean;
   /** The roster card's stats, in order; empty = the default four. */
   cardStats: string[];
   /** On the landing's Legends page instead of the roster. */

@@ -5,6 +5,7 @@ export const ROSTER_PAGE_SIZE = 24;
 export const ROSTER_TAB_LABELS: Record<RosterTab, string> = {
   worldwide: "Worldwide",
   argentina: "DTMones Argentina",
+  fem: "DTMones Fem",
   coaches: "Coaches",
 };
 /** Session cookie set once the visitor enters the Players password; opening Home clears it (components/Roster/LockOnVisit). */

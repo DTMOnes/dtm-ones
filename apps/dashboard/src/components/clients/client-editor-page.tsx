@@ -23,6 +23,7 @@ import { coachCompletenessGaps, getCoach } from "@/utils/coaches";
 import { clientDisplayName } from "@/utils/clients";
 import { listNationalTeams } from "@/utils/national-teams";
 import { getPlayer, playerCompletenessChecks } from "@/utils/players";
+import { eurobasketOptional, rosterTabChip } from "@/utils/roster-tab";
 
 /**
  * The Client editor (Info and Media tabs). A Legend is a Player with its own section
@@ -90,7 +91,7 @@ export async function ClientEditorPage({
           name={clientDisplayName("player", player.name)}
           kind={legend ? "Legend" : "Player"}
           isPublic={isPublic}
-          dtmArgentina={!legend && player.dtmArgentina}
+          rosterTab={legend ? null : rosterTabChip(player)}
           missing={checks.filter((check) => !check.met).length}
           progress={{
             done: checks.filter((check) => check.met).length,
@@ -121,7 +122,7 @@ export async function ClientEditorPage({
                       done:
                         Boolean(player.categoryId) &&
                         (legend ||
-                          player.dtmArgentina ||
+                          eurobasketOptional(player) ||
                           filled(player.eurobasketLink)),
                     },
                     ...(legend

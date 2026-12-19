@@ -34,6 +34,7 @@ import {
   type ClientKind,
 } from "@/utils/clients";
 import { personInitials, visibilityLabel } from "@/utils/list-row";
+import { PLAYER_ROSTER_TABS, rosterTabChip } from "@/utils/roster-tab";
 
 export default async function Page({
   searchParams,
@@ -56,8 +57,9 @@ export default async function Page({
     sp.visibility === "public" || sp.visibility === "private"
       ? sp.visibility
       : undefined;
-  const rosterTab =
-    sp.tab === "worldwide" || sp.tab === "argentina" ? sp.tab : undefined;
+  const rosterTab = PLAYER_ROSTER_TABS.find(
+    (tab) => tab.value === sp.tab,
+  )?.value;
   const grid = sp.view === "grid";
 
   const categories = await db.query.categories.findMany({
@@ -94,6 +96,12 @@ export default async function Page({
     {
       label: "DTM Argentina",
       value: all.filter((c) => c.dtmArgentina).length,
+      tab: true,
+    },
+    {
+      label: "DTM Fem",
+      value: all.filter((c) => c.dtmFem).length,
+      tab: true,
     },
   ];
 
@@ -105,14 +113,14 @@ export default async function Page({
           description="Players and Coaches the agency represents."
           actions={<CreateClientDialog />}
         />
-        <dl className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {totals.map((total, i) => (
             <div
               key={total.label}
               className={
                 i === 0
                   ? "bg-card ring-foreground/10 border-primary border-l-3 px-3 py-2 ring-1"
-                  : total.label === "DTM Argentina"
+                  : "tab" in total
                     ? "bg-secondary ring-primary/40 px-3 py-2 ring-1"
                     : "bg-card ring-foreground/10 px-3 py-2 ring-1"
               }
@@ -164,10 +172,7 @@ export default async function Page({
               param="tab"
               label="Roster tab"
               allLabel="All"
-              options={[
-                { value: "worldwide", label: "Worldwide" },
-                { value: "argentina", label: "DTM Argentina" },
-              ]}
+              options={PLAYER_ROSTER_TABS}
             />
             <ParamFilter
               param="sort"
@@ -219,9 +224,9 @@ export default async function Page({
                     >
                       {visibilityLabel(client.visibility)}
                     </span>
-                    {client.dtmArgentina ? (
+                    {rosterTabChip(client) ? (
                       <span className="bg-secondary text-primary ring-primary/40 ring-1 absolute top-1.5 right-1.5 px-1.5 py-px text-[11px] font-medium">
-                        DTM Argentina
+                        {rosterTabChip(client)}
                       </span>
                     ) : null}
                   </div>
@@ -276,9 +281,9 @@ export default async function Page({
                   ) : null}
                 </ItemContent>
                 <ItemActions>
-                  {client.dtmArgentina ? (
+                  {rosterTabChip(client) ? (
                     <span className="bg-secondary text-primary ring-primary/40 ring-1 px-1.5 py-px text-[11px] font-medium">
-                      DTM Argentina
+                      {rosterTabChip(client)}
                     </span>
                   ) : null}
                   <ListRowMeta>{kindLabel(client.kind)}</ListRowMeta>

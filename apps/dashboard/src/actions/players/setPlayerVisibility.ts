@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { staffActionClient } from "@/lib/safe-action";
 import {
-  setPlayerDtmArgentinaSchema,
+  setPlayerRosterTabSchema,
   setPlayerVisibilitySchema,
 } from "@/lib/validation/players";
-import { setPlayerDtmArgentina, setPlayerVisibility } from "@/utils/players";
+import { setPlayerRosterTab, setPlayerVisibility } from "@/utils/players";
 
 export const setPlayerVisibilityAction = staffActionClient
   .metadata({ actionName: "setPlayerVisibility" })
@@ -27,11 +27,11 @@ export const setPlayerVisibilityAction = staffActionClient
     return { ok: true as const, player };
   });
 
-export const setPlayerDtmArgentinaAction = staffActionClient
-  .metadata({ actionName: "setPlayerDtmArgentina" })
-  .inputSchema(setPlayerDtmArgentinaSchema)
+export const setPlayerRosterTabAction = staffActionClient
+  .metadata({ actionName: "setPlayerRosterTab" })
+  .inputSchema(setPlayerRosterTabSchema)
   .action(async ({ parsedInput }) => {
-    await setPlayerDtmArgentina(db, parsedInput.id, parsedInput.dtmArgentina);
+    await setPlayerRosterTab(db, parsedInput.id, parsedInput.rosterTab);
 
     revalidatePath("/clients");
     revalidatePath("/legends");

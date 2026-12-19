@@ -17,6 +17,7 @@ import {
   getPlayer,
   removePlayerGalleryImage,
   removePlayerVideo,
+  setPlayerRosterTab,
   setPlayerVisibility,
   updatePlayer,
 } from "./players";
@@ -428,4 +429,45 @@ test("add gallery image for a missing Player deletes the new Blob", async () => 
   );
 
   assert.deepEqual(blobs.deleted, [pathname]);
+});
+
+test("a Player is in one Roster tab: Worldwide, DTM Argentina or DTM Fem", async () => {
+  const player = await completePlayer();
+
+  await setPlayerRosterTab(db, player.id, "argentina");
+  let saved = await getPlayer(db, player.id);
+  assert.equal(saved?.dtmArgentina, true);
+  assert.equal(saved?.dtmFem, false);
+
+  await setPlayerRosterTab(db, player.id, "fem");
+  saved = await getPlayer(db, player.id);
+  assert.equal(saved?.dtmArgentina, false);
+  assert.equal(saved?.dtmFem, true);
+
+  await setPlayerRosterTab(db, player.id, "worldwide");
+  saved = await getPlayer(db, player.id);
+  assert.equal(saved?.dtmArgentina, false);
+  assert.equal(saved?.dtmFem, false);
+});
+
+test("the database refuses a Player in both DTM Argentina and DTM Fem", async () => {
+  const player = await completePlayer();
+  await assert.rejects(
+    db.execute(
+      sql`update clients set dtm_argentina = true, dtm_fem = true where id = ${player.id}`,
+    ),
+  );
+});
+
+test("a public DTM Fem Player without a Eurobasket link can't move to Worldwide", async () => {
+  const player = await completePlayer();
+  await setPlayerRosterTab(db, player.id, "fem");
+  await updatePlayer(db, player.id, { eurobasketLink: null });
+  await setPlayerVisibility(db, player.id, "public");
+
+  await assert.rejects(
+    setPlayerRosterTab(db, player.id, "worldwide"),
+    ConflictError,
+  );
+  assert.equal((await getPlayer(db, player.id))?.dtmFem, true);
 });

@@ -98,6 +98,8 @@ export const clients = pgTable(
     slug: text("slug").unique("clients_slug_key"),
     /** Players only: shows in the landing's DTM Argentina tab instead of Worldwide. */
     dtmArgentina: boolean("dtm_argentina").notNull().default(false),
+    /** Players only: shows in the landing's DTMones Fem tab (women) instead of Worldwide. */
+    dtmFem: boolean("dtm_fem").notNull().default(false),
     /** The roster card's season stats, in order (dashboard keys: ppg, fgPct...); empty = default four. */
     cardStats: text("card_stats")
       .array()
@@ -134,6 +136,14 @@ export const clients = pgTable(
     check(
       "clients_dtm_argentina_players_only",
       sql`${table.kind} = 'player' OR NOT ${table.dtmArgentina}`,
+    ),
+    check(
+      "clients_dtm_fem_players_only",
+      sql`${table.kind} = 'player' OR NOT ${table.dtmFem}`,
+    ),
+    check(
+      "clients_one_roster_tab",
+      sql`NOT (${table.dtmArgentina} AND ${table.dtmFem})`,
     ),
     check(
       "clients_legend_players_only",
@@ -311,6 +321,7 @@ export const roster = pgView("roster").as((qb) =>
       legendHighlight: clients.legendHighlight,
       legendOrder: clients.legendOrder,
       aboutImageUrl: clients.aboutImageUrl,
+      dtmFem: clients.dtmFem,
     })
     .from(clients)
     .leftJoin(categories, eq(clients.categoryId, categories.id))
