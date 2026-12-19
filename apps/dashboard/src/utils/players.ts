@@ -7,6 +7,7 @@ import { assignClientSlug } from "./clients";
 import { getCoach, isCoachComplete } from "./coaches";
 import { ConflictError, NotFoundError } from "./errors";
 import { isClientBlobPathname, type ClientBlobKind } from "./player-blob-path";
+import { eurobasketOptional, type PlayerRosterTab } from "./roster-tab";
 
 export type DeleteBlobs = (keys: string[]) => Promise<void>;
 
@@ -53,8 +54,9 @@ type PlayerCompletenessInput = {
   categoryId: string | null;
   presentationImageUrl: string | null;
   eurobasketLink: string | null;
-  /** DTM Argentina Players may go without a Eurobasket link. */
+  /** DTM Argentina and DTM Fem Players may go without a Eurobasket link. */
   dtmArgentina?: boolean;
+  dtmFem?: boolean;
   /** Legends need their years with DTM, not a Eurobasket link or a video. */
   isLegend?: boolean;
   dtmFrom?: number | null;
@@ -92,7 +94,7 @@ export function playerCompletenessChecks(
       label: "Presentation image",
       met: Boolean(player.presentationImageUrl),
     },
-    ...(player.dtmArgentina
+    ...(eurobasketOptional(player)
       ? []
       : [
           {
@@ -155,6 +157,7 @@ export async function getPlayer(
       seasonStats: true,
       instagramHashtag: true,
       dtmArgentina: true,
+      dtmFem: true,
       cardStats: true,
       isLegend: true,
       dtmFrom: true,
@@ -292,6 +295,7 @@ export async function updatePlayer(
         ? existing.eurobasketLink
         : patch.eurobasketLink,
     dtmArgentina: existing.dtmArgentina,
+    dtmFem: existing.dtmFem,
     isLegend: existing.isLegend,
     dtmFrom: patch.dtmFrom === undefined ? existing.dtmFrom : patch.dtmFrom,
     dtmTo: patch.dtmTo === undefined ? existing.dtmTo : patch.dtmTo,
@@ -359,17 +363,21 @@ export async function updatePlayer(
   return player;
 }
 
-/** The landing tab: DTM Argentina (only there) or Worldwide. */
-export async function setPlayerDtmArgentina(
+/** The landing tab: Worldwide, DTM Argentina or DTM Fem (only there). */
+export async function setPlayerRosterTab(
   db: Database,
   id: string,
-  dtmArgentina: boolean,
+  rosterTab: PlayerRosterTab,
 ): Promise<void> {
-  // Worldwide needs the Eurobasket link, so a public Player can't leave DTM Argentina without it.
+  const tabs = {
+    dtmArgentina: rosterTab === "argentina",
+    dtmFem: rosterTab === "fem",
+  };
+  // Worldwide needs the Eurobasket link, so a public Player can't move there without it.
   const existing = await getPlayer(db, id);
   if (
     existing?.visibility === "public" &&
-    !isPlayerComplete({ ...existing, dtmArgentina })
+    !isPlayerComplete({ ...existing, ...tabs })
   ) {
     throw new ConflictError(
       "Add the Eurobasket link before moving this public Player to Worldwide.",
@@ -378,7 +386,7 @@ export async function setPlayerDtmArgentina(
 
   const [row] = await db
     .update(schema.clients)
-    .set({ dtmArgentina, updatedAt: new Date() })
+    .set({ ...tabs, updatedAt: new Date() })
     .where(
       and(
         eq(schema.clients.id, id),

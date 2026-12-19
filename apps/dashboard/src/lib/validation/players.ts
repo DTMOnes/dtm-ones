@@ -189,9 +189,9 @@ export const setPlayerVisibilitySchema = z.object({
   visibility: z.enum(["public", "private"]),
 });
 
-export const setPlayerDtmArgentinaSchema = z.object({
+export const setPlayerRosterTabSchema = z.object({
   id: z.uuid(),
-  dtmArgentina: z.boolean(),
+  rosterTab: z.enum(["worldwide", "argentina", "fem"]),
 });
 
 export const addPlayerVideoSchema = z.object({

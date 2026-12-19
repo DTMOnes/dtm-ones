@@ -94,10 +94,15 @@ export type RosterCategory = {
 };
 
 /**
- * The landing's roster tabs: Players in Worldwide or DTM Argentina (Staff's pick,
- * exclusive), Coaches on their own.
+ * The landing's roster tabs: Players in Worldwide, DTM Argentina or DTM Fem
+ * (Staff's pick, one of them), Coaches on their own.
  */
-export const ROSTER_TABS = ["worldwide", "argentina", "coaches"] as const;
+export const ROSTER_TABS = [
+  "worldwide",
+  "argentina",
+  "fem",
+  "coaches",
+] as const;
 export type RosterTab = (typeof ROSTER_TABS)[number];
 
 function tabFilter(tab: RosterTab) {
@@ -106,6 +111,7 @@ function tabFilter(tab: RosterTab) {
     : and(
         eq(roster.kind, "player"),
         eq(roster.dtmArgentina, tab === "argentina"),
+        eq(roster.dtmFem, tab === "fem"),
       );
 }
 
@@ -115,7 +121,11 @@ const notLegend = eq(roster.isLegend, false);
 /** Tabs with at least one public Client, in ROSTER_TABS order. */
 export async function listPublicRosterTabs(db: Database): Promise<RosterTab[]> {
   const rows = await db
-    .selectDistinct({ kind: roster.kind, dtmArgentina: roster.dtmArgentina })
+    .selectDistinct({
+      kind: roster.kind,
+      dtmArgentina: roster.dtmArgentina,
+      dtmFem: roster.dtmFem,
+    })
     .from(roster)
     .where(notLegend);
   const tabs = new Set<RosterTab>(
@@ -124,7 +134,9 @@ export async function listPublicRosterTabs(db: Database): Promise<RosterTab[]> {
         ? "coaches"
         : row.dtmArgentina
           ? "argentina"
-          : "worldwide",
+          : row.dtmFem
+            ? "fem"
+            : "worldwide",
     ),
   );
   return ROSTER_TABS.filter((tab) => tabs.has(tab));

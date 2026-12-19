@@ -45,12 +45,13 @@ test("playerCompletenessGaps is the unmet labels", () => {
   ]);
 });
 
-test("a DTM Argentina Player needs no Eurobasket link", () => {
+test("a DTM Argentina or DTM Fem Player needs no Eurobasket link", () => {
   const noLink = { ...complete, eurobasketLink: null };
   assert.deepEqual(
     playerCompletenessGaps({ ...noLink, dtmArgentina: true }),
     [],
   );
+  assert.deepEqual(playerCompletenessGaps({ ...noLink, dtmFem: true }), []);
   assert.deepEqual(playerCompletenessGaps({ ...noLink, dtmArgentina: false }), [
     "Eurobasket link",
   ]);

@@ -30,6 +30,7 @@ import { updatePlayerSchema } from "@/lib/validation/players";
 import type { PlayerDetail } from "@/types/player";
 import { formatDateDigits, seasonChars } from "@/utils/date-input";
 import { notSavedMessage } from "@/utils/form-errors";
+import { eurobasketOptional } from "@/utils/roster-tab";
 
 const STAT_FIELDS = [
   { key: "ppg", label: "PPG" },
@@ -210,7 +211,7 @@ export function EditPlayerForm({
                 <TextField
                   name="eurobasketLink"
                   label={
-                    player.dtmArgentina
+                    eurobasketOptional(player)
                       ? "Eurobasket link (optional)"
                       : "Eurobasket link"
                   }

@@ -18,7 +18,7 @@ export function ProfileHeader({
   name,
   kind,
   isPublic,
-  dtmArgentina = false,
+  rosterTab = null,
   missing,
   progress,
   basePath,
@@ -26,8 +26,8 @@ export function ProfileHeader({
   name: string;
   kind: "Player" | "Coach" | "Legend";
   isPublic: boolean;
-  /** Players in the landing's DTM Argentina tab get a chip. */
-  dtmArgentina?: boolean;
+  /** Players outside Worldwide get a chip: "DTM Argentina", "DTM Fem". */
+  rosterTab?: string | null;
   missing: number;
   progress?: { done: number; total: number };
   /** The editor's Info tab; the readiness link opens its Visibility section from Media too. */
@@ -66,9 +66,9 @@ export function ProfileHeader({
             >
               {isPublic ? "Public" : "Private"}
             </span>
-            {dtmArgentina ? (
+            {rosterTab ? (
               <span className="bg-secondary text-primary ring-primary/40 ring-1 px-2 py-0.5">
-                DTM Argentina
+                {rosterTab}
               </span>
             ) : null}
           </div>

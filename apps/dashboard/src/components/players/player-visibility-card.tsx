@@ -13,9 +13,10 @@ import {
 } from "@phosphor-icons/react";
 
 import {
-  setPlayerDtmArgentinaAction,
+  setPlayerRosterTabAction,
   setPlayerVisibilityAction,
 } from "@/actions/players/setPlayerVisibility";
+import { PLAYER_ROSTER_TABS, playerRosterTab } from "@/utils/roster-tab";
 import { ProfileSection } from "@/components/clients/editor-layout";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -108,13 +109,12 @@ export function PlayerVisibilityCard({
     },
   });
 
-  const rosterTab = useAction(setPlayerDtmArgentinaAction, {
+  const rosterTab = useAction(setPlayerRosterTabAction, {
     onSuccess: ({ input }) => {
-      toast.success(
-        input.dtmArgentina
-          ? "Player moved to DTM Argentina."
-          : "Player moved to Worldwide.",
+      const tab = PLAYER_ROSTER_TABS.find(
+        (option) => option.value === input.rosterTab,
       );
+      toast.success(`Player moved to ${tab?.label}.`);
       router.refresh();
     },
     onError: ({ error }) => {
@@ -162,12 +162,9 @@ export function PlayerVisibilityCard({
           </legend>
           <p className="text-muted-foreground clear-left text-xs">
             Which tab of the landing&apos;s Roster shows this player. A DTM
-            Argentina player shows only there, not in Worldwide.
+            Argentina or DTM Fem player shows only there, not in Worldwide.
           </p>
-          {[
-            { value: false, label: "Worldwide" },
-            { value: true, label: "DTM Argentina" },
-          ].map((option) => (
+          {PLAYER_ROSTER_TABS.map((option) => (
             <label
               key={option.label}
               className="flex w-fit cursor-pointer items-center gap-2 text-sm"
@@ -176,12 +173,12 @@ export function PlayerVisibilityCard({
                 type="radio"
                 name={`roster-tab-${player.id}`}
                 className="accent-primary size-4 cursor-pointer"
-                checked={player.dtmArgentina === option.value}
+                checked={playerRosterTab(player) === option.value}
                 disabled={rosterTab.isExecuting}
                 onChange={() =>
                   rosterTab.execute({
                     id: player.id,
-                    dtmArgentina: option.value,
+                    rosterTab: option.value,
                   })
                 }
               />

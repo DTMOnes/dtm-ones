@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 
@@ -78,13 +78,26 @@ export default function Roster({
     navigate(params);
   };
 
+  // On phones the tab bar scrolls sideways: keep the chosen tab in view.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    tabsRef.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tab]);
+
   const activeId = categoryIds[0] ?? ALL_ID;
   const chips = [{ id: ALL_ID, name: "All" }, ...filters];
 
   return (
     <>
       {tabs.length > 0 ? (
-        <div className={styles.tabs} role="tablist" aria-label="Roster">
+        <div
+          ref={tabsRef}
+          className={styles.tabs}
+          role="tablist"
+          aria-label="Roster"
+        >
           {tabs.map((id) => (
             <button
               key={id}

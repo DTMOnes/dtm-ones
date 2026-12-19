@@ -160,6 +160,7 @@
     margin: 28px calc(var(--gutter) * -1) 0;
     padding: 0 var(--gutter);
     overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
   }
 }

@@ -16,6 +16,7 @@ import { schema, type Database } from "@dtm/database";
 
 import { clubSearchKey } from "@/utils/career-suggestions";
 import { slugify } from "@/utils/categories";
+import type { PlayerRosterTab } from "@/utils/roster-tab";
 
 export type ClientKind = "player" | "coach";
 
@@ -107,6 +108,7 @@ export type ClientListRow = ClientListItem & {
   presentationImageUrl: string | null;
   categoryName: string | null;
   dtmArgentina: boolean;
+  dtmFem: boolean;
   /**
    * What the search matched in Career: "Boca Juniors · 2024/2025", with the
    * league when that matched, or an award, "🏆 LNB Champion · 2023".
@@ -136,8 +138,8 @@ export async function listClients(
     kind?: ClientKind;
     visibility?: ClientListItem["visibility"];
     categoryId?: string;
-    /** The landing tab: Players in Worldwide or in DTM Argentina. */
-    rosterTab?: "worldwide" | "argentina";
+    /** The landing tab: Players in Worldwide, DTM Argentina or DTM Fem. */
+    rosterTab?: PlayerRosterTab;
     q?: string;
     /** By date added; newest first unless "oldest". */
     order?: "newest" | "oldest";
@@ -153,6 +155,7 @@ export async function listClients(
       visibility: true,
       presentationImageUrl: true,
       dtmArgentina: true,
+      dtmFem: true,
     },
     with: { category: { columns: { name: true } } },
     where: and(
@@ -170,6 +173,7 @@ export async function listClients(
         ? and(
             eq(schema.clients.kind, "player"),
             eq(schema.clients.dtmArgentina, options.rosterTab === "argentina"),
+            eq(schema.clients.dtmFem, options.rosterTab === "fem"),
           )
         : undefined,
       // The search finds a name, or a club, league or award in the Client's Career.
