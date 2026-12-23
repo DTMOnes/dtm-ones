@@ -32,7 +32,9 @@ export async function addLegendMoment(
   try {
     await assertLegend(db, clientId);
     if (!isClientBlobPathname("player", clientId, "moments", blob.pathname)) {
-      throw new ConflictError("Invalid image path.");
+      throw new ConflictError(
+        "This image does not belong to this Client. Reload the page and try again.",
+      );
     }
     const [{ count }] = await db
       .select({ count: sql<number>`count(*)::int` })

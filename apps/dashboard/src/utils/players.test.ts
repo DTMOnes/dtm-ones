@@ -271,7 +271,9 @@ test("commit presentation image rejects a pathname for another Player", async ()
         blobs.deleteBlobs,
       ),
     (error: unknown) =>
-      error instanceof ConflictError && error.message === "Invalid image path.",
+      error instanceof ConflictError &&
+      error.message ===
+        "This image does not belong to this Client. Reload the page and try again.",
   );
 
   assert.deepEqual(blobs.deleted, [pathname]);

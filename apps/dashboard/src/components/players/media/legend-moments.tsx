@@ -12,7 +12,16 @@ import {
   reorderLegendMomentsAction,
   updateLegendMomentAction,
 } from "@/actions/players/legendMoments";
-import { readPlayerImageType, uploadPlayerImage } from "@/lib/blob-client";
+import {
+  readPlayerImage,
+  uploadPlayerImage,
+  uploadProblem,
+} from "@/lib/blob-client";
+import {
+  SAVE_FAILED,
+  toastFailedImages,
+  type FailedImage,
+} from "./failed-images";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -78,14 +87,12 @@ export function LegendMoments({
     if (!fileList || fileList.length === 0) return;
     setUploading(true);
     let saved = 0;
-    const failed: string[] = [];
-    let wrongFormat = false;
+    const failed: FailedImage[] = [];
     try {
       for (const file of [...fileList]) {
-        const contentType = await readPlayerImageType(file);
-        if (!contentType) {
-          failed.push(file.name);
-          wrongFormat = true;
+        const image = await readPlayerImage(file);
+        if ("problem" in image) {
+          failed.push({ name: file.name, problem: image.problem });
           continue;
         }
         try {
@@ -94,7 +101,7 @@ export function LegendMoments({
             clientId,
             "moments",
             file,
-            contentType,
+            image.contentType,
           );
           const result = await add.executeAsync({
             clientId,
@@ -102,9 +109,12 @@ export function LegendMoments({
             pathname: blob.pathname,
           });
           if (result?.data?.ok) saved += 1;
-          else failed.push(file.name);
-        } catch {
-          failed.push(file.name);
+          // A server error already shows its own message.
+          else if (!result?.serverError) {
+            failed.push({ name: file.name, problem: SAVE_FAILED });
+          }
+        } catch (error) {
+          failed.push({ name: file.name, problem: uploadProblem(error) });
         }
       }
       if (saved > 0) {
@@ -115,13 +125,7 @@ export function LegendMoments({
         );
         router.refresh();
       }
-      if (failed.length > 0) {
-        toast.error(
-          failed.length === 1
-            ? `Could not add ${failed[0]}. ${wrongFormat ? "Use JPEG, PNG, or WebP of 5 MB or less." : "Try again."}`
-            : `Could not add ${failed.length} images.`,
-        );
-      }
+      toastFailedImages(failed);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";

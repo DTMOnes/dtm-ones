@@ -2,18 +2,32 @@ import { upload } from "@vercel/blob/client";
 
 import {
   clientBlobPathname,
-  playerImageType,
+  checkPlayerImage,
   type ClientBlobKind,
   type PlayerBlobSlot,
+  type PlayerImageCheck,
   type PlayerImageContentType,
 } from "@/utils/player-blob-path";
 
-/** JPEG, PNG or WebP of 5 MB or less, read from the file itself; null otherwise. */
-export async function readPlayerImageType(
-  file: File,
-): Promise<PlayerImageContentType | null> {
+/** The image's format read from the file itself, or what is wrong with it and how to fix it. */
+export async function readPlayerImage(file: File): Promise<PlayerImageCheck> {
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  return playerImageType(file.size, head);
+  return checkPlayerImage(file.size, head);
+}
+
+/** Why an upload to Vercel Blob failed, and what to do. */
+export function uploadProblem(error: unknown): string {
+  if (error instanceof TypeError) {
+    return "The connection to the server failed. Check your internet and try again.";
+  }
+  const message = error instanceof Error ? error.message : "";
+  // Our upload route said no (it answers why, but Vercel Blob only reports this).
+  if (message.includes("client token")) {
+    return "The dashboard did not accept the upload: your session may have ended. Reload the page, sign in if asked, and try again.";
+  }
+  return message
+    ? `${message.replace(/^Vercel Blob: /, "").replace(/\.$/, "")}. Try again.`
+    : "The upload failed. Try again.";
 }
 
 export async function uploadPlayerImage(

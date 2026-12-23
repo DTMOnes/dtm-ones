@@ -5,7 +5,7 @@ import {
   isClientBlobPathname,
   isPlayerBlobPathname,
   playerBlobPathname,
-  playerImageType,
+  checkPlayerImage,
   clientBlobPathname,
 } from "./player-blob-path";
 
@@ -85,17 +85,33 @@ test("a Player image's format comes from its bytes, not its name", () => {
       ),
     );
   const jpeg = bytes(0xff, 0xd8, 0xff, 0xe0);
-  assert.equal(playerImageType(1024, jpeg), "image/jpeg");
-  assert.equal(
-    playerImageType(1024, bytes(0x89, "PNG\r\n", 0x1a, "\n")),
-    "image/png",
+  assert.deepEqual(checkPlayerImage(1024, jpeg), { contentType: "image/jpeg" });
+  assert.deepEqual(checkPlayerImage(1024, bytes(0x89, "PNG\r\n", 0x1a, "\n")), {
+    contentType: "image/png",
+  });
+  assert.deepEqual(checkPlayerImage(1024, bytes("RIFF", 0, 0, 0, 0, "WEBP")), {
+    contentType: "image/webp",
+  });
+});
+
+test("a refused Player image says why and how to fix it", () => {
+  const problem = (size: number, head: string) => {
+    const check = checkPlayerImage(
+      size,
+      new Uint8Array([...head].map((c) => c.charCodeAt(0))),
+    );
+    return "problem" in check ? check.problem : null;
+  };
+  assert.match(
+    problem(7.2 * 1024 * 1024, "\xff\xd8\xff") ?? "",
+    /7\.2 MB and the limit is 5 MB\. Make it smaller/,
   );
-  assert.equal(
-    playerImageType(1024, bytes("RIFF", 0, 0, 0, 0, "WEBP")),
-    "image/webp",
+  assert.match(
+    problem(1024, "\0\0\0\x18ftypheic") ?? "",
+    /HEIC.*Export it as JPEG/,
   );
-  assert.equal(playerImageType(1024, bytes("GIF89a")), null);
-  assert.equal(playerImageType(5 * 1024 * 1024 + 1, jpeg), null);
+  assert.match(problem(1024, "GIF89a") ?? "", /GIF.*Save it as JPEG/);
+  assert.match(problem(1024, "%PDF-1.7") ?? "", /not a JPEG, PNG, or WebP/);
 });
 
 test("a Blob pathname uses the Player id, slot, and file name", () => {

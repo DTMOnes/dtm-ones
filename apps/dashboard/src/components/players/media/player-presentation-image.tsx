@@ -12,7 +12,11 @@ import {
   commitAboutImageAction,
   commitPresentationImageAction,
 } from "@/actions/players/playerImages";
-import { readPlayerImageType, uploadPlayerImage } from "@/lib/blob-client";
+import {
+  readPlayerImage,
+  uploadPlayerImage,
+  uploadProblem,
+} from "@/lib/blob-client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -101,9 +105,11 @@ export function PlayerPresentationImage({
 
     setUploading(true);
     try {
-      const contentType = await readPlayerImageType(file);
-      if (!contentType) {
-        toast.error("Use a JPEG, PNG, or WebP image of 5 MB or less.");
+      const image = await readPlayerImage(file);
+      if ("problem" in image) {
+        toast.error(`Could not use ${file.name}`, {
+          description: image.problem,
+        });
         return;
       }
       const blob = await uploadPlayerImage(
@@ -111,7 +117,7 @@ export function PlayerPresentationImage({
         clientId,
         slot,
         file,
-        contentType,
+        image.contentType,
       );
       await commit({
         clientId,
@@ -119,7 +125,9 @@ export function PlayerPresentationImage({
         pathname: blob.pathname,
       });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Upload failed.");
+      toast.error(`Could not upload ${file.name}`, {
+        description: uploadProblem(error),
+      });
     } finally {
       setUploading(false);
       if (inputRef.current) {
