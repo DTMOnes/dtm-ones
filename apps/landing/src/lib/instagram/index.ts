@@ -19,15 +19,21 @@ type MediaItem = {
 };
 
 const FIELDS = "id,caption,media_type,media_url,thumbnail_url,permalink";
-// ponytail: scans the latest 6 × 100 posts; older tagged posts drop off the feeds.
-const MAX_PAGES = 6;
+// ponytail: scans the latest 10 × 100 posts; older tagged posts drop off the feeds.
+const MAX_PAGES = 10;
 /** Instagram data is cached for an hour: fresh enough, far below the API rate limit. */
 const REVALIDATE_SECONDS = 3600;
 
 function toPost(item: MediaItem): InstagramPost | null {
-  const image = item.media_type === "VIDEO" ? item.thumbnail_url : item.media_url;
+  const image =
+    item.media_type === "VIDEO" ? item.thumbnail_url : item.media_url;
   return image
-    ? { id: item.id, image, permalink: item.permalink, caption: item.caption ?? "" }
+    ? {
+        id: item.id,
+        image,
+        permalink: item.permalink,
+        caption: item.caption ?? "",
+      }
     : null;
 }
 
@@ -40,7 +46,10 @@ async function accessToken(): Promise<string | undefined> {
     const stored = await getInstagramToken(db);
     if (stored) return stored.accessToken;
   } catch (error) {
-    console.error({ source: "instagram-token", message: (error as Error).message });
+    console.error({
+      source: "instagram-token",
+      message: (error as Error).message,
+    });
   }
   return env.INSTAGRAM_ACCESS_TOKEN;
 }
@@ -63,7 +72,9 @@ export async function listAgencyPosts(): Promise<InstagramPost[]> {
         next: { revalidate: REVALIDATE_SECONDS, tags: ["instagram"] },
       });
       if (!response.ok) {
-        throw new Error(`Instagram API ${response.status}: ${await response.text()}`);
+        throw new Error(
+          `Instagram API ${response.status}: ${await response.text()}`,
+        );
       }
       const body = (await response.json()) as {
         data: MediaItem[];
