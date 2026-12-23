@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { isAllowedPlayerImage, isClientBlobPathname, isPlayerBlobPathname, playerBlobPathname, clientBlobPathname } from "./player-blob-path";
+import {
+  isClientBlobPathname,
+  isPlayerBlobPathname,
+  playerBlobPathname,
+  playerImageType,
+  clientBlobPathname,
+} from "./player-blob-path";
 
 const playerId = "00000000-0000-4000-8000-000000000001";
 const otherId = "00000000-0000-4000-8000-000000000002";
@@ -69,27 +75,27 @@ test("a pathname without a file is rejected", () => {
   );
 });
 
-test("a Player image file must be JPEG, PNG, or WebP of 5 MB or less", () => {
+test("a Player image's format comes from its bytes, not its name", () => {
+  const bytes = (...values: (number | string)[]) =>
+    new Uint8Array(
+      values.flatMap((value) =>
+        typeof value === "string"
+          ? [...value].map((c) => c.charCodeAt(0))
+          : [value],
+      ),
+    );
+  const jpeg = bytes(0xff, 0xd8, 0xff, 0xe0);
+  assert.equal(playerImageType(1024, jpeg), "image/jpeg");
   assert.equal(
-    isAllowedPlayerImage({ size: 1024, type: "image/jpeg" }),
-    true,
+    playerImageType(1024, bytes(0x89, "PNG\r\n", 0x1a, "\n")),
+    "image/png",
   );
   assert.equal(
-    isAllowedPlayerImage({ size: 1024, type: "image/png" }),
-    true,
+    playerImageType(1024, bytes("RIFF", 0, 0, 0, 0, "WEBP")),
+    "image/webp",
   );
-  assert.equal(
-    isAllowedPlayerImage({ size: 1024, type: "image/webp" }),
-    true,
-  );
-  assert.equal(
-    isAllowedPlayerImage({ size: 1024, type: "image/gif" }),
-    false,
-  );
-  assert.equal(
-    isAllowedPlayerImage({ size: 5 * 1024 * 1024 + 1, type: "image/jpeg" }),
-    false,
-  );
+  assert.equal(playerImageType(1024, bytes("GIF89a")), null);
+  assert.equal(playerImageType(5 * 1024 * 1024 + 1, jpeg), null);
 });
 
 test("a Blob pathname uses the Player id, slot, and file name", () => {
@@ -101,6 +107,14 @@ test("a Blob pathname uses the Player id, slot, and file name", () => {
     playerBlobPathname(playerId, "gallery", "C:\\photos\\shot 1.png"),
     `players/${playerId}/gallery/shot-1.png`,
   );
+  // Two dots in a row would fail the upload route's ".." check.
+  const path = playerBlobPathname(
+    playerId,
+    "gallery",
+    "nombre 23.12.2026..jpeg",
+  );
+  assert.equal(path, `players/${playerId}/gallery/nombre-23.12.2026.jpeg`);
+  assert.equal(isPlayerBlobPathname(playerId, "gallery", path), true);
 });
 
 test("a presentation pathname is bound to that Coach", () => {

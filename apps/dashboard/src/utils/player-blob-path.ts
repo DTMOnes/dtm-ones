@@ -18,14 +18,27 @@ export const PLAYER_IMAGE_CONTENT_TYPES = [
 
 export const PLAYER_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
-export function isAllowedPlayerImage(file: {
-  size: number;
-  type: string;
-}): boolean {
-  return (
-    file.size <= PLAYER_IMAGE_MAX_BYTES &&
-    (PLAYER_IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)
-  );
+export type PlayerImageContentType =
+  (typeof PLAYER_IMAGE_CONTENT_TYPES)[number];
+
+/**
+ * A Player image's format from its first bytes, or null when it is not JPEG, PNG or WebP
+ * of 5 MB or less. Not from the browser's file type: that comes from the file name, and
+ * some names (e.g. from a Mac) leave it out.
+ */
+export function playerImageType(
+  size: number,
+  head: Uint8Array,
+): PlayerImageContentType | null {
+  if (size > PLAYER_IMAGE_MAX_BYTES) return null;
+  const text = (from: number, to: number) =>
+    String.fromCharCode(...head.subarray(from, to));
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (text(0, 8) === "\x89PNG\r\n\x1a\n") return "image/png";
+  if (text(0, 4) === "RIFF" && text(8, 12) === "WEBP") return "image/webp";
+  return null;
 }
 
 export function clientBlobPrefix(
@@ -46,7 +59,8 @@ export function clientBlobPathname(
     fileName
       .split(/[/\\]/)
       .pop()
-      ?.replace(/[^\w.\-]+/g, "-") || "image";
+      ?.replace(/[^\w.\-]+/g, "-")
+      .replace(/\.{2,}/g, ".") || "image";
   return `${clientBlobPrefix(kind, clientId, slot)}${base}`;
 }
 

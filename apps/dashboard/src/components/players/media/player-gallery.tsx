@@ -10,7 +10,7 @@ import {
   addPlayerGalleryImageAction,
   removePlayerGalleryImageAction,
 } from "@/actions/players/playerImages";
-import { uploadPlayerImage } from "@/lib/blob-client";
+import { readPlayerImageType, uploadPlayerImage } from "@/lib/blob-client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,7 +32,6 @@ import { Spinner } from "@/components/ui/spinner";
 import type { PlayerGalleryImage } from "@/types/player";
 import {
   PLAYER_IMAGE_CONTENT_TYPES,
-  isAllowedPlayerImage,
   type ClientBlobKind,
 } from "@/utils/player-blob-path";
 
@@ -87,16 +86,25 @@ export function PlayerGallery({
     setUploading(true);
     let saved = 0;
     const failed: string[] = [];
+    let wrongFormat = false;
 
     try {
       for (const file of files) {
-        if (!isAllowedPlayerImage(file)) {
+        const contentType = await readPlayerImageType(file);
+        if (!contentType) {
           failed.push(file.name);
+          wrongFormat = true;
           continue;
         }
 
         try {
-          const blob = await uploadPlayerImage(kind, clientId, "gallery", file);
+          const blob = await uploadPlayerImage(
+            kind,
+            clientId,
+            "gallery",
+            file,
+            contentType,
+          );
           const result = await addImage({
             clientId,
             url: blob.url,
@@ -123,7 +131,7 @@ export function PlayerGallery({
       if (failed.length > 0) {
         toast.error(
           failed.length === 1
-            ? `Could not add ${failed[0]}. Use JPEG, PNG, or WebP of 5 MB or less.`
+            ? `Could not add ${failed[0]}. ${wrongFormat ? "Use JPEG, PNG, or WebP of 5 MB or less." : "Try again."}`
             : `Could not add ${failed.length} images.`,
         );
       }

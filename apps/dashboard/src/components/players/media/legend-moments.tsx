@@ -12,7 +12,7 @@ import {
   reorderLegendMomentsAction,
   updateLegendMomentAction,
 } from "@/actions/players/legendMoments";
-import { uploadPlayerImage } from "@/lib/blob-client";
+import { readPlayerImageType, uploadPlayerImage } from "@/lib/blob-client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -34,10 +34,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { LegendMoment } from "@/types/player";
-import {
-  PLAYER_IMAGE_CONTENT_TYPES,
-  isAllowedPlayerImage,
-} from "@/utils/player-blob-path";
+import { PLAYER_IMAGE_CONTENT_TYPES } from "@/utils/player-blob-path";
 import { joinMomentCaption, splitMomentCaption } from "@/utils/moment-caption";
 
 import {
@@ -82,10 +79,13 @@ export function LegendMoments({
     setUploading(true);
     let saved = 0;
     const failed: string[] = [];
+    let wrongFormat = false;
     try {
       for (const file of [...fileList]) {
-        if (!isAllowedPlayerImage(file)) {
+        const contentType = await readPlayerImageType(file);
+        if (!contentType) {
           failed.push(file.name);
+          wrongFormat = true;
           continue;
         }
         try {
@@ -94,6 +94,7 @@ export function LegendMoments({
             clientId,
             "moments",
             file,
+            contentType,
           );
           const result = await add.executeAsync({
             clientId,
@@ -117,7 +118,7 @@ export function LegendMoments({
       if (failed.length > 0) {
         toast.error(
           failed.length === 1
-            ? `Could not add ${failed[0]}. Use JPEG, PNG, or WebP of 5 MB or less.`
+            ? `Could not add ${failed[0]}. ${wrongFormat ? "Use JPEG, PNG, or WebP of 5 MB or less." : "Try again."}`
             : `Could not add ${failed.length} images.`,
         );
       }

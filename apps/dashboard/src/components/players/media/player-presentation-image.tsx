@@ -12,7 +12,7 @@ import {
   commitAboutImageAction,
   commitPresentationImageAction,
 } from "@/actions/players/playerImages";
-import { uploadPlayerImage } from "@/lib/blob-client";
+import { readPlayerImageType, uploadPlayerImage } from "@/lib/blob-client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,7 +33,6 @@ import { FieldDescription } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import {
   PLAYER_IMAGE_CONTENT_TYPES,
-  isAllowedPlayerImage,
   type ClientBlobKind,
 } from "@/utils/player-blob-path";
 
@@ -100,14 +99,20 @@ export function PlayerPresentationImage({
       return;
     }
 
-    if (!isAllowedPlayerImage(file)) {
-      toast.error("Use a JPEG, PNG, or WebP image of 5 MB or less.");
-      return;
-    }
-
     setUploading(true);
     try {
-      const blob = await uploadPlayerImage(kind, clientId, slot, file);
+      const contentType = await readPlayerImageType(file);
+      if (!contentType) {
+        toast.error("Use a JPEG, PNG, or WebP image of 5 MB or less.");
+        return;
+      }
+      const blob = await uploadPlayerImage(
+        kind,
+        clientId,
+        slot,
+        file,
+        contentType,
+      );
       await commit({
         clientId,
         url: blob.url,
