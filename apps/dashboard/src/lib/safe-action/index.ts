@@ -3,18 +3,15 @@ import "server-only";
 import { betterAuth } from "@next-safe-action/adapter-better-auth";
 import { APIError } from "better-auth/api";
 import { forbidden, unauthorized } from "next/navigation";
-import {
-  createSafeActionClient,
-  DEFAULT_SERVER_ERROR_MESSAGE,
-} from "next-safe-action";
+import { createSafeActionClient } from "next-safe-action";
 import z from "zod";
 
 import { auth } from "@/lib/auth";
-import {
-  AppError,
-  ForbiddenError,
-  UnauthorizedError,
-} from "@/utils/errors";
+import { AppError, ForbiddenError, UnauthorizedError } from "@/utils/errors";
+
+/** Shown for errors we did not expect: their details stay in the server log. */
+const UNEXPECTED_ERROR =
+  "The server hit an unexpected error. Try again; if it keeps failing, tell the developer.";
 
 function logActionError(
   actionName: string,
@@ -55,7 +52,13 @@ export const actionClient = createSafeActionClient({
         forbidden();
       }
 
-      return { code: e.code, message: e.message };
+      return {
+        code: e.code,
+        message:
+          e.code === "NOT_FOUND"
+            ? `${e.message}. It may have been deleted: reload the page.`
+            : e.message,
+      };
     }
 
     if (e instanceof APIError) {
@@ -72,14 +75,14 @@ export const actionClient = createSafeActionClient({
 
       return {
         code: "INTERNAL",
-        message: DEFAULT_SERVER_ERROR_MESSAGE,
+        message: UNEXPECTED_ERROR,
       };
     }
 
     logActionError(actionName, e, { code: "INTERNAL" });
     return {
       code: "INTERNAL",
-      message: DEFAULT_SERVER_ERROR_MESSAGE,
+      message: UNEXPECTED_ERROR,
     };
   },
 });

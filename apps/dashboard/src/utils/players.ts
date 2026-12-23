@@ -586,7 +586,9 @@ export async function commitPresentationImage(
   const kind = imageBlobKind(clientId, "presentation", blob.pathname);
   if (!kind) {
     await deleteBlobs([blob.pathname]);
-    throw new ConflictError("Invalid image path.");
+    throw new ConflictError(
+      "This image does not belong to this Client. Reload the page and try again.",
+    );
   }
 
   const existing = await db.query.clients.findFirst({
@@ -736,7 +738,9 @@ export async function addPlayerGalleryImage(
   const kind = imageBlobKind(clientId, "gallery", blob.pathname);
   if (!kind) {
     await deleteBlobs([blob.pathname]);
-    throw new ConflictError("Invalid image path.");
+    throw new ConflictError(
+      "This image does not belong to this Client. Reload the page and try again.",
+    );
   }
 
   const existing =
@@ -851,7 +855,9 @@ export async function commitAboutImage(
   ) {
     await deleteBlobs([blob.pathname]);
     throw existing
-      ? new ConflictError("Invalid image path.")
+      ? new ConflictError(
+          "This image does not belong to this Client. Reload the page and try again.",
+        )
       : new NotFoundError("Legend");
   }
 

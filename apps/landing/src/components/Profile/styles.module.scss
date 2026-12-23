@@ -87,6 +87,7 @@
 
 .photo {
   position: relative;
+  container-type: inline-size;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--navy-950);
@@ -1084,13 +1085,17 @@
 }
 
 /* Legend profile */
+/* "Retired 2021": a red band across the photo's bottom edge, its text sized to the photo. */
 .retired {
-  @include type.label(10.5px, 0.16em);
+  @include type.label(max(9px, 7.8cqi), 0.1em);
   position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 6px 10px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 3.2cqi 0;
   background: var(--red-500);
+  text-align: center;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -1237,19 +1242,6 @@
 
   .photoFrame {
     inset: 8px -8px -8px 8px;
-  }
-
-  /* "Retired 2021" as a thin band on the photo's bottom edge: the face stays clear. */
-  .retired {
-    top: auto;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    padding: 4px 0;
-    font-size: 8.5px;
-    letter-spacing: 0.12em;
-    text-align: center;
-    white-space: nowrap;
   }
 
   .first {

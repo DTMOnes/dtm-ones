@@ -10,7 +10,16 @@ import {
   addPlayerGalleryImageAction,
   removePlayerGalleryImageAction,
 } from "@/actions/players/playerImages";
-import { uploadPlayerImage } from "@/lib/blob-client";
+import {
+  readPlayerImage,
+  uploadPlayerImage,
+  uploadProblem,
+} from "@/lib/blob-client";
+import {
+  SAVE_FAILED,
+  toastFailedImages,
+  type FailedImage,
+} from "./failed-images";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,7 +41,6 @@ import { Spinner } from "@/components/ui/spinner";
 import type { PlayerGalleryImage } from "@/types/player";
 import {
   PLAYER_IMAGE_CONTENT_TYPES,
-  isAllowedPlayerImage,
   type ClientBlobKind,
 } from "@/utils/player-blob-path";
 
@@ -86,17 +94,24 @@ export function PlayerGallery({
     const files = [...fileList];
     setUploading(true);
     let saved = 0;
-    const failed: string[] = [];
+    const failed: FailedImage[] = [];
 
     try {
       for (const file of files) {
-        if (!isAllowedPlayerImage(file)) {
-          failed.push(file.name);
+        const image = await readPlayerImage(file);
+        if ("problem" in image) {
+          failed.push({ name: file.name, problem: image.problem });
           continue;
         }
 
         try {
-          const blob = await uploadPlayerImage(kind, clientId, "gallery", file);
+          const blob = await uploadPlayerImage(
+            kind,
+            clientId,
+            "gallery",
+            file,
+            image.contentType,
+          );
           const result = await addImage({
             clientId,
             url: blob.url,
@@ -104,11 +119,12 @@ export function PlayerGallery({
           });
           if (result?.data?.ok) {
             saved += 1;
-          } else {
-            failed.push(file.name);
+          } else if (!result?.serverError) {
+            // A server error already shows its own message.
+            failed.push({ name: file.name, problem: SAVE_FAILED });
           }
-        } catch {
-          failed.push(file.name);
+        } catch (error) {
+          failed.push({ name: file.name, problem: uploadProblem(error) });
         }
       }
 
@@ -120,13 +136,7 @@ export function PlayerGallery({
         );
         router.refresh();
       }
-      if (failed.length > 0) {
-        toast.error(
-          failed.length === 1
-            ? `Could not add ${failed[0]}. Use JPEG, PNG, or WebP of 5 MB or less.`
-            : `Could not add ${failed.length} images.`,
-        );
-      }
+      toastFailedImages(failed);
     } finally {
       setUploading(false);
       if (inputRef.current) {

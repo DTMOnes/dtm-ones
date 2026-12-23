@@ -12,7 +12,16 @@ import {
   reorderLegendMomentsAction,
   updateLegendMomentAction,
 } from "@/actions/players/legendMoments";
-import { uploadPlayerImage } from "@/lib/blob-client";
+import {
+  readPlayerImage,
+  uploadPlayerImage,
+  uploadProblem,
+} from "@/lib/blob-client";
+import {
+  SAVE_FAILED,
+  toastFailedImages,
+  type FailedImage,
+} from "./failed-images";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -34,10 +43,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { LegendMoment } from "@/types/player";
-import {
-  PLAYER_IMAGE_CONTENT_TYPES,
-  isAllowedPlayerImage,
-} from "@/utils/player-blob-path";
+import { PLAYER_IMAGE_CONTENT_TYPES } from "@/utils/player-blob-path";
 import { joinMomentCaption, splitMomentCaption } from "@/utils/moment-caption";
 
 import {
@@ -81,11 +87,12 @@ export function LegendMoments({
     if (!fileList || fileList.length === 0) return;
     setUploading(true);
     let saved = 0;
-    const failed: string[] = [];
+    const failed: FailedImage[] = [];
     try {
       for (const file of [...fileList]) {
-        if (!isAllowedPlayerImage(file)) {
-          failed.push(file.name);
+        const image = await readPlayerImage(file);
+        if ("problem" in image) {
+          failed.push({ name: file.name, problem: image.problem });
           continue;
         }
         try {
@@ -94,6 +101,7 @@ export function LegendMoments({
             clientId,
             "moments",
             file,
+            image.contentType,
           );
           const result = await add.executeAsync({
             clientId,
@@ -101,9 +109,12 @@ export function LegendMoments({
             pathname: blob.pathname,
           });
           if (result?.data?.ok) saved += 1;
-          else failed.push(file.name);
-        } catch {
-          failed.push(file.name);
+          // A server error already shows its own message.
+          else if (!result?.serverError) {
+            failed.push({ name: file.name, problem: SAVE_FAILED });
+          }
+        } catch (error) {
+          failed.push({ name: file.name, problem: uploadProblem(error) });
         }
       }
       if (saved > 0) {
@@ -114,13 +125,7 @@ export function LegendMoments({
         );
         router.refresh();
       }
-      if (failed.length > 0) {
-        toast.error(
-          failed.length === 1
-            ? `Could not add ${failed[0]}. Use JPEG, PNG, or WebP of 5 MB or less.`
-            : `Could not add ${failed.length} images.`,
-        );
-      }
+      toastFailedImages(failed);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
