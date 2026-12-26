@@ -438,6 +438,89 @@ export const contactRequests = pgTable("contact_requests", {
     .defaultNow(),
 });
 
+/*
+ * Contact Test (migrations/0020_contact_threads.sql): a conversation started from the
+ * hidden /contact-test-2 form. Apart from contact_requests on purpose: the live /contact
+ * flow stays untouched. The landing role has no table grant here, only EXECUTE on the
+ * contact_thread_* functions, which find a thread by the hash of its private link.
+ */
+export const contactThreadLanguage = pgEnum("contact_thread_language", [
+  "en",
+  "es",
+]);
+
+export const contactThreadStatus = pgEnum("contact_thread_status", [
+  "new",
+  "read",
+  "replied",
+]);
+
+export const contactMessageAuthor = pgEnum("contact_message_author", [
+  "person",
+  "staff",
+]);
+
+export const contactThreads = pgTable(
+  "contact_threads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reason: contactRequestReason("reason").notNull(),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    /** The language the person writes in; their auto-reply uses it. */
+    language: contactThreadLanguage("language").notNull(),
+    /** SHA-256 of the private link token: how the landing finds the thread. */
+    tokenHash: text("token_hash").notNull().unique(),
+    /** The token, encrypted, so reply emails can carry the same link. */
+    tokenEncrypted: text("token_encrypted").notNull(),
+    status: contactThreadStatus("status").notNull().default("new"),
+    /** Null until the landing reports the auto-reply; then whether it went out. */
+    autoReplySent: boolean("auto_reply_sent"),
+    /** Set when Staff close the conversation: the person can read it but not reply. */
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "contact_threads_token_hash_format",
+      sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+  ],
+);
+
+export const contactThreadMessages = pgTable(
+  "contact_thread_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    threadId: uuid("thread_id")
+      .notNull()
+      .references(() => contactThreads.id, { onDelete: "cascade" }),
+    author: contactMessageAuthor("author").notNull(),
+    body: text("body").notNull(),
+    /** The Better Auth user who wrote a staff message. */
+    staffUserId: text("staff_user_id"),
+    /** Staff messages: whether the email to the person went out (null while sending). */
+    emailSent: boolean("email_sent"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("contact_thread_messages_thread").on(table.threadId, table.createdAt),
+    check(
+      "contact_thread_messages_body_length",
+      sql`char_length(${table.body}) BETWEEN 1 AND 5000`,
+    ),
+  ],
+);
+
 /** One row (id 1): the hashed password of the landing Clients list, set by the Owner. */
 /**
  * The Instagram API long-lived token (60 days). The dashboard renews it weekly and the

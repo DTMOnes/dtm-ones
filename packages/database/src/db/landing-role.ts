@@ -61,7 +61,7 @@ export async function grantLandingPrivileges(
   );
   await ownerDb.execute(
     sql.raw(
-      `GRANT SELECT ON roster, roster_gallery_images, roster_videos, roster_career_entries, roster_awards, roster_national_teams TO ${role}`,
+      `GRANT SELECT ON roster, roster_gallery_images, roster_videos, roster_career_entries, roster_awards, roster_national_teams, roster_legend_moments TO ${role}`,
     ),
   );
   // Only the hash: the readable password column is for the dashboard (Owner) alone.
@@ -71,6 +71,12 @@ export async function grantLandingPrivileges(
   await ownerDb.execute(sql.raw(`GRANT INSERT ON contact_requests TO ${role}`));
   // The feeds need the token itself; only the dashboard writes it.
   await ownerDb.execute(sql.raw(`GRANT SELECT ON instagram_token TO ${role}`));
+  // Contact Test: no table grant, only these functions (migrations/0020_contact_threads.sql).
+  await ownerDb.execute(
+    sql.raw(
+      `GRANT EXECUTE ON FUNCTION contact_thread_create(contact_request_reason, text, text, text, text, contact_thread_language, text, text, text), contact_thread_set_auto_reply(text, boolean), contact_thread_get(text), contact_thread_reply(text, text) TO ${role}`,
+    ),
+  );
 }
 
 export async function ensureTestLandingRole(
