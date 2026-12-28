@@ -9,21 +9,23 @@ import { replyContactThreadAction } from "@/actions/contact-threads";
 import { ArrowRightIcon } from "@/components/icons";
 import { REPLY_MAX } from "@/lib/validation/contact-threads";
 
+import { CONVERSATION_COPY, type Lang } from "./copy";
 import extra from "./styles.module.scss";
 
 const noSubscribe = () => () => {};
 
 /** The viewer's own time zone, so it renders in the browser only. */
-function LocalTime({ value }: { value: string }) {
+function LocalTime({ value, lang }: { value: string; lang: Lang }) {
   const text = useSyncExternalStore(
     noSubscribe,
     () =>
-      new Intl.DateTimeFormat("en-GB", {
+      new Intl.DateTimeFormat(lang === "es" ? "es-AR" : "en-GB", {
         day: "numeric",
         month: "short",
         hour: "2-digit",
         minute: "2-digit",
-        timeZoneName: "short",
+        hourCycle: "h23",
+        timeZoneName: "shortOffset",
       }).format(new Date(value)),
     () => "",
   );
@@ -38,6 +40,10 @@ export default function ConversationView({
   conversation: Conversation;
 }) {
   const router = useRouter();
+  // Opens in the language picked in the form; the button changes the page, never the messages.
+  const [lang, setLang] = useState<Lang>(conversation.language);
+  const t = CONVERSATION_COPY[lang];
+  const max = REPLY_MAX.toLocaleString(lang === "es" ? "es-AR" : "en");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { messages, closed } = conversation;
@@ -54,24 +60,37 @@ export default function ConversationView({
       router.refresh();
     },
     onError: ({ error: e }) => {
-      setError(
-        e.serverError?.message ??
-          `Write between 1 and ${REPLY_MAX.toLocaleString("en")} characters.`,
-      );
+      setError(e.serverError?.message ?? t.length(max));
       router.refresh();
     },
   });
 
   return (
-    <main className={extra.conversation}>
+    <main className={extra.conversation} lang={lang}>
       <div className={extra.conversationInner}>
-        <p className="kicker">Private conversation</p>
-        <h1 className={extra.conversationTitle}>
-          Your conversation with DTMones
-        </h1>
+        <div
+          className={extra.langs}
+          role="group"
+          aria-label="Language / Idioma"
+        >
+          {(["en", "es"] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={lang === code}
+              onClick={() => {
+                setLang(code);
+                setError(null);
+              }}
+            >
+              {code.toUpperCase()}
+            </button>
+          ))}
+        </div>
+        <p className="kicker">{t.kicker}</p>
+        <h1 className={extra.conversationTitle}>{t.title}</h1>
         <p className={extra.conversationLede}>
-          Hi {conversation.firstName}. This page is only yours: please
-          don&apos;t share its link.
+          {t.lede(conversation.firstName)}
         </p>
 
         <ol className={extra.messages}>
@@ -83,8 +102,8 @@ export default function ConversationView({
                 className={staff ? extra.fromStaff : extra.fromPerson}
               >
                 <p className={extra.meta}>
-                  {staff ? "DTMones" : "You"} ·{" "}
-                  <LocalTime value={message.createdAt} />
+                  {staff ? "DTMones" : t.you} ·{" "}
+                  <LocalTime value={message.createdAt} lang={lang} />
                 </p>
                 <p className={extra.body}>{message.body}</p>
               </li>
@@ -93,22 +112,13 @@ export default function ConversationView({
         </ol>
 
         {!answered && !closed ? (
-          <p className={extra.notice}>
-            We received your message and will reply soon. We&apos;ll email you
-            when we do.
-          </p>
+          <p className={extra.notice}>{t.waiting}</p>
         ) : null}
 
         {closed ? (
-          <p className={extra.notice}>
-            DTMones closed this conversation. You can still read it, but you
-            can&apos;t reply. To write to us again, use dtmones.com/contact.
-          </p>
+          <p className={extra.notice}>{t.closed}</p>
         ) : atLimit ? (
-          <p className={extra.notice}>
-            You&apos;ve sent 20 messages. Please wait for a reply from DTMones
-            before writing again.
-          </p>
+          <p className={extra.notice}>{t.limit}</p>
         ) : (
           <form
             className={extra.replyForm}
@@ -116,11 +126,11 @@ export default function ConversationView({
               event.preventDefault();
               if (send.isExecuting) return;
               setError(null);
-              send.execute({ token, body });
+              send.execute({ token, body, lang });
             }}
           >
             <label htmlFor="reply" className={extra.replyLabel}>
-              Write back
+              {t.writeBack}
             </label>
             <textarea
               id="reply"
@@ -128,21 +138,21 @@ export default function ConversationView({
               maxLength={REPLY_MAX}
               rows={5}
               disabled={send.isExecuting}
-              placeholder="Your message"
+              placeholder={t.placeholder}
               onChange={(event) => setBody(event.target.value)}
               className={extra.replyBox}
             />
             <div className={extra.replyFooter}>
               <span className={extra.count}>
-                {body.length.toLocaleString("en")} /{" "}
-                {REPLY_MAX.toLocaleString("en")}
+                {body.length.toLocaleString(lang === "es" ? "es-AR" : "en")} /{" "}
+                {max}
               </span>
               <button
                 type="submit"
                 className="btn btn-red"
                 disabled={send.isExecuting || body.trim().length === 0}
               >
-                {send.isExecuting ? "Sending…" : "Send message"}
+                {send.isExecuting ? t.sending : t.send}
                 <ArrowRightIcon size={18} />
               </button>
             </div>

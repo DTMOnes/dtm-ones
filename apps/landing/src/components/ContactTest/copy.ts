@@ -10,6 +10,8 @@ export const COPY = {
     seeking: "Seeking representation",
     looking: "Looking for a player",
     language: "Language of your message",
+    english: "English",
+    spanish: "Spanish",
     firstName: "First name",
     lastName: "Last name",
     email: "Email",
@@ -45,6 +47,8 @@ export const COPY = {
     seeking: "Busco representación",
     looking: "Busco un jugador",
     language: "Idioma de tu mensaje",
+    english: "Inglés",
+    spanish: "Español",
     firstName: "Nombre",
     lastName: "Apellido",
     email: "Email",
@@ -73,3 +77,43 @@ export const COPY = {
 } as const;
 
 export type Lang = keyof typeof COPY;
+
+/** The private conversation page; the messages themselves are never translated. */
+export const CONVERSATION_COPY = {
+  en: {
+    kicker: "Private conversation",
+    title: "Your conversation with DTMones",
+    lede: (name: string) =>
+      `Hi ${name}. This page is only yours: please don't share its link.`,
+    you: "You",
+    waiting:
+      "We received your message and will reply soon. We'll email you when we do.",
+    closed:
+      "DTMones closed this conversation. You can still read it, but you can't reply. To write to us again, use dtmones.com/contact.",
+    limit:
+      "You've sent 20 messages. Please wait for a reply from DTMones before writing again.",
+    writeBack: "Write back",
+    placeholder: "Your message",
+    send: "Send message",
+    sending: "Sending…",
+    length: (max: string) => `Write between 1 and ${max} characters.`,
+  },
+  es: {
+    kicker: "Conversación privada",
+    title: "Tu conversación con DTMones",
+    lede: (name: string) =>
+      `Hola ${name}. Esta página es solo tuya: no compartas su link.`,
+    you: "Vos",
+    waiting:
+      "Recibimos tu mensaje y te vamos a responder pronto. Te avisamos por correo cuando lo hagamos.",
+    closed:
+      "DTMones cerró esta conversación. Podés seguir leyéndola, pero no responder. Para escribirnos de nuevo, usá dtmones.com/contact.",
+    limit:
+      "Enviaste 20 mensajes. Esperá una respuesta de DTMones antes de volver a escribir.",
+    writeBack: "Responder",
+    placeholder: "Tu mensaje",
+    send: "Enviar mensaje",
+    sending: "Enviando…",
+    length: (max: string) => `Escribí entre 1 y ${max} caracteres.`,
+  },
+} as const;

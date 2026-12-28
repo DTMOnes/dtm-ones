@@ -168,7 +168,7 @@ export default function ContactTestForm({ lang }: { lang: Lang }) {
               disabled={isExecuting}
               {...register("language")}
             />
-            <span lang="en">English</span>
+            <span>{t.english}</span>
           </label>
           <label className={styles.segment}>
             <input
@@ -177,7 +177,7 @@ export default function ContactTestForm({ lang }: { lang: Lang }) {
               disabled={isExecuting}
               {...register("language")}
             />
-            <span lang="es">Español</span>
+            <span>{t.spanish}</span>
           </label>
         </div>
         {errors.language?.message ? (

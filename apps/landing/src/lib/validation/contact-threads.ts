@@ -56,6 +56,8 @@ export type CreateContactThread = z.infer<
 
 export const contactReplySchema = z.object({
   token: contactTokenSchema,
+  /** The page language, for the error texts. */
+  lang: z.enum(["en", "es"]).default("en"),
   body: z
     .string()
     .trim()

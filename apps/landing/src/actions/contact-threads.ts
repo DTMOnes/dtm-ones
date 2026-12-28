@@ -69,16 +69,27 @@ export const createContactThreadAction = actionClient
   });
 
 const REPLY_ERRORS: Record<
-  "not_found" | "closed" | "limit" | "invalid",
-  string
+  "en" | "es",
+  Record<"not_found" | "closed" | "limit" | "invalid", string>
 > = {
-  not_found:
-    "This conversation link isn't valid. Open the link from your DTMones email again.",
-  closed:
-    "DTMones closed this conversation, so it can't get new messages. To write again, use dtmones.com/contact.",
-  limit:
-    "You've sent 20 messages. Please wait for a reply from DTMones before writing again.",
-  invalid: "Write between 1 and 2,000 characters.",
+  en: {
+    not_found:
+      "This conversation link isn't valid. Open the link from your DTMones email again.",
+    closed:
+      "DTMones closed this conversation, so it can't get new messages. To write again, use dtmones.com/contact.",
+    limit:
+      "You've sent 20 messages. Please wait for a reply from DTMones before writing again.",
+    invalid: "Write between 1 and 2,000 characters.",
+  },
+  es: {
+    not_found:
+      "El link de esta conversación no es válido. Volvé a abrir el link del correo de DTMones.",
+    closed:
+      "DTMones cerró esta conversación, así que no recibe mensajes nuevos. Para escribir de nuevo, usá dtmones.com/contact.",
+    limit:
+      "Enviaste 20 mensajes. Esperá una respuesta de DTMones antes de volver a escribir.",
+    invalid: "Escribí entre 1 y 2.000 caracteres.",
+  },
 };
 
 /** The private page's reply box. */
@@ -92,7 +103,10 @@ export const replyContactThreadAction = actionClient
       parsedInput.body,
     );
     if (result.status !== "ok") {
-      throw new AppError("REPLY_REFUSED", REPLY_ERRORS[result.status]);
+      throw new AppError(
+        "REPLY_REFUSED",
+        REPLY_ERRORS[parsedInput.lang][result.status],
+      );
     }
 
     // Saved: if the notice fails, the dashboard still shows the conversation as New.
