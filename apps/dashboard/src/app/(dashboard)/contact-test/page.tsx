@@ -1,18 +1,48 @@
 import {
+  ContactTestFilter,
   ContactTestIntro,
   ContactTestList,
 } from "@/components/contact-test/contact-test-list";
 import { PageShell } from "@/components/page/page-frame";
 import { db } from "@/lib/db";
+import {
+  CONTACT_THREAD_FILTERS,
+  contactThreadState,
+  matchesContactThreadFilter,
+  type ContactThreadFilter,
+} from "@/utils/contact-thread-labels";
 import { listContactThreads } from "@/utils/contact-threads";
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status } = await searchParams;
+  const filter = CONTACT_THREAD_FILTERS.find((f) => f.value === status)?.value;
   const threads = await listContactThreads(db);
+  const states = threads.map(contactThreadState);
+
+  const counts = { all: threads.length } as Record<
+    ContactThreadFilter | "all",
+    number
+  >;
+  for (const f of CONTACT_THREAD_FILTERS) {
+    counts[f.value] = states.filter((s) =>
+      matchesContactThreadFilter(s, f.value),
+    ).length;
+  }
 
   return (
     <PageShell>
       <ContactTestIntro />
-      <ContactTestList threads={threads} />
+      <ContactTestFilter counts={counts} active={filter} />
+      <ContactTestList
+        threads={threads.filter((_, i) =>
+          matchesContactThreadFilter(states[i], filter),
+        )}
+        filtered={Boolean(filter)}
+      />
     </PageShell>
   );
 }

@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { ChatsCircleIcon } from "@phosphor-icons/react/ssr";
+import {
+  ChatsCircleIcon,
+  CheckIcon,
+  EyeIcon,
+  LockSimpleIcon,
+} from "@phosphor-icons/react/ssr";
 
 import {
   ListEmpty,
@@ -8,6 +13,7 @@ import {
   PageHeader,
 } from "@/components/page/page-frame";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
@@ -24,7 +30,13 @@ import {
   contactRequestReasonLabel,
   formatContactRequestDate,
 } from "@/utils/contact-request-labels";
-import { contactThreadStatusLabel } from "@/utils/contact-thread-labels";
+import {
+  CONTACT_THREAD_FILTERS,
+  contactThreadState,
+  contactThreadStatusLabel,
+  type ContactThreadFilter,
+  type ContactThreadState,
+} from "@/utils/contact-thread-labels";
 
 export function ContactTestIntro() {
   return (
@@ -51,7 +63,82 @@ export function ContactTestIntro() {
   );
 }
 
-export function ContactTestList({ threads }: { threads: ContactThreadRow[] }) {
+const STATE_BADGE: Record<
+  ContactThreadState,
+  { className: string; icon?: React.ReactNode }
+> = {
+  new: { className: "bg-destructive/10 text-destructive" },
+  read: { className: "bg-primary/10 text-primary", icon: <EyeIcon /> },
+  replied: { className: "bg-success/10 text-success", icon: <CheckIcon /> },
+  closed: {
+    className: "bg-muted text-muted-foreground",
+    icon: <LockSimpleIcon />,
+  },
+};
+
+function StatusBadge({ thread }: { thread: ContactThreadRow }) {
+  const badge = STATE_BADGE[contactThreadState(thread)];
+  return (
+    <Badge className={badge.className}>
+      {badge.icon}
+      {contactThreadStatusLabel(thread)}
+    </Badge>
+  );
+}
+
+/** All · Open · New · Read · Replied · Closed, kept in ?status= so the view can be linked. */
+export function ContactTestFilter({
+  counts,
+  active,
+}: {
+  counts: Record<ContactThreadFilter | "all", number>;
+  active: ContactThreadFilter | undefined;
+}) {
+  const filters = [
+    { value: undefined, label: "All", count: counts.all },
+    ...CONTACT_THREAD_FILTERS.map((f) => ({ ...f, count: counts[f.value] })),
+  ];
+  return (
+    <nav aria-label="Filter conversations" className="flex flex-wrap gap-2">
+      {filters.map((filter) => {
+        const current = filter.value === active;
+        return (
+          <Link
+            key={filter.label}
+            href={
+              filter.value
+                ? `/contact-test?status=${filter.value}`
+                : "/contact-test"
+            }
+            aria-current={current ? "true" : undefined}
+            className={buttonVariants({
+              variant: current ? "default" : "outline",
+            })}
+          >
+            {filter.label} ({filter.count})
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function ContactTestList({
+  threads,
+  filtered = false,
+}: {
+  threads: ContactThreadRow[];
+  filtered?: boolean;
+}) {
+  if (threads.length === 0 && filtered) {
+    return (
+      <ListEmpty
+        icon={ChatsCircleIcon}
+        title="No conversations here"
+        description="No conversation has this status right now. Choose All to see every one."
+      />
+    );
+  }
   if (threads.length === 0) {
     return (
       <ListEmpty
@@ -65,7 +152,7 @@ export function ContactTestList({ threads }: { threads: ContactThreadRow[] }) {
   return (
     <ItemGroup>
       {threads.map((thread) => {
-        const isNew = thread.status === "new" && !thread.closedAt;
+        const closed = Boolean(thread.closedAt);
         const name = `${thread.firstName} ${thread.lastName}`;
         const last = thread.lastMessage;
         return (
@@ -73,22 +160,16 @@ export function ContactTestList({ threads }: { threads: ContactThreadRow[] }) {
             key={thread.id}
             variant="muted"
             asChild
-            className={cn(!isNew && "opacity-60 hover:opacity-80")}
+            className={cn(closed && "opacity-60 hover:opacity-80")}
           >
             <Link href={`/contact-test/${thread.id}`}>
-              <ItemMedia variant="icon" className="relative">
-                <ChatsCircleIcon />
-                {isNew ? (
-                  <span
-                    aria-hidden
-                    className="bg-destructive ring-card absolute -top-1 -right-1 size-2.5 rounded-full ring-2"
-                  />
-                ) : null}
+              <ItemMedia variant="icon">
+                {closed ? <LockSimpleIcon /> : <ChatsCircleIcon />}
               </ItemMedia>
               <ItemContent>
                 <ItemTitle
                   className={
-                    isNew ? undefined : "text-muted-foreground font-normal"
+                    closed ? "text-muted-foreground font-normal" : undefined
                   }
                 >
                   {name}
@@ -103,15 +184,20 @@ export function ContactTestList({ threads }: { threads: ContactThreadRow[] }) {
                     : null}
                 </ItemDescription>
               </ItemContent>
-              <ItemActions>
+              {/* Phones: badges stack and the reason hides (the conversation shows it). */}
+              <ItemActions className="max-sm:flex-col max-sm:items-end max-sm:gap-1">
                 {thread.autoReplySent === false ? (
                   <Badge variant="destructive">Auto-reply not sent</Badge>
                 ) : null}
-                <ListRowMeta>
-                  {contactRequestReasonLabel(thread.reason)} ·{" "}
-                  {contactThreadStatusLabel(thread)}
-                </ListRowMeta>
-                <ListRowChevron />
+                <span className="max-sm:hidden">
+                  <ListRowMeta>
+                    {contactRequestReasonLabel(thread.reason)}
+                  </ListRowMeta>
+                </span>
+                <StatusBadge thread={thread} />
+                <span className="max-sm:hidden">
+                  <ListRowChevron />
+                </span>
               </ItemActions>
             </Link>
           </Item>
