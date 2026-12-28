@@ -98,3 +98,65 @@ export function staffReplyEmail(params: {
     text: `Hi ${params.firstName},\n\nDTMones replied to your message. Open your private conversation to read it and write back:\n${params.url}\n\nPlease answer from that page, not by replying to this email. The link is only yours, so don't forward this email.\n\nDTMones`,
   };
 }
+
+/** Sent when the /contact-test-2 form is sent, in the language the person picked. */
+export function autoReplyEmail(params: {
+  to: string;
+  firstName: string;
+  url: string;
+  language: "en" | "es";
+}): Email {
+  const t =
+    params.language === "es"
+      ? {
+          subject: "Recibimos tu mensaje",
+          hi: `Hola ${params.firstName},`,
+          thanks:
+            "Gracias por escribir a DTMones. Recibimos tu mensaje y te vamos a responder pronto.",
+          how: "Abrí este link para leer nuestra respuesta y contestar en dtmones.com, sin necesidad de crear una cuenta. Guardalo en privado: cualquiera que tenga el link puede leer la conversación.",
+          button: "Abrir conversación",
+        }
+      : {
+          subject: "We received your message",
+          hi: `Hi ${params.firstName},`,
+          thanks:
+            "Thanks for writing to DTMones. We received your message and will reply soon.",
+          how: "Open this link to read our reply and write back on dtmones.com, with no account needed. Keep it private: anyone with the link can read the conversation.",
+          button: "Open conversation",
+        };
+  return {
+    to: params.to,
+    subject: t.subject,
+    html: layout([escapeHtml(t.hi), t.thanks, t.how], {
+      label: t.button,
+      url: params.url,
+    }),
+    text: `${t.hi}\n\n${t.thanks}\n\n${t.how}\n${params.url}\n\nDTMones`,
+  };
+}
+
+export const DASHBOARD_URL = "https://dtm-ones-dashboard-eta.vercel.app";
+
+/** To DTMones when the person answers on their private page. */
+export function staffNoticeEmail(params: {
+  to: string;
+  name: string;
+  body: string;
+  threadId: string;
+}): Email {
+  const url = `${DASHBOARD_URL}/contact-test/${params.threadId}`;
+  const quote = escapeHtml(params.body).replaceAll("\n", "<br>");
+  return {
+    to: params.to,
+    subject: `New reply from ${params.name} (Contact Test)`,
+    html: layout(
+      [
+        `<strong>${escapeHtml(params.name)}</strong> answered in Contact Test:`,
+        `<span style="display:block;border-left:3px solid #e10a1e;padding:4px 0 4px 12px;color:#3a4a68">${quote}</span>`,
+        "Reply from the dashboard so they get an email with their private link.",
+      ],
+      { label: "Open in dashboard", url },
+    ),
+    text: `${params.name} answered in Contact Test:\n\n${params.body}\n\nOpen in dashboard: ${url}`,
+  };
+}

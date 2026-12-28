@@ -1,0 +1,116 @@
+"use server";
+
+import {
+  autoReplyEmail,
+  EMAIL_REPLY_TO,
+  sendEmail,
+  staffNoticeEmail,
+} from "@dtm/database/contact-email";
+import {
+  CONVERSATION_URL,
+  createContactToken,
+  encryptContactToken,
+  hashContactToken,
+} from "@dtm/database/contact-link";
+import {
+  createContactThread,
+  replyToContactThread,
+  setContactThreadAutoReply,
+} from "@dtm/database/contact-threads";
+
+import { env } from "@/config/env";
+import { db } from "@/lib/db";
+import { actionClient } from "@/lib/safe-action";
+import {
+  contactReplySchema,
+  contactThreadSchema,
+} from "@/lib/validation/contact-threads";
+import { AppError } from "@/utils/errors";
+
+/** /contact-test-2: saves the conversation, then emails the private link. */
+export const createContactThreadAction = actionClient
+  .metadata({ actionName: "createContactThread" })
+  .inputSchema(contactThreadSchema())
+  .action(async ({ parsedInput: input }) => {
+    if (!env.CONTACT_LINK_KEY) {
+      throw new AppError(
+        "NOT_CONFIGURED",
+        "This form can't send messages right now. Please use dtmones.com/contact instead.",
+      );
+    }
+    const token = createContactToken();
+    const tokenHash = hashContactToken(token);
+    await createContactThread(db, {
+      ...input,
+      tokenHash,
+      tokenEncrypted: encryptContactToken(token, env.CONTACT_LINK_KEY),
+    });
+
+    // The message is saved: a failed email only shows as "Auto-reply not sent" in the dashboard.
+    const url = CONVERSATION_URL + token;
+    const email = await sendEmail(
+      env.RESEND_API_KEY,
+      autoReplyEmail({
+        to: input.email,
+        firstName: input.firstName,
+        url,
+        language: input.language,
+      }),
+    );
+    if (!email.sent) {
+      console.error({
+        actionName: "createContactThread",
+        autoReply: email.reason,
+      });
+    }
+    await setContactThreadAutoReply(db, tokenHash, email.sent);
+
+    return { ok: true as const, url, emailed: email.sent };
+  });
+
+const REPLY_ERRORS: Record<
+  "not_found" | "closed" | "limit" | "invalid",
+  string
+> = {
+  not_found:
+    "This conversation link isn't valid. Open the link from your DTMones email again.",
+  closed:
+    "DTMones closed this conversation, so it can't get new messages. To write again, use dtmones.com/contact.",
+  limit:
+    "You've sent 20 messages. Please wait for a reply from DTMones before writing again.",
+  invalid: "Write between 1 and 2,000 characters.",
+};
+
+/** The private page's reply box. */
+export const replyContactThreadAction = actionClient
+  .metadata({ actionName: "replyContactThread" })
+  .inputSchema(contactReplySchema)
+  .action(async ({ parsedInput }) => {
+    const result = await replyToContactThread(
+      db,
+      hashContactToken(parsedInput.token),
+      parsedInput.body,
+    );
+    if (result.status !== "ok") {
+      throw new AppError("REPLY_REFUSED", REPLY_ERRORS[result.status]);
+    }
+
+    // Saved: if the notice fails, the dashboard still shows the conversation as New.
+    const notice = await sendEmail(
+      env.RESEND_API_KEY,
+      staffNoticeEmail({
+        to: EMAIL_REPLY_TO,
+        name: `${result.firstName} ${result.lastName}`,
+        body: parsedInput.body,
+        threadId: result.threadId,
+      }),
+    );
+    if (!notice.sent) {
+      console.error({
+        actionName: "replyContactThread",
+        notice: notice.reason,
+      });
+    }
+
+    return { ok: true as const };
+  });

@@ -8,6 +8,7 @@
     "./career": "./src/career.ts",
     "./contact-email": "./src/contact-email.ts",
     "./contact-link": "./src/contact-link.ts",
+    "./contact-threads": "./src/contact-threads.ts",
     "./testing": "./src/testing.ts",
     "./env": "./src/config/env.ts"
   },

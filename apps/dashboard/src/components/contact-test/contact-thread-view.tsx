@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
@@ -30,6 +30,19 @@ import {
   contactThreadStatusLabel,
   formatContactThreadTime,
 } from "@/utils/contact-thread-labels";
+
+const noSubscribe = () => () => {};
+
+/** Rendered in the browser so each Staff member sees their own time zone. */
+function LocalTime({ value }: { value: Date | string }) {
+  const iso = new Date(value).toISOString();
+  const text = useSyncExternalStore(
+    noSubscribe,
+    () => formatContactThreadTime(iso),
+    () => "",
+  );
+  return <time dateTime={iso}>{text}</time>;
+}
 
 export function ContactThreadView({ thread }: { thread: ContactThread }) {
   const router = useRouter();
@@ -176,7 +189,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
             >
               <p className="text-muted-foreground text-xs font-medium">
                 {staff ? "DTM" : thread.firstName} ·{" "}
-                {formatContactThreadTime(message.createdAt)}
+                <LocalTime value={message.createdAt} />
               </p>
               <p className="text-sm break-words whitespace-pre-wrap">
                 {message.body}
@@ -204,8 +217,8 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
 
       {closed ? (
         <p className="text-muted-foreground bg-muted/45 rounded-lg px-4 py-3 text-sm">
-          Closed on {formatContactThreadTime(thread.closedAt!)}.{" "}
-          {thread.firstName} can read it but can&apos;t reply.
+          Closed on <LocalTime value={thread.closedAt!} />. {thread.firstName}{" "}
+          can read it but can&apos;t reply.
         </p>
       ) : (
         <form
