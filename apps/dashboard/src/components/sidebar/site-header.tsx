@@ -18,8 +18,14 @@ const routeLabels: Array<{
   prefix: string;
   label: string;
   parentHref?: string;
+  childLabel?: string;
 }> = [
   { prefix: "/contacts", label: "Inbox" },
+  {
+    prefix: "/contact-test",
+    label: "Contact Test",
+    childLabel: "Conversation",
+  },
   { prefix: "/clients", label: "Clients" },
   { prefix: "/legends", label: "Legends" },
   { prefix: "/national-teams", label: "National teams" },
@@ -48,7 +54,7 @@ function crumbsForPath(pathname: string): {
 
   return {
     parent: { href: match.parentHref ?? match.prefix, label: match.label },
-    page: "Profile",
+    page: match.childLabel ?? "Profile",
   };
 }
 
