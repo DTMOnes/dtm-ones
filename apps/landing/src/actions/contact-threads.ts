@@ -21,6 +21,7 @@ import {
 import { env } from "@/config/env";
 import { db } from "@/lib/db";
 import { actionClient } from "@/lib/safe-action";
+import { blockedLink, LINK_ERRORS } from "@/lib/validation/allowed-links";
 import {
   contactReplySchema,
   contactThreadSchema,
@@ -97,6 +98,14 @@ export const replyContactThreadAction = actionClient
   .metadata({ actionName: "replyContactThread" })
   .inputSchema(contactReplySchema)
   .action(async ({ parsedInput }) => {
+    const host = blockedLink(parsedInput.body);
+    if (host) {
+      throw new AppError(
+        "LINK_NOT_ALLOWED",
+        LINK_ERRORS[parsedInput.lang](host),
+      );
+    }
+
     const result = await replyToContactThread(
       db,
       hashContactToken(parsedInput.token),

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { blockedLink, LINK_ERRORS } from "./allowed-links";
+
 /** Private link token: 32 random bytes in base64url. */
 export const contactTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
@@ -46,7 +48,16 @@ export function contactThreadSchema(lang: "en" | "es" = "en") {
     lastName: z.string().trim().min(1, m.lastName).max(80, m.lastNameMax),
     email: z.email(m.email),
     phone: z.string().trim().min(7, m.phoneMin).max(30, m.phoneMax),
-    message: z.string().trim().min(1, m.message).max(5000, m.messageMax),
+    message: z
+      .string()
+      .trim()
+      .min(1, m.message)
+      .max(5000, m.messageMax)
+      .superRefine((text, ctx) => {
+        const host = blockedLink(text);
+        if (host)
+          ctx.addIssue({ code: "custom", message: LINK_ERRORS[lang](host) });
+      }),
   });
 }
 
