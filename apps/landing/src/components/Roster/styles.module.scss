@@ -154,13 +154,20 @@
     width: 100%;
   }
 
-  /* Tabs scroll sideways too, edge to edge. */
+  /* Tabs scroll sideways too, edge to edge, and only sideways: the line is an inset
+     shadow under the tabs, so no tab pokes 1px below the bar for it to scroll down to. */
   .tabs {
     gap: 24px;
     margin: 28px calc(var(--gutter) * -1) 0;
     padding: 0 var(--gutter);
-    overflow-x: auto;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px var(--line);
+    overflow: auto hidden;
     scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
+  }
+
+  .tab {
+    margin-bottom: 0;
   }
 }

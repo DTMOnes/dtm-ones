@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
 
@@ -115,7 +116,8 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
               onOpenChange={(next) => !close.isExecuting && setCloseOpen(next)}
             >
               <AlertDialogTrigger asChild>
-                <Button type="button" variant="outline" size="sm">
+                <Button type="button" variant="destructive" size="sm">
+                  <LockSimpleIcon data-icon="inline-start" />
                   Close conversation
                 </Button>
               </AlertDialogTrigger>
@@ -146,7 +148,8 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Contact details in a tinted panel, apart from the chat below. */}
+      <div className="bg-muted border-primary grid grid-cols-1 gap-4 border-l-[3px] px-6 py-5 sm:grid-cols-2">
         <ContactRequestField label="Reason">
           <p className="text-sm">{contactRequestReasonLabel(thread.reason)}</p>
         </ContactRequestField>
@@ -177,6 +180,9 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
         </ContactRequestField>
       </div>
 
+      <h2 className="text-muted-foreground -mb-4 text-xs font-bold tracking-[0.14em] uppercase">
+        Conversation
+      </h2>
       <ol className="flex flex-col gap-3">
         {thread.messages.map((message) => {
           const staff = message.author === "staff";
