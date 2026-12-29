@@ -11,6 +11,10 @@ export const env = createEnv({
     BLOB_READ_WRITE_TOKEN: z.string().min(1),
     /** Vercel sends it as "Bearer <secret>" to the cron routes. Optional: without it they refuse. */
     CRON_SECRET: z.string().min(16).optional(),
+    /** Contact Test reply emails. Optional: without it a reply is saved and its email is not sent. */
+    RESEND_API_KEY: z.string().min(1).optional(),
+    /** Decrypts a Contact Test private link (same key as the landing). Optional, as above. */
+    CONTACT_LINK_KEY: z.string().min(1).optional(),
   },
 
   client: {

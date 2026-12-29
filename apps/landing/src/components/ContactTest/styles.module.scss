@@ -1,0 +1,251 @@
+@use "styles/typography" as type;
+
+/* EN / ES button above the kicker. */
+.langs {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 28px;
+
+  button {
+    @include type.label(11px, 0.16em);
+    min-width: 44px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-white);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-white);
+      background: var(--color-white);
+      color: var(--navy-950);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sky-300);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.how {
+  @include type.body(14px);
+  margin-top: 28px;
+  padding: 18px 20px;
+  border-left: 3px solid var(--blue-500);
+  background: rgb(3 105 176 / 0.12);
+  line-height: 1.6;
+  color: var(--ink-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+.howTitle {
+  @include type.label(11px, 0.2em);
+  margin-bottom: 8px !important;
+  color: var(--sky-300);
+}
+
+.linkLabel {
+  margin-top: 24px;
+  color: var(--sky-300);
+}
+
+.link {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--navy-950);
+  font: 600 13px/1.6 var(--font-body);
+  color: var(--color-white);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* Side by side while both labels fit on one line; stacked otherwise. */
+.linkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+
+  > * {
+    flex: 1 1 210px;
+    min-height: 48px;
+    white-space: nowrap;
+  }
+}
+
+.emailed {
+  @include type.body(13px);
+  margin: 14px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--red-500);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+/* /conversation/<link>: the person's private page. */
+.conversation {
+  flex: 1 0 auto;
+  padding: 72px var(--gutter) 96px;
+  background:
+    radial-gradient(
+      ellipse 60% 40% at 30% 0%,
+      rgb(3 105 176 / 0.22),
+      transparent 70%
+    ),
+    var(--navy-950);
+}
+
+.conversationInner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.conversationTitle {
+  @include type.display(clamp(44px, 6vw, 72px));
+  margin: 16px 0 0;
+  line-height: 0.95;
+}
+
+.conversationLede {
+  @include type.body(15px);
+  margin: 16px 0 0;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fromPerson,
+.fromStaff {
+  max-width: 85%;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+}
+
+.fromPerson {
+  align-self: flex-end;
+  background: var(--navy-800);
+}
+
+.fromStaff {
+  align-self: flex-start;
+  border-left: 3px solid var(--red-500);
+  background: var(--navy-900);
+}
+
+.meta {
+  @include type.label(10px, 0.14em);
+  margin: 0 0 8px;
+  color: var(--ink-3);
+}
+
+.body {
+  @include type.body(15px);
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  @include type.body(14px);
+  margin: 28px 0 0;
+  padding: 16px 18px;
+  border-left: 3px solid var(--blue-500);
+  background: rgb(3 105 176 / 0.12);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.replyForm {
+  margin-top: 36px;
+}
+
+.replyLabel {
+  @include type.label(11px, 0.2em);
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ink-2);
+}
+
+.replyBox {
+  display: block;
+  width: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  background: var(--navy-900);
+  color: var(--color-white);
+  font: 500 15px/1.6 var(--font-body);
+  resize: vertical;
+  outline: none;
+
+  &::placeholder {
+    color: var(--ink-3);
+  }
+
+  &:focus {
+    border-color: var(--sky-300);
+    background: var(--navy-800);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.replyFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+
+  button {
+    min-width: 200px;
+  }
+}
+
+.count {
+  @include type.body(12px);
+  color: var(--ink-3);
+}
+
+.error {
+  margin: 12px 0 0;
+  font: 600 13px/1.4 var(--font-body);
+  color: #ff6b78;
+}
+
+@media (width < 720px) {
+  .conversation {
+    padding-top: 40px;
+  }
+
+  .fromPerson,
+  .fromStaff {
+    max-width: 92%;
+  }
+
+  .replyFooter button {
+    min-width: 0;
+    flex: 1;
+  }
+}

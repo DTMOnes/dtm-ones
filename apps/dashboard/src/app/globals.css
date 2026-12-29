@@ -26,6 +26,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -68,6 +69,8 @@
   --accent: #e3eff9;
   --accent-foreground: #0a1530;
   --destructive: #e10a1e;
+  /* Done states, e.g. a replied Contact Test conversation. */
+  --success: #12805c;
   --border: #d6e2ef;
   --input: #c3d4e6;
   --ring: #0369b0;
@@ -104,6 +107,7 @@
   --accent: #0e2147;
   --accent-foreground: #ffffff;
   --destructive: #f0192d;
+  --success: #34c38f;
   --border: rgb(255 255 255 / 14%);
   --input: rgb(255 255 255 / 18%);
   --ring: #8cc4f2;
