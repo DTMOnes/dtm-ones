@@ -112,8 +112,8 @@ export function autoReplyEmail(params: {
           subject: "Recibimos tu mensaje",
           hi: `Hola ${params.firstName},`,
           thanks:
-            "Gracias por escribir a DTMones. Recibimos tu mensaje y te vamos a responder pronto.",
-          how: "Abrí este link para leer nuestra respuesta y contestar en dtmones.com, sin necesidad de crear una cuenta. Guardalo en privado: cualquiera que tenga el link puede leer la conversación.",
+            "Gracias por escribir a DTMones. Recibimos tu mensaje y te responderemos pronto.",
+          how: "Abre este link para leer nuestra respuesta y contestar en dtmones.com, sin necesidad de crear una cuenta. Guárdalo en privado: cualquiera que tenga el link puede leer la conversación.",
           button: "Abrir conversación",
         }
       : {

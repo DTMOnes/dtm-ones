@@ -20,8 +20,8 @@ const MESSAGES = {
     messageMax: "Message must be at most 5,000 characters",
   },
   es: {
-    reason: "Elegí si buscás representación o un jugador",
-    language: "Elegí el idioma en el que vas a escribir",
+    reason: "Elige si buscas representación o un jugador",
+    language: "Elige el idioma en el que vas a escribir",
     firstName: "El nombre es obligatorio",
     firstNameMax: "El nombre puede tener hasta 80 caracteres",
     lastName: "El apellido es obligatorio",

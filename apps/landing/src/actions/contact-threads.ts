@@ -83,12 +83,12 @@ const REPLY_ERRORS: Record<
   },
   es: {
     not_found:
-      "El link de esta conversación no es válido. Volvé a abrir el link del correo de DTMones.",
+      "El link de esta conversación no es válido. Vuelve a abrir el link del correo de DTMones.",
     closed:
-      "DTMones cerró esta conversación, así que no recibe mensajes nuevos. Para escribir de nuevo, usá dtmones.com/contact.",
+      "DTMones cerró esta conversación, así que no recibe mensajes nuevos. Para escribirnos de nuevo, usa dtmones.com/contact.",
     limit:
-      "Enviaste 20 mensajes. Esperá una respuesta de DTMones antes de volver a escribir.",
-    invalid: "Escribí entre 1 y 2.000 caracteres.",
+      "Enviaste 20 mensajes. Espera una respuesta de DTMones antes de volver a escribir.",
+    invalid: "Escribe entre 1 y 2.000 caracteres.",
   },
 };
 

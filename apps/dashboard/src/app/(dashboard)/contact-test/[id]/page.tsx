@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
+import { AutoRefresh } from "@/components/contact-test/auto-refresh";
 import { ContactThreadView } from "@/components/contact-test/contact-thread-view";
 import { PageShell } from "@/components/page/page-frame";
 import { db } from "@/lib/db";
@@ -30,6 +31,7 @@ export default async function Page({
 
   return (
     <PageShell>
+      <AutoRefresh />
       <ContactThreadView thread={thread} />
     </PageShell>
   );

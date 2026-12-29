@@ -123,8 +123,9 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Close conversation</AlertDialogTitle>
                   <AlertDialogDescription>
-                    {name} can still read it on their private page, but
-                    can&apos;t reply. You can&apos;t reopen it.
+                    {name} won&apos;t be able to read or answer it any more:
+                    their link will say the conversation is closed. You
+                    can&apos;t reopen it.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -218,7 +219,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
       {closed ? (
         <p className="text-muted-foreground bg-muted/45 rounded-lg px-4 py-3 text-sm">
           Closed on <LocalTime value={thread.closedAt!} />. {thread.firstName}{" "}
-          can read it but can&apos;t reply.
+          can no longer read or answer it; their link says it&apos;s closed.
         </p>
       ) : (
         <form

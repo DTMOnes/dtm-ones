@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { hashContactToken } from "@dtm/database/contact-link";
 import { getContactConversation } from "@dtm/database/contact-threads";
 
@@ -31,6 +31,10 @@ export default async function Page({
   );
   if (!conversation) {
     notFound();
+  }
+  // A closed conversation can't be read any more; the link says so instead.
+  if (conversation.closed) {
+    redirect(`/conversation/closed?lang=${conversation.language}`);
   }
 
   return <ConversationView token={token} conversation={conversation} />;

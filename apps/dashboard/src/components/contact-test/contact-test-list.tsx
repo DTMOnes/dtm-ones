@@ -55,8 +55,8 @@ export function ContactTestIntro() {
           Write your reply by hand and press Send reply. The person gets an
           email with a private link, reads your reply on dtmones.com and can
           answer there. You&apos;ll get an email when they do. Use Close
-          conversation when it&apos;s finished; the person can still read it but
-          can&apos;t reply.
+          conversation when it&apos;s finished; after that the person can&apos;t
+          read or answer it: their link says the conversation is closed.
         </p>
       </div>
     </div>

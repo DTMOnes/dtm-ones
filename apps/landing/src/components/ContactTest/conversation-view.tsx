@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import type { ContactConversation as Conversation } from "@dtm/database/contact-threads";
@@ -32,6 +32,38 @@ function LocalTime({ value, lang }: { value: string; lang: Lang }) {
   return <time dateTime={value}>{text}</time>;
 }
 
+const REFRESH_MS = 30_000;
+const IDLE_MS = 10 * 60_000;
+
+/** Fetches the page data again every 30 s while the tab is in view and was used in the
+ * last 10 minutes, and whenever the tab comes back into view. Not a page reload. */
+function useAutoRefresh() {
+  const router = useRouter();
+  useEffect(() => {
+    let lastUsed = Date.now();
+    const used = () => {
+      lastUsed = Date.now();
+    };
+    const visible = () => document.visibilityState === "visible";
+    const onVisibility = () => {
+      if (!visible()) return;
+      used();
+      router.refresh();
+    };
+    const timer = setInterval(() => {
+      if (visible() && Date.now() - lastUsed < IDLE_MS) router.refresh();
+    }, REFRESH_MS);
+    const events = ["pointerdown", "pointermove", "keydown", "scroll"];
+    for (const e of events) window.addEventListener(e, used, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(timer);
+      for (const e of events) window.removeEventListener(e, used);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [router]);
+}
+
 export default function ConversationView({
   token,
   conversation,
@@ -46,13 +78,17 @@ export default function ConversationView({
   const max = REPLY_MAX.toLocaleString(lang === "es" ? "es-AR" : "en");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { messages, closed } = conversation;
+  const { messages } = conversation;
 
   // Same rule as the database: 20 messages in a row, then wait for DTMones.
   const lastStaff = messages.findLastIndex((m) => m.author === "staff");
   const inARow = messages.length - 1 - lastStaff;
   const atLimit = inARow >= 20;
   const answered = lastStaff >= 0;
+
+  // New replies show up without reloading: the page data is fetched again, typing stays.
+  // If DTMones closes it meanwhile, the page sends the person to /conversation/closed.
+  useAutoRefresh();
 
   const send = useAction(replyContactThreadAction, {
     onSuccess: () => {
@@ -111,13 +147,9 @@ export default function ConversationView({
           })}
         </ol>
 
-        {!answered && !closed ? (
-          <p className={extra.notice}>{t.waiting}</p>
-        ) : null}
+        {!answered ? <p className={extra.notice}>{t.waiting}</p> : null}
 
-        {closed ? (
-          <p className={extra.notice}>{t.closed}</p>
-        ) : atLimit ? (
+        {atLimit ? (
           <p className={extra.notice}>{t.limit}</p>
         ) : (
           <form
