@@ -39,10 +39,10 @@ export const COPY = {
   },
   es: {
     kicker: "Contacto",
-    title: "Contactanos",
-    lede: "Jugadores, entrenadores y clubes: escribinos.",
-    howTitle: "Cómo te vamos a responder",
-    how: "Envianos tu mensaje con el formulario. Apenas lo envíes, vas a recibir un link privado a tu conversación, en esta página y por correo. Abrilo para leer nuestra respuesta y contestar en dtmones.com, sin necesidad de crear una cuenta. Cuando respondamos, te avisamos por correo. También te pedimos tu teléfono por si necesitamos contactarte de otra forma. El link es solo tuyo, así que no lo compartas. La conversación sigue abierta hasta que la demos por terminada.",
+    title: "Contáctanos",
+    lede: "Jugadores, entrenadores y clubes: escríbenos.",
+    howTitle: "Cómo te responderemos",
+    how: "Envíanos tu mensaje con el formulario. En cuanto lo envíes, recibirás un link privado a tu conversación, en esta página y por correo. Ábrelo para leer nuestra respuesta y contestar en dtmones.com, sin necesidad de crear una cuenta. Cuando respondamos, te avisaremos por correo. También te pedimos tu teléfono por si necesitamos contactarte de otra forma. El link es solo tuyo, así que no lo compartas. La conversación sigue abierta hasta que la demos por terminada.",
     inquiry: "Tipo de consulta",
     seeking: "Busco representación",
     looking: "Busco un jugador",
@@ -55,23 +55,23 @@ export const COPY = {
     phone: "Teléfono",
     countryCode: "Código de país",
     message: "Mensaje",
-    messagePlaceholder: "Contanos qué necesitás",
+    messagePlaceholder: "Cuéntanos qué necesitas",
     send: "Enviar mensaje",
     sending: "Enviando…",
     sent: "Mensaje enviado",
     thanks: (name: string) =>
-      `Gracias por escribir a DTMones, ${name}. Recibimos tu mensaje y te vamos a responder pronto.`,
+      `Gracias por escribir a DTMones, ${name}. Recibimos tu mensaje y te responderemos pronto.`,
     yourConversation: "Tu conversación privada",
     open: "Abrir conversación",
     copy: "Copiar link",
     copied: "Link copiado",
-    copyFailed: "No se pudo copiar: seleccioná el link y copialo",
+    copyFailed: "No se pudo copiar: selecciona el link y cópialo",
     linkHow:
-      "Abrí este link para leer nuestra respuesta y contestar en dtmones.com, sin necesidad de crear una cuenta. Guardalo en privado: cualquiera que tenga el link puede leer la conversación.",
+      "Abre este link para leer nuestra respuesta y contestar en dtmones.com, sin necesidad de crear una cuenta. Guárdalo en privado: cualquiera que tenga el link puede leer la conversación.",
     emailed: (email: string) =>
-      `También te enviamos este link a ${email}. Si no te llega, revisá la carpeta de spam, o guardá el link ahora.`,
+      `También te enviamos este link a ${email}. Si no te llega, revisa la carpeta de spam, o guarda el link ahora.`,
     notEmailed:
-      "Ahora no pudimos enviarte este link por correo, así que guardalo ya: copialo o abrí la conversación.",
+      "Ahora no pudimos enviarte este link por correo, así que guárdalo ya: cópialo o abre la conversación.",
     again: "Enviar otro mensaje",
   },
 } as const;
@@ -88,8 +88,6 @@ export const CONVERSATION_COPY = {
     you: "You",
     waiting:
       "We received your message and will reply soon. We'll email you when we do.",
-    closed:
-      "DTMones closed this conversation. You can still read it, but you can't reply. To write to us again, use dtmones.com/contact.",
     limit:
       "You've sent 20 messages. Please wait for a reply from DTMones before writing again.",
     writeBack: "Write back",
@@ -103,17 +101,31 @@ export const CONVERSATION_COPY = {
     title: "Tu conversación con DTMones",
     lede: (name: string) =>
       `Hola ${name}. Esta página es solo tuya: no compartas su link.`,
-    you: "Vos",
+    you: "Tú",
     waiting:
-      "Recibimos tu mensaje y te vamos a responder pronto. Te avisamos por correo cuando lo hagamos.",
-    closed:
-      "DTMones cerró esta conversación. Podés seguir leyéndola, pero no responder. Para escribirnos de nuevo, usá dtmones.com/contact.",
+      "Recibimos tu mensaje y te responderemos pronto. Te avisaremos por correo cuando lo hagamos.",
     limit:
-      "Enviaste 20 mensajes. Esperá una respuesta de DTMones antes de volver a escribir.",
+      "Enviaste 20 mensajes. Espera una respuesta de DTMones antes de volver a escribir.",
     writeBack: "Responder",
     placeholder: "Tu mensaje",
     send: "Enviar mensaje",
     sending: "Enviando…",
-    length: (max: string) => `Escribí entre 1 y ${max} caracteres.`,
+    length: (max: string) => `Escribe entre 1 y ${max} caracteres.`,
+  },
+} as const;
+
+/** /conversation/closed: where a closed conversation's link leads. */
+export const CLOSED_COPY = {
+  en: {
+    kicker: "Private conversation",
+    title: "This conversation is closed",
+    body: "DTMones closed this conversation, so it can no longer be read or answered. If you need anything else, write to us again from the contact form.",
+    cta: "Contact us",
+  },
+  es: {
+    kicker: "Conversación privada",
+    title: "Esta conversación está cerrada",
+    body: "DTMones cerró esta conversación, así que ya no se puede leer ni responder. Si necesitas algo más, escríbenos de nuevo desde el formulario de contacto.",
+    cta: "Contáctanos",
   },
 } as const;

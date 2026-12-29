@@ -3,6 +3,7 @@ import {
   ContactTestIntro,
   ContactTestList,
 } from "@/components/contact-test/contact-test-list";
+import { AutoRefresh } from "@/components/contact-test/auto-refresh";
 import { PageShell } from "@/components/page/page-frame";
 import { db } from "@/lib/db";
 import {
@@ -35,6 +36,7 @@ export default async function Page({
 
   return (
     <PageShell>
+      <AutoRefresh />
       <ContactTestIntro />
       <ContactTestFilter counts={counts} active={filter} />
       <ContactTestList
