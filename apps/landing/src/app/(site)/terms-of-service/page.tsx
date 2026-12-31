@@ -44,9 +44,10 @@ export default function Page() {
       <p>
         The link to your conversation is only for you: do not share it. Messages
         can include links only from the sites the form lists, such as YouTube,
-        Instagram and Eurobasket. You can send up to 20 messages in a row before
-        DTMones replies. DTMones may close a conversation at any time; after
-        that, its link no longer opens it.
+        Instagram and Eurobasket. After the form, you can write again once
+        DTMones replies; from then on, up to 20 messages in a row before each
+        reply. DTMones may close a conversation at any time; after that, its
+        link no longer opens it.
       </p>
 
       <h2>Changes</h2>

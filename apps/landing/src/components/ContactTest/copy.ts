@@ -91,7 +91,7 @@ export const CONVERSATION_COPY = {
     newMessages: (n: number) =>
       n === 1 ? "1 new message" : `${n} new messages`,
     waiting:
-      "We received your message and will reply soon. We'll email you when we do.",
+      "We received your message and will reply soon. We'll email you when we do, and then you can write back here.",
     limit:
       "You've sent 20 messages. Please wait for a reply from DTMones before writing again.",
     writeBack: "Write back",
@@ -111,7 +111,7 @@ export const CONVERSATION_COPY = {
     newMessages: (n: number) =>
       n === 1 ? "1 mensaje nuevo" : `${n} mensajes nuevos`,
     waiting:
-      "Recibimos tu mensaje y te responderemos pronto. Te avisaremos por correo cuando lo hagamos.",
+      "Recibimos tu mensaje y te responderemos pronto. Te avisaremos por correo cuando lo hagamos y desde ese momento podrás responder aquí.",
     limit:
       "Enviaste 20 mensajes. Espera una respuesta de DTMones antes de volver a escribir.",
     writeBack: "Responder",
