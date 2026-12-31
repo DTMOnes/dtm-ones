@@ -40,6 +40,15 @@ export default function Page() {
         relationship.
       </p>
 
+      <h2>Private conversations</h2>
+      <p>
+        The link to your conversation is only for you: do not share it. Messages
+        can include links only from the sites the form lists, such as YouTube,
+        Instagram and Eurobasket. You can send up to 20 messages in a row before
+        DTMones replies. DTMones may close a conversation at any time; after
+        that, its link no longer opens it.
+      </p>
+
       <h2>Changes</h2>
       <p>
         We may update these terms as the site changes. Continued use after an

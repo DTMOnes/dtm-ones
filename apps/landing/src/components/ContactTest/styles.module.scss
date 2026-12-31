@@ -93,6 +93,12 @@
 }
 
 /* /conversation/<link>: the person's private page. */
+/* The site wrapper hides sideways overflow, which stops the sticky reply box; clip
+   hides it the same way without that. Only on this page, the rest of the site keeps hidden. */
+:global(.page-scroll):has(.conversation) {
+  overflow-x: clip;
+}
+
 .conversation {
   flex: 1 0 auto;
   padding: 72px var(--gutter) 96px;
@@ -165,6 +171,19 @@
   overflow-wrap: anywhere;
 }
 
+.messageLink {
+  color: var(--sky-300);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.earlier {
+  align-self: center;
+  margin-bottom: 8px;
+}
+
 .notice {
   @include type.body(14px);
   margin: 28px 0 0;
@@ -175,8 +194,86 @@
   color: var(--ink-2);
 }
 
+/* Stays at the bottom of the screen while scrolling up through the chat. The
+   ::before paints its background and line edge to edge, behind the box. */
 .replyForm {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   margin-top: 36px;
+  padding: 16px 0 20px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -100vmax;
+    z-index: -1;
+    border-top: 1px solid var(--line);
+    background: var(--navy-950);
+  }
+}
+
+/* "Go to the latest message": sits just above the sticky reply box. */
+.jump {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--navy-800);
+  color: var(--color-white);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--blue-500);
+  }
+}
+
+/* Red count of new messages on the round button. */
+.jumpCount {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--red-500);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* "3 new messages": a red line before the first reply the person hasn't seen. */
+.newLine {
+  @include type.label(11px, 0.18em);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  color: var(--red-400);
+  scroll-margin-top: 110px;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--red-500);
+    opacity: 0.55;
+  }
+}
+
+/* The 20-messages notice takes the reply box's place at the bottom. */
+.stuck {
+  position: sticky;
+  bottom: 16px;
 }
 
 .replyLabel {
@@ -194,6 +291,7 @@
   background: var(--navy-900);
   color: var(--color-white);
   font: 500 15px/1.6 var(--font-body);
+  max-height: 40vh;
   resize: vertical;
   outline: none;
 

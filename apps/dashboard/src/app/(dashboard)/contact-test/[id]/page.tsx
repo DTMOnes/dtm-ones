@@ -7,7 +7,7 @@ import { PageShell } from "@/components/page/page-frame";
 import { db } from "@/lib/db";
 import {
   getContactThread,
-  markContactThreadRead,
+  markContactThreadSeen,
 } from "@/utils/contact-threads";
 
 export default async function Page({
@@ -24,8 +24,13 @@ export default async function Page({
   if (!thread) {
     notFound();
   }
+  // thread keeps the previous visit's time, so this visit still marks what's new.
+  await markContactThreadSeen(
+    db,
+    id,
+    thread.messages.at(-1)?.createdAt ?? thread.createdAt,
+  );
   if (thread.status === "new") {
-    await markContactThreadRead(db, id);
     thread.status = "read";
   }
 

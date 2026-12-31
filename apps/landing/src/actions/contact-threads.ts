@@ -1,9 +1,12 @@
 "use server";
 
+import { after } from "next/server";
 import {
   autoReplyEmail,
   EMAIL_REPLY_TO,
+  lastBurst,
   sendEmail,
+  waitForQuiet,
   staffNoticeEmail,
 } from "@dtm/database/contact-email";
 import {
@@ -14,6 +17,7 @@ import {
 } from "@dtm/database/contact-link";
 import {
   createContactThread,
+  getContactConversation,
   replyToContactThread,
   setContactThreadAutoReply,
 } from "@dtm/database/contact-threads";
@@ -106,11 +110,8 @@ export const replyContactThreadAction = actionClient
       );
     }
 
-    const result = await replyToContactThread(
-      db,
-      hashContactToken(parsedInput.token),
-      parsedInput.body,
-    );
+    const tokenHash = hashContactToken(parsedInput.token);
+    const result = await replyToContactThread(db, tokenHash, parsedInput.body);
     if (result.status !== "ok") {
       throw new AppError(
         "REPLY_REFUSED",
@@ -118,22 +119,36 @@ export const replyContactThreadAction = actionClient
       );
     }
 
-    // Saved: if the notice fails, the dashboard still shows the conversation as New.
-    const notice = await sendEmail(
-      env.RESEND_API_KEY,
-      staffNoticeEmail({
-        to: EMAIL_REPLY_TO,
-        name: `${result.firstName} ${result.lastName}`,
-        body: parsedInput.body,
-        threadId: result.threadId,
-      }),
-    );
-    if (!notice.sent) {
-      console.error({
-        actionName: "replyContactThread",
-        notice: notice.reason,
-      });
-    }
+    // The notice waits 15 s and goes only if the person sent nothing newer meanwhile; the
+    // newest message's wait sends it, with the whole burst. The first message is the
+    // form's, which sends no notice, so it never counts.
+    const personMessages = async () =>
+      ((await getContactConversation(db, tokenHash))?.messages ?? [])
+        .slice(1)
+        .filter((m) => m.author === "person");
+    const sentSoFar = (await personMessages()).length;
+    after(async () => {
+      await waitForQuiet();
+      const messages = await personMessages();
+      if (messages.length !== sentSoFar) return;
+
+      // Saved: if the notice fails, the dashboard still shows the conversation as New.
+      const notice = await sendEmail(
+        env.RESEND_API_KEY,
+        staffNoticeEmail({
+          to: EMAIL_REPLY_TO,
+          name: `${result.firstName} ${result.lastName}`,
+          bodies: lastBurst(messages).map((m) => m.body),
+          threadId: result.threadId,
+        }),
+      );
+      if (!notice.sent) {
+        console.error({
+          actionName: "replyContactThread",
+          notice: notice.reason,
+        });
+      }
+    });
 
     return { ok: true as const };
   });

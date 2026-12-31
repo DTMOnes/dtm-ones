@@ -56,7 +56,8 @@ export function ContactTestIntro() {
           email with a private link, reads your reply on dtmones.com and can
           answer there. You&apos;ll get an email when they do. Use Close
           conversation when it&apos;s finished; after that the person can&apos;t
-          read or answer it: their link says the conversation is closed.
+          read or answer it: their link says the conversation is closed. Once
+          closed, Delete conversation erases it for good.
         </p>
       </div>
     </div>

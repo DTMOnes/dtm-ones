@@ -1,34 +1,6 @@
-/**
- * Links people may share in Contact Test messages. A site's subdomains count too
- * (m.youtube.com, docs.google.com, basketball.eurobasket.com). To allow another site,
- * add its domain here and its name to LINK_ERRORS.
- */
-const ALLOWED_DOMAINS = [
-  "dtmones.com",
-  "youtube.com",
-  "youtu.be",
-  "instagram.com",
-  "facebook.com",
-  "fb.com",
-  "fb.watch",
-  "x.com",
-  "twitter.com",
-  "wa.me",
-  "whatsapp.com",
-  "google.com",
-  "google.com.ar",
-  "maps.app.goo.gl",
-  "laliganacional.com.ar",
-  "cabb.com.ar",
-  "argentina.basketball",
-  // Eurobasket and its sister sites.
-  "eurobasket.com",
-  "latinbasket.com",
-  "asia-basket.com",
-  "afrobasket.com",
-  "usbasket.com",
-  "australiabasket.com",
-];
+import { isAllowedHost } from "@dtm/database/allowed-links";
+
+/* The allowed sites live in @dtm/database/allowed-links, shared with the chat links. */
 
 /** Without http:// or www., "word.word" counts as a link only with a common ending. */
 const COMMON_ENDINGS = new Set(
@@ -50,7 +22,7 @@ export function blockedLink(text: string): string | null {
       rawHost.toLowerCase().startsWith("www.") ||
       COMMON_ENDINGS.has(ending.toLowerCase());
     if (!looksLikeLink) continue;
-    if (!ALLOWED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) {
+    if (!isAllowedHost(host)) {
       return host;
     }
   }

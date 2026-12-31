@@ -10,6 +10,36 @@ export const EMAIL_REPLY_TO = "contact.dtmones@gmail.com";
 export type Email = { to: string; subject: string; html: string; text: string };
 export type EmailResult = { sent: true } | { sent: false; reason: string };
 
+/**
+ * Chat emails go out 15 seconds after a side's last message. Each message waits that
+ * long and emails only if no newer message from the same side came meanwhile, so five
+ * messages in 10 seconds are one email.
+ */
+export const EMAIL_QUIET_MS = 15_000;
+
+export function waitForQuiet(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, EMAIL_QUIET_MS));
+}
+
+/**
+ * The messages that go in one email: the last one and those just before it, each
+ * sent under 15 seconds after the previous (plus 1 s for the wait's own delay; more would repeat messages in two emails).
+ */
+export function lastBurst<T extends { createdAt: Date | string }>(
+  messages: T[],
+): T[] {
+  let first = messages.length - 1;
+  while (
+    first > 0 &&
+    new Date(messages[first]!.createdAt).getTime() -
+      new Date(messages[first - 1]!.createdAt).getTime() <
+      EMAIL_QUIET_MS + 1_000
+  ) {
+    first--;
+  }
+  return messages.slice(Math.max(first, 0));
+}
+
 export async function sendEmail(
   apiKey: string | undefined,
   email: Email,
@@ -32,7 +62,10 @@ export async function sendEmail(
       body: JSON.stringify({
         from: EMAIL_FROM,
         reply_to: EMAIL_REPLY_TO,
-        ...email,
+        to: email.to,
+        subject: email.subject,
+        html: email.html,
+        text: email.text,
       }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -167,28 +200,34 @@ export function autoReplyEmail(params: {
 
 export const DASHBOARD_URL = "https://dtm-ones-dashboard-eta.vercel.app";
 
-/** To DTMones when the person answers on their private page. */
+/** To DTMones when the person answers on their private page: every message of the burst. */
 export function staffNoticeEmail(params: {
   to: string;
   name: string;
-  body: string;
+  bodies: string[];
   threadId: string;
 }): Email {
   const url = `${DASHBOARD_URL}/contact-test/${params.threadId}`;
-  const quote = escapeHtml(params.body).replaceAll("\n", "<br>");
+  const quotes = params.bodies.map(
+    (body) =>
+      `<span style="display:block;border-left:3px solid #e10a1e;padding:4px 0 4px 12px;color:#0a1530">${escapeHtml(body).replaceAll("\n", "<br>")}</span>`,
+  );
+  const several = params.bodies.length > 1;
   return {
     to: params.to,
-    subject: `New reply from ${params.name} (Contact Test)`,
+    subject: several
+      ? `${params.bodies.length} new replies from ${params.name} (Contact Test)`
+      : `New reply from ${params.name} (Contact Test)`,
     html: layout({
       kicker: "Contact Test",
       title: ["New reply", "from the web"],
       paragraphs: [
         `<strong style="color:#0a1530">${escapeHtml(params.name)}</strong> answered in Contact Test:`,
-        `<span style="display:block;border-left:3px solid #e10a1e;padding:4px 0 4px 12px;color:#0a1530">${quote}</span>`,
+        ...quotes,
         "Reply from the dashboard so they get an email with their private link.",
       ],
       button: { label: "Open in dashboard", url },
     }),
-    text: `${params.name} answered in Contact Test:\n\n${params.body}\n\nOpen in dashboard: ${url}`,
+    text: `${params.name} answered in Contact Test:\n\n${params.bodies.join("\n\n")}\n\nOpen in dashboard: ${url}`,
   };
 }

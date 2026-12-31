@@ -6,7 +6,7 @@ import LegalDoc from "@/components/Legal";
 export const metadata: Metadata = {
   title: "Privacy Policy | DTMones",
   description:
-    "How DTMones handles information on the public website. This site does not use cookies.",
+    "How DTMones handles information on the public website. No tracking cookies, no cookie banner.",
 };
 
 export default function Page() {
@@ -14,14 +14,16 @@ export default function Page() {
     <LegalDoc title="Privacy Policy">
       <p>
         This policy describes how the DTMones public website handles
-        information. This site does not use cookies and does not show a cookie
-        banner.
+        information. This site does not use tracking cookies and does not show a
+        cookie banner.
       </p>
 
       <h2>Cookies</h2>
       <p>
-        We do not set cookies on this website. We do not use analytics cookies,
-        advertising cookies, or a cookie consent tool.
+        We do not use analytics cookies, advertising cookies, or a cookie
+        consent tool. We set one cookie, and only if you enter the Players
+        access password: it keeps the Players page open for you until you close
+        the browser. It holds no personal information and does not track you.
       </p>
       <p>
         Player highlight videos are embedded with YouTube privacy-enhanced mode
@@ -43,6 +45,33 @@ export default function Page() {
         and we do not use it for advertising.
       </p>
 
+      <h2>Private conversations</h2>
+      <p>
+        If you write to us from the conversation form, we also collect your
+        first and last name, the language you write in, and every message you
+        and DTMones send in that conversation.
+      </p>
+      <ul>
+        <li>
+          You get a private link to your conversation, on the page and by email.
+          Anyone with that link can read the conversation, so keep it to
+          yourself.
+        </li>
+        <li>
+          We email you that link, and a note when DTMones replies. Emails are
+          sent through Resend, our email provider, and only to the address you
+          gave us.
+        </li>
+        <li>
+          When DTMones closes a conversation, its link stops working. Staff can
+          still see it to follow up on your inquiry.
+        </li>
+      </ul>
+      <p>
+        To have your conversation deleted, ask us through the{" "}
+        <Link href="/contact">contact form</Link>.
+      </p>
+
       <h2>Browsing</h2>
       <p>
         You can browse the Roster and public pages without creating an account
@@ -56,8 +85,8 @@ export default function Page() {
 
       <h2>Questions</h2>
       <p>
-        For privacy questions, use the <Link href="/contact">contact form</Link>.
-        Related terms for using the site are in the{" "}
+        For privacy questions, use the <Link href="/contact">contact form</Link>
+        . Related terms for using the site are in the{" "}
         <Link href="/terms-of-service">Terms and Conditions</Link>.
       </p>
     </LegalDoc>
