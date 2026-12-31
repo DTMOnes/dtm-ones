@@ -263,7 +263,7 @@ export default function ConversationView({
   const [error, setError] = useState<string | null>(null);
   const { messages } = conversation;
 
-  // Same rule as the database: 20 messages in a row, then wait for DTMones.
+  // After the form, nothing until DTMones replies; then the database's rule: 20 in a row.
   const lastStaff = messages.findLastIndex((m) => m.author === "staff");
   const inARow = messages.length - 1 - lastStaff;
   const atLimit = inARow >= 20;
@@ -396,9 +396,12 @@ export default function ConversationView({
           })}
         </ol>
 
-        {!answered ? <p className={extra.notice}>{t.waiting}</p> : null}
-
-        {atLimit ? (
+        {!answered ? (
+          <p className={`${extra.notice} ${extra.stuck}`}>
+            {jumpButton}
+            {t.waiting}
+          </p>
+        ) : atLimit ? (
           <p className={`${extra.notice} ${extra.stuck}`}>
             {jumpButton}
             {t.limit}

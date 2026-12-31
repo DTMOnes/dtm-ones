@@ -75,7 +75,7 @@ export const createContactThreadAction = actionClient
 
 const REPLY_ERRORS: Record<
   "en" | "es",
-  Record<"not_found" | "closed" | "limit" | "invalid", string>
+  Record<"not_found" | "closed" | "limit" | "invalid" | "waiting", string>
 > = {
   en: {
     not_found:
@@ -85,6 +85,8 @@ const REPLY_ERRORS: Record<
     limit:
       "You've sent 20 messages. Please wait for a reply from DTMones before writing again.",
     invalid: "Write between 1 and 2,000 characters.",
+    waiting:
+      "DTMones hasn't replied to your first message yet. You can write back here once we reply; we'll email you.",
   },
   es: {
     not_found:
@@ -94,6 +96,8 @@ const REPLY_ERRORS: Record<
     limit:
       "Enviaste 20 mensajes. Espera una respuesta de DTMones antes de volver a escribir.",
     invalid: "Escribe entre 1 y 2.000 caracteres.",
+    waiting:
+      "DTMones todavía no respondió tu primer mensaje. Podrás escribir aquí cuando respondamos; te avisaremos por correo.",
   },
 };
 
@@ -111,6 +115,19 @@ export const replyContactThreadAction = actionClient
     }
 
     const tokenHash = hashContactToken(parsedInput.token);
+    // After the form, the person writes again only once DTMones has replied; from then
+    // on the database's rule applies (20 in a row). Not found and closed: the reply says.
+    const conversation = await getContactConversation(db, tokenHash);
+    if (
+      conversation &&
+      !conversation.closed &&
+      !conversation.messages.some((m) => m.author === "staff")
+    ) {
+      throw new AppError(
+        "REPLY_REFUSED",
+        REPLY_ERRORS[parsedInput.lang].waiting,
+      );
+    }
     const result = await replyToContactThread(db, tokenHash, parsedInput.body);
     if (result.status !== "ok") {
       throw new AppError(
