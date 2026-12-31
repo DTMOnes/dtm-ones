@@ -58,6 +58,30 @@ function MessageText({ text }: { text: string }) {
   );
 }
 
+/**
+ * Scrolls the page to y with an ease-out curve (fast, then settling). Instant for
+ * people whose device asks for less motion.
+ */
+function easeScrollTo(y: number) {
+  const from = window.scrollY;
+  const distance = y - from;
+  if (
+    Math.abs(distance) < 2 ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    window.scrollTo(0, y);
+    return;
+  }
+  const duration = Math.min(900, 450 + Math.abs(distance) / 8);
+  const started = performance.now();
+  const step = (now: number) => {
+    const t = Math.min(1, (now - started) / duration);
+    window.scrollTo(0, from + distance * (1 - (1 - t) ** 3));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 const PAGE_SIZE = 20;
 /** Messages left below the screen before the "go to the end" button shows. */
 const JUMP_AFTER = 15;
@@ -114,7 +138,8 @@ function useChatScroll(count: number) {
     farUp,
     jumpToEnd: () => {
       atEnd.current = true;
-      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
+      easeScrollTo(window.scrollY + end - window.innerHeight);
     },
     loadEarlier: () => {
       heightBefore.current = document.documentElement.scrollHeight;

@@ -75,6 +75,30 @@ function MessageText({ text }: { text: string }) {
   );
 }
 
+/**
+ * Scrolls the page to y with an ease-out curve (fast, then settling). Instant for
+ * people whose device asks for less motion.
+ */
+function easeScrollTo(y: number) {
+  const from = window.scrollY;
+  const distance = y - from;
+  if (
+    Math.abs(distance) < 2 ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    window.scrollTo(0, y);
+    return;
+  }
+  const duration = Math.min(900, 450 + Math.abs(distance) / 8);
+  const started = performance.now();
+  const step = (now: number) => {
+    const t = Math.min(1, (now - started) / duration);
+    window.scrollTo(0, from + distance * (1 - (1 - t) ** 3));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 const PAGE_SIZE = 20;
 /** Messages left below the screen before the "go to the end" button shows. */
 const JUMP_AFTER = 15;
@@ -131,7 +155,8 @@ function useChatScroll(count: number) {
     farUp,
     jumpToEnd: () => {
       atEnd.current = true;
-      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
+      easeScrollTo(window.scrollY + end - window.innerHeight);
     },
     loadEarlier: () => {
       heightBefore.current = document.documentElement.scrollHeight;
@@ -168,16 +193,8 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
     onSuccess: ({ data }) => {
       setBody("");
       followEnd();
-      if (!data) return;
-      if (data.email === null) {
-        toast.success(
-          `Reply sent. It goes in the email ${thread.firstName} gets for your reply from less than 2 minutes ago.`,
-        );
-      } else if (data.email.sent) {
-        toast.success(
-          `Reply sent. ${thread.firstName} gets an email with the link in 2 minutes.`,
-        );
-      } else {
+      // The reply showing up in the chat is the confirmation; only a failed email says so.
+      if (data?.email && !data.email.sent) {
         toast.error(
           `Reply saved, but the email was not sent: ${data.email.reason} Use Send email again.`,
           { duration: 15_000 },
