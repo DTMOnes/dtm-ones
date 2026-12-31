@@ -87,6 +87,7 @@ export const CONVERSATION_COPY = {
       `Hi ${name}. This page is only yours: please don't share its link.`,
     you: "You",
     earlier: "Load more",
+    toEnd: "Go to the latest message",
     waiting:
       "We received your message and will reply soon. We'll email you when we do.",
     limit:
@@ -104,6 +105,7 @@ export const CONVERSATION_COPY = {
       `Hola ${name}. Esta página es solo tuya: no compartas su link.`,
     you: "Tú",
     earlier: "Cargar más",
+    toEnd: "Ir al último mensaje",
     waiting:
       "Recibimos tu mensaje y te responderemos pronto. Te avisaremos por correo cuando lo hagamos.",
     limit:

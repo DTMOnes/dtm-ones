@@ -10,7 +10,11 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { linkParts } from "@dtm/database/allowed-links";
-import { ArrowLeftIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import {
+  ArrowLeftIcon,
+  CaretDownIcon,
+  LockSimpleIcon,
+} from "@phosphor-icons/react";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
 
@@ -72,6 +76,8 @@ function MessageText({ text }: { text: string }) {
 }
 
 const PAGE_SIZE = 20;
+/** Messages left below the screen before the "go to the end" button shows. */
+const JUMP_AFTER = 15;
 
 /**
  * Opens at the newest message and shows the last 20; "Load more" adds 20
@@ -84,6 +90,8 @@ function useChatScroll(count: number) {
   const atEnd = useRef(true);
   const shown = useRef(count);
   const heightBefore = useRef<number | null>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [farUp, setFarUp] = useState(false);
   // Braces: newer browsers return a Promise from scrollIntoView, which an effect must not.
   const toEnd = () => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -93,6 +101,10 @@ function useChatScroll(count: number) {
     const onScroll = () => {
       const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
       atEnd.current = end <= window.innerHeight + 160;
+      const below = [...(listRef.current?.children ?? [])].filter(
+        (li) => li.getBoundingClientRect().top > window.innerHeight,
+      ).length;
+      setFarUp(below >= JUMP_AFTER);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -115,6 +127,12 @@ function useChatScroll(count: number) {
   return {
     start,
     endRef,
+    listRef,
+    farUp,
+    jumpToEnd: () => {
+      atEnd.current = true;
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    },
     loadEarlier: () => {
       heightBefore.current = document.documentElement.scrollHeight;
       setStart((s) => Math.max(0, s - PAGE_SIZE));
@@ -132,9 +150,8 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
   const [closeOpen, setCloseOpen] = useState(false);
   const name = `${thread.firstName} ${thread.lastName}`;
   const closed = thread.closedAt !== null;
-  const { start, endRef, loadEarlier, followEnd } = useChatScroll(
-    thread.messages.length,
-  );
+  const { start, endRef, listRef, farUp, jumpToEnd, loadEarlier, followEnd } =
+    useChatScroll(thread.messages.length);
 
   const showError = ({
     error,
@@ -190,6 +207,19 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
     },
     onError: showError,
   });
+
+  // Round button above the reply box when the reader is far up the chat.
+  const jumpButton = farUp ? (
+    <Button
+      type="button"
+      size="icon"
+      aria-label="Go to the latest message"
+      onClick={jumpToEnd}
+      className="absolute right-6 bottom-full mb-3 size-11 rounded-full shadow-lg md:right-10"
+    >
+      <CaretDownIcon weight="bold" />
+    </Button>
+  ) : null;
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-8">
@@ -294,7 +324,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
       <h2 className="text-muted-foreground -mb-4 text-xs font-bold tracking-[0.14em] uppercase">
         Conversation
       </h2>
-      <ol className="flex flex-col gap-3">
+      <ol ref={listRef} className="flex flex-col gap-3">
         {start > 0 ? (
           <li className="self-center">
             <Button
@@ -346,7 +376,8 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
       </ol>
 
       {closed ? (
-        <p className="text-muted-foreground bg-muted/45 rounded-lg px-4 py-3 text-sm">
+        <p className="text-muted-foreground bg-muted/45 sticky bottom-0 rounded-lg px-4 py-3 text-sm">
+          {jumpButton}
           Closed on <LocalTime value={thread.closedAt!} />. {thread.firstName}{" "}
           can no longer read or answer it; their link says it&apos;s closed.
         </p>
@@ -360,6 +391,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
             send.execute({ threadId: thread.id, body });
           }}
         >
+          {jumpButton}
           <label htmlFor="reply" className="text-sm font-medium">
             Reply
           </label>

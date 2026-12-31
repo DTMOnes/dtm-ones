@@ -194,18 +194,50 @@
   color: var(--ink-2);
 }
 
-/* Stays at the bottom of the screen while scrolling up through the chat. The shadow
-   and clip stretch its background edge to edge. */
+/* Stays at the bottom of the screen while scrolling up through the chat. The
+   ::before paints its background and line edge to edge, behind the box. */
 .replyForm {
   position: sticky;
   bottom: 0;
   z-index: 2;
   margin-top: 36px;
   padding: 16px 0 20px;
-  border-top: 1px solid var(--line);
-  background: var(--navy-950);
-  box-shadow: 0 0 0 100vmax var(--navy-950);
-  clip-path: inset(0 -100vmax);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -100vmax;
+    z-index: -1;
+    border-top: 1px solid var(--line);
+    background: var(--navy-950);
+  }
+}
+
+/* "Go to the latest message": sits just above the sticky reply box. */
+.jump {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--navy-800);
+  color: var(--color-white);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--blue-500);
+  }
+}
+
+/* The 20-messages notice takes the reply box's place at the bottom. */
+.stuck {
+  position: sticky;
+  bottom: 16px;
 }
 
 .replyLabel {

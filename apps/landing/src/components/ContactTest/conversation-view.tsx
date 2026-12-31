@@ -13,7 +13,7 @@ import { linkParts } from "@dtm/database/allowed-links";
 import type { ContactConversation as Conversation } from "@dtm/database/contact-threads";
 
 import { replyContactThreadAction } from "@/actions/contact-threads";
-import { ArrowRightIcon } from "@/components/icons";
+import { ArrowRightIcon, ChevronDownIcon } from "@/components/icons";
 import { REPLY_MAX } from "@/lib/validation/contact-threads";
 
 import { CONVERSATION_COPY, type Lang } from "./copy";
@@ -59,6 +59,8 @@ function MessageText({ text }: { text: string }) {
 }
 
 const PAGE_SIZE = 20;
+/** Messages left below the screen before the "go to the end" button shows. */
+const JUMP_AFTER = 15;
 
 /**
  * Opens at the newest message and shows the last 20; the button above adds 20 more
@@ -71,6 +73,8 @@ function useChatScroll(count: number) {
   const atEnd = useRef(true);
   const shown = useRef(count);
   const heightBefore = useRef<number | null>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [farUp, setFarUp] = useState(false);
   // Braces: newer browsers return a Promise from scrollIntoView, which an effect must not.
   const toEnd = () => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -80,6 +84,10 @@ function useChatScroll(count: number) {
     const onScroll = () => {
       const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
       atEnd.current = end <= window.innerHeight + 160;
+      const below = [...(listRef.current?.children ?? [])].filter(
+        (li) => li.getBoundingClientRect().top > window.innerHeight,
+      ).length;
+      setFarUp(below >= JUMP_AFTER);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -102,6 +110,12 @@ function useChatScroll(count: number) {
   return {
     start,
     endRef,
+    listRef,
+    farUp,
+    jumpToEnd: () => {
+      atEnd.current = true;
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    },
     loadEarlier: () => {
       heightBefore.current = document.documentElement.scrollHeight;
       setStart((s) => Math.max(0, s - PAGE_SIZE));
@@ -166,9 +180,8 @@ export default function ConversationView({
   const inARow = messages.length - 1 - lastStaff;
   const atLimit = inARow >= 20;
   const answered = lastStaff >= 0;
-  const { start, endRef, loadEarlier, followEnd } = useChatScroll(
-    messages.length,
-  );
+  const { start, endRef, listRef, farUp, jumpToEnd, loadEarlier, followEnd } =
+    useChatScroll(messages.length);
 
   // New replies show up without reloading: the page data is fetched again, typing stays.
   // If DTMones closes it meanwhile, the page sends the person to /conversation/closed.
@@ -185,6 +198,19 @@ export default function ConversationView({
       router.refresh();
     },
   });
+
+  // Round button above the reply box when the reader is far up the chat.
+  const jumpButton = farUp ? (
+    <button
+      type="button"
+      className={extra.jump}
+      aria-label={t.toEnd}
+      title={t.toEnd}
+      onClick={jumpToEnd}
+    >
+      <ChevronDownIcon />
+    </button>
+  ) : null;
 
   return (
     <main className={extra.conversation} lang={lang}>
@@ -214,7 +240,7 @@ export default function ConversationView({
           {t.lede(conversation.firstName)}
         </p>
 
-        <ol className={extra.messages}>
+        <ol ref={listRef} className={extra.messages}>
           {start > 0 ? (
             <li className={extra.earlier}>
               <button
@@ -248,7 +274,10 @@ export default function ConversationView({
         {!answered ? <p className={extra.notice}>{t.waiting}</p> : null}
 
         {atLimit ? (
-          <p className={extra.notice}>{t.limit}</p>
+          <p className={`${extra.notice} ${extra.stuck}`}>
+            {jumpButton}
+            {t.limit}
+          </p>
         ) : (
           <form
             className={extra.replyForm}
@@ -259,6 +288,7 @@ export default function ConversationView({
               send.execute({ token, body, lang });
             }}
           >
+            {jumpButton}
             <label htmlFor="reply" className={extra.replyLabel}>
               {t.writeBack}
             </label>
