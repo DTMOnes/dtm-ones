@@ -1,12 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { emailTimeFor } from "@dtm/database/contact-email";
 
 import { env } from "@/config/env";
 import { db } from "@/lib/db";
 import { staffActionClient } from "@/lib/safe-action";
 import { contactThreadReplySchema } from "@/lib/validation/contact-threads";
-import { addStaffReply, sendStaffReplyEmail } from "@/utils/contact-threads";
+import {
+  addStaffReply,
+  sendStaffReplyEmail,
+  staffReplyOpensEmailWindow,
+} from "@/utils/contact-threads";
 
 export const sendContactThreadReplyAction = staffActionClient
   .metadata({ actionName: "sendContactThreadReply" })
@@ -18,10 +23,18 @@ export const sendContactThreadReplyAction = staffActionClient
       staffUserId: ctx.auth.user.id,
       body: parsedInput.body,
     });
-    const email = await sendStaffReplyEmail(db, messageId, {
-      resendApiKey: env.RESEND_API_KEY,
-      contactLinkKey: env.CONTACT_LINK_KEY,
-    });
+    // One email per 2 minutes: null means this reply rides in the one on its way.
+    const email = (await staffReplyOpensEmailWindow(db, parsedInput.threadId))
+      ? await sendStaffReplyEmail(
+          db,
+          messageId,
+          {
+            resendApiKey: env.RESEND_API_KEY,
+            contactLinkKey: env.CONTACT_LINK_KEY,
+          },
+          emailTimeFor(),
+        )
+      : null;
 
     revalidatePath("/contact-test");
 

@@ -7,8 +7,40 @@ export const EMAIL_FROM = "DTMones <contact@dtmones.com>";
 /** dtmones.com has no mailbox, so replies to an email go to the Gmail inbox. */
 export const EMAIL_REPLY_TO = "contact.dtmones@gmail.com";
 
-export type Email = { to: string; subject: string; html: string; text: string };
+export type Email = {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  /** Resend holds the email and sends it at this time. */
+  scheduledAt?: Date;
+};
 export type EmailResult = { sent: true } | { sent: false; reason: string };
+
+/** Chat emails wait 2 minutes, so a burst of messages is one email, not one each. */
+export const EMAIL_DELAY_MS = 2 * 60_000;
+
+/**
+ * Whether the newest of one side's messages (times oldest first) gets an email. A
+ * message opens a 2-minute window when it comes 2 minutes or more after the last one
+ * that did; its email goes out when the window ends, and the messages inside the
+ * window ride in it. So each side gets at most one chat email every 2 minutes.
+ */
+export function opensEmailWindow(times: (Date | string)[]): boolean {
+  let opener = -Infinity;
+  let opened = false;
+  for (const time of times) {
+    const t = new Date(time).getTime();
+    opened = t - opener >= EMAIL_DELAY_MS;
+    if (opened) opener = t;
+  }
+  return opened;
+}
+
+/** When the email of a message that opens a window goes out. */
+export function emailTimeFor(now = new Date()): Date {
+  return new Date(now.getTime() + EMAIL_DELAY_MS);
+}
 
 export async function sendEmail(
   apiKey: string | undefined,
@@ -32,7 +64,11 @@ export async function sendEmail(
       body: JSON.stringify({
         from: EMAIL_FROM,
         reply_to: EMAIL_REPLY_TO,
-        ...email,
+        to: email.to,
+        subject: email.subject,
+        html: email.html,
+        text: email.text,
+        scheduled_at: email.scheduledAt?.toISOString(),
       }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -185,10 +221,11 @@ export function staffNoticeEmail(params: {
       paragraphs: [
         `<strong style="color:#0a1530">${escapeHtml(params.name)}</strong> answered in Contact Test:`,
         `<span style="display:block;border-left:3px solid #e10a1e;padding:4px 0 4px 12px;color:#0a1530">${quote}</span>`,
+        "If they write more in the next 2 minutes, it's in the dashboard too: it doesn't get its own email.",
         "Reply from the dashboard so they get an email with their private link.",
       ],
       button: { label: "Open in dashboard", url },
     }),
-    text: `${params.name} answered in Contact Test:\n\n${params.body}\n\nOpen in dashboard: ${url}`,
+    text: `${params.name} answered in Contact Test:\n\n${params.body}\n\nIf they write more in the next 2 minutes, it's in the dashboard too: it doesn't get its own email.\n\nOpen in dashboard: ${url}`,
   };
 }

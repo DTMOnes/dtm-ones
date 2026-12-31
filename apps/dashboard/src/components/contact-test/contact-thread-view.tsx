@@ -1,8 +1,16 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LockSimpleIcon } from "@phosphor-icons/react";
+import { linkParts } from "@dtm/database/allowed-links";
+import { ArrowLeftIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
 
@@ -10,7 +18,6 @@ import { closeContactThreadAction } from "@/actions/contact-test/closeContactThr
 import { resendContactThreadEmailAction } from "@/actions/contact-test/resendContactThreadEmail";
 import { sendContactThreadReplyAction } from "@/actions/contact-test/sendContactThreadReply";
 import { ContactRequestField } from "@/components/contacts/contact-request-field";
-import { PageHeader } from "@/components/page/page-frame";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -45,12 +52,89 @@ function LocalTime({ value }: { value: Date | string }) {
   return <time dateTime={iso}>{text}</time>;
 }
 
+/** Links from the allowed sites, written with https:// or www., open in a new tab. */
+function MessageText({ text }: { text: string }) {
+  return linkParts(text).map((part, index) =>
+    part.href ? (
+      <a
+        key={index}
+        href={part.href}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="text-primary font-medium break-all underline underline-offset-2"
+      >
+        {part.text}
+      </a>
+    ) : (
+      part.text
+    ),
+  );
+}
+
+const PAGE_SIZE = 20;
+
+/**
+ * Opens at the newest message and shows the last 20; "Load more" adds 20
+ * more above without moving what is on screen. New messages scroll into view only when
+ * the reader is already at the end, so reading older ones isn't interrupted.
+ */
+function useChatScroll(count: number) {
+  const [start, setStart] = useState(() => Math.max(0, count - PAGE_SIZE));
+  const endRef = useRef<HTMLDivElement>(null);
+  const atEnd = useRef(true);
+  const shown = useRef(count);
+  const heightBefore = useRef<number | null>(null);
+  // Braces: newer browsers return a Promise from scrollIntoView, which an effect must not.
+  const toEnd = () => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  };
+
+  useEffect(() => {
+    const onScroll = () => {
+      const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
+      atEnd.current = end <= window.innerHeight + 160;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useLayoutEffect(toEnd, []);
+
+  useLayoutEffect(() => {
+    if (count > shown.current && atEnd.current) toEnd();
+    shown.current = count;
+  }, [count]);
+
+  useLayoutEffect(() => {
+    if (heightBefore.current === null) return;
+    const root = document.documentElement;
+    window.scrollBy(0, root.scrollHeight - heightBefore.current);
+    heightBefore.current = null;
+  }, [start]);
+
+  return {
+    start,
+    endRef,
+    loadEarlier: () => {
+      heightBefore.current = document.documentElement.scrollHeight;
+      setStart((s) => Math.max(0, s - PAGE_SIZE));
+    },
+    /** After sending: follow the conversation to the new message. */
+    followEnd: () => {
+      atEnd.current = true;
+    },
+  };
+}
+
 export function ContactThreadView({ thread }: { thread: ContactThread }) {
   const router = useRouter();
   const [body, setBody] = useState("");
   const [closeOpen, setCloseOpen] = useState(false);
   const name = `${thread.firstName} ${thread.lastName}`;
   const closed = thread.closedAt !== null;
+  const { start, endRef, loadEarlier, followEnd } = useChatScroll(
+    thread.messages.length,
+  );
 
   const showError = ({
     error,
@@ -66,10 +150,15 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
   const send = useAction(sendContactThreadReplyAction, {
     onSuccess: ({ data }) => {
       setBody("");
+      followEnd();
       if (!data) return;
-      if (data.email.sent) {
+      if (data.email === null) {
         toast.success(
-          `Reply sent. ${thread.firstName} got an email with the link.`,
+          `Reply sent. It goes in the email ${thread.firstName} gets for your reply from less than 2 minutes ago.`,
+        );
+      } else if (data.email.sent) {
+        toast.success(
+          `Reply sent. ${thread.firstName} gets an email with the link in 2 minutes.`,
         );
       } else {
         toast.error(
@@ -104,21 +193,43 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-8">
-      <PageHeader
-        title={name}
-        status={contactThreadStatusLabel(thread)}
-        backHref="/contact-test"
-        backLabel="Contact Test"
-        actions={
-          closed ? null : (
+      {/* Stays at the top while scrolling the chat. */}
+      <header className="bg-background sticky top-0 z-20 -mx-6 -mt-6 flex flex-col gap-2 border-b px-6 pt-4 pb-3 md:-mx-10 md:-mt-10 md:px-10 md:pt-6">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground -ml-2 w-fit"
+        >
+          <Link href="/contact-test">
+            <ArrowLeftIcon />
+            Contact Test
+          </Link>
+        </Button>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h1 className="truncate text-2xl font-semibold tracking-tight">
+              {name}
+            </h1>
+            <span className="text-muted-foreground shrink-0 text-sm font-medium">
+              {contactThreadStatusLabel(thread)}
+            </span>
+          </div>
+          {closed ? null : (
             <AlertDialog
               open={closeOpen}
               onOpenChange={(next) => !close.isExecuting && setCloseOpen(next)}
             >
               <AlertDialogTrigger asChild>
-                <Button type="button" variant="destructive" size="sm">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="shrink-0"
+                >
                   <LockSimpleIcon data-icon="inline-start" />
-                  Close conversation
+                  <span className="sm:hidden">Close</span>
+                  <span className="hidden sm:inline">Close conversation</span>
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -144,9 +255,9 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          )
-        }
-      />
+          )}
+        </div>
+      </header>
 
       {/* Contact details in a tinted panel, apart from the chat below. */}
       <div className="bg-muted border-primary grid grid-cols-1 gap-4 border-l-[3px] px-6 py-5 sm:grid-cols-2">
@@ -184,7 +295,19 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
         Conversation
       </h2>
       <ol className="flex flex-col gap-3">
-        {thread.messages.map((message) => {
+        {start > 0 ? (
+          <li className="self-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={loadEarlier}
+            >
+              Load more ({start})
+            </Button>
+          </li>
+        ) : null}
+        {thread.messages.slice(start).map((message) => {
           const staff = message.author === "staff";
           return (
             <li
@@ -199,7 +322,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
                 <LocalTime value={message.createdAt} />
               </p>
               <p className="text-sm break-words whitespace-pre-wrap">
-                {message.body}
+                <MessageText text={message.body} />
               </p>
               {staff && message.emailSent === false ? (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -229,7 +352,8 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
         </p>
       ) : (
         <form
-          className="flex flex-col gap-2"
+          // Stays at the bottom while scrolling up through the chat.
+          className="bg-background sticky bottom-0 z-10 -mx-6 flex flex-col gap-2 border-t px-6 pt-3 pb-4 md:-mx-10 md:px-10"
           onSubmit={(event) => {
             event.preventDefault();
             if (send.isExecuting) return;
@@ -245,7 +369,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
             maxLength={STAFF_REPLY_MAX}
             onChange={(event) => setBody(event.target.value)}
             placeholder={`Write to ${thread.firstName}…`}
-            className="min-h-32"
+            className="max-h-48 min-h-20"
             disabled={send.isExecuting}
           />
           <div className="flex items-center justify-between gap-2">
@@ -262,6 +386,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
           </div>
         </form>
       )}
+      <div ref={endRef} aria-hidden className="-mt-8" />
     </div>
   );
 }

@@ -93,6 +93,12 @@
 }
 
 /* /conversation/<link>: the person's private page. */
+/* The site wrapper hides sideways overflow, which stops the sticky reply box; clip
+   hides it the same way without that. Only on this page, the rest of the site keeps hidden. */
+:global(.page-scroll):has(.conversation) {
+  overflow-x: clip;
+}
+
 .conversation {
   flex: 1 0 auto;
   padding: 72px var(--gutter) 96px;
@@ -165,6 +171,19 @@
   overflow-wrap: anywhere;
 }
 
+.messageLink {
+  color: var(--sky-300);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.earlier {
+  align-self: center;
+  margin-bottom: 8px;
+}
+
 .notice {
   @include type.body(14px);
   margin: 28px 0 0;
@@ -175,8 +194,18 @@
   color: var(--ink-2);
 }
 
+/* Stays at the bottom of the screen while scrolling up through the chat. The shadow
+   and clip stretch its background edge to edge. */
 .replyForm {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   margin-top: 36px;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--line);
+  background: var(--navy-950);
+  box-shadow: 0 0 0 100vmax var(--navy-950);
+  clip-path: inset(0 -100vmax);
 }
 
 .replyLabel {
@@ -194,6 +223,7 @@
   background: var(--navy-900);
   color: var(--color-white);
   font: 500 15px/1.6 var(--font-body);
+  max-height: 40vh;
   resize: vertical;
   outline: none;
 

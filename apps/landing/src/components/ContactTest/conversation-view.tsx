@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
+import { linkParts } from "@dtm/database/allowed-links";
 import type { ContactConversation as Conversation } from "@dtm/database/contact-threads";
 
 import { replyContactThreadAction } from "@/actions/contact-threads";
@@ -30,6 +37,80 @@ function LocalTime({ value, lang }: { value: string; lang: Lang }) {
     () => "",
   );
   return <time dateTime={value}>{text}</time>;
+}
+
+/** Links from the allowed sites, written with https:// or www., open in a new tab. */
+function MessageText({ text }: { text: string }) {
+  return linkParts(text).map((part, index) =>
+    part.href ? (
+      <a
+        key={index}
+        href={part.href}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className={extra.messageLink}
+      >
+        {part.text}
+      </a>
+    ) : (
+      part.text
+    ),
+  );
+}
+
+const PAGE_SIZE = 20;
+
+/**
+ * Opens at the newest message and shows the last 20; the button above adds 20 more
+ * without moving what is on screen. New messages scroll into view only when the reader
+ * is already at the end. The dashboard's conversation page has the same hook.
+ */
+function useChatScroll(count: number) {
+  const [start, setStart] = useState(() => Math.max(0, count - PAGE_SIZE));
+  const endRef = useRef<HTMLDivElement>(null);
+  const atEnd = useRef(true);
+  const shown = useRef(count);
+  const heightBefore = useRef<number | null>(null);
+  // Braces: newer browsers return a Promise from scrollIntoView, which an effect must not.
+  const toEnd = () => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  };
+
+  useEffect(() => {
+    const onScroll = () => {
+      const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
+      atEnd.current = end <= window.innerHeight + 160;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useLayoutEffect(toEnd, []);
+
+  useLayoutEffect(() => {
+    if (count > shown.current && atEnd.current) toEnd();
+    shown.current = count;
+  }, [count]);
+
+  useLayoutEffect(() => {
+    if (heightBefore.current === null) return;
+    const root = document.documentElement;
+    window.scrollBy(0, root.scrollHeight - heightBefore.current);
+    heightBefore.current = null;
+  }, [start]);
+
+  return {
+    start,
+    endRef,
+    loadEarlier: () => {
+      heightBefore.current = document.documentElement.scrollHeight;
+      setStart((s) => Math.max(0, s - PAGE_SIZE));
+    },
+    /** After sending: follow the conversation to the new message. */
+    followEnd: () => {
+      atEnd.current = true;
+    },
+  };
 }
 
 const REFRESH_MS = 30_000;
@@ -85,6 +166,9 @@ export default function ConversationView({
   const inARow = messages.length - 1 - lastStaff;
   const atLimit = inARow >= 20;
   const answered = lastStaff >= 0;
+  const { start, endRef, loadEarlier, followEnd } = useChatScroll(
+    messages.length,
+  );
 
   // New replies show up without reloading: the page data is fetched again, typing stays.
   // If DTMones closes it meanwhile, the page sends the person to /conversation/closed.
@@ -93,6 +177,7 @@ export default function ConversationView({
   const send = useAction(replyContactThreadAction, {
     onSuccess: () => {
       setBody("");
+      followEnd();
       router.refresh();
     },
     onError: ({ error: e }) => {
@@ -130,18 +215,31 @@ export default function ConversationView({
         </p>
 
         <ol className={extra.messages}>
-          {messages.map((message, index) => {
+          {start > 0 ? (
+            <li className={extra.earlier}>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={loadEarlier}
+              >
+                {t.earlier} ({start})
+              </button>
+            </li>
+          ) : null}
+          {messages.slice(start).map((message, index) => {
             const staff = message.author === "staff";
             return (
               <li
-                key={index}
+                key={start + index}
                 className={staff ? extra.fromStaff : extra.fromPerson}
               >
                 <p className={extra.meta}>
                   {staff ? "DTMones" : t.you} ·{" "}
                   <LocalTime value={message.createdAt} lang={lang} />
                 </p>
-                <p className={extra.body}>{message.body}</p>
+                <p className={extra.body}>
+                  <MessageText text={message.body} />
+                </p>
               </li>
             );
           })}
@@ -168,7 +266,7 @@ export default function ConversationView({
               id="reply"
               value={body}
               maxLength={REPLY_MAX}
-              rows={5}
+              rows={3}
               disabled={send.isExecuting}
               placeholder={t.placeholder}
               onChange={(event) => setBody(event.target.value)}
@@ -195,6 +293,7 @@ export default function ConversationView({
             ) : null}
           </form>
         )}
+        <div ref={endRef} aria-hidden />
       </div>
     </main>
   );

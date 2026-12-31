@@ -86,6 +86,7 @@ export const CONVERSATION_COPY = {
     lede: (name: string) =>
       `Hi ${name}. This page is only yours: please don't share its link.`,
     you: "You",
+    earlier: "Load more",
     waiting:
       "We received your message and will reply soon. We'll email you when we do.",
     limit:
@@ -102,6 +103,7 @@ export const CONVERSATION_COPY = {
     lede: (name: string) =>
       `Hola ${name}. Esta página es solo tuya: no compartas su link.`,
     you: "Tú",
+    earlier: "Cargar más",
     waiting:
       "Recibimos tu mensaje y te responderemos pronto. Te avisaremos por correo cuando lo hagamos.",
     limit:

@@ -3,6 +3,8 @@
 import {
   autoReplyEmail,
   EMAIL_REPLY_TO,
+  emailTimeFor,
+  opensEmailWindow,
   sendEmail,
   staffNoticeEmail,
 } from "@dtm/database/contact-email";
@@ -14,6 +16,7 @@ import {
 } from "@dtm/database/contact-link";
 import {
   createContactThread,
+  getContactConversation,
   replyToContactThread,
   setContactThreadAutoReply,
 } from "@dtm/database/contact-threads";
@@ -106,11 +109,8 @@ export const replyContactThreadAction = actionClient
       );
     }
 
-    const result = await replyToContactThread(
-      db,
-      hashContactToken(parsedInput.token),
-      parsedInput.body,
-    );
+    const tokenHash = hashContactToken(parsedInput.token);
+    const result = await replyToContactThread(db, tokenHash, parsedInput.body);
     if (result.status !== "ok") {
       throw new AppError(
         "REPLY_REFUSED",
@@ -118,16 +118,27 @@ export const replyContactThreadAction = actionClient
       );
     }
 
+    // One notice per 2 minutes: a message sent soon after another rides in its email.
+    // The first message is the form's, which sends no notice, so it doesn't count.
+    const conversation = await getContactConversation(db, tokenHash);
+    const times = (conversation?.messages ?? [])
+      .slice(1)
+      .filter((m) => m.author === "person")
+      .map((m) => m.createdAt);
+    if (!opensEmailWindow(times)) {
+      return { ok: true as const };
+    }
+
     // Saved: if the notice fails, the dashboard still shows the conversation as New.
-    const notice = await sendEmail(
-      env.RESEND_API_KEY,
-      staffNoticeEmail({
+    const notice = await sendEmail(env.RESEND_API_KEY, {
+      ...staffNoticeEmail({
         to: EMAIL_REPLY_TO,
         name: `${result.firstName} ${result.lastName}`,
         body: parsedInput.body,
         threadId: result.threadId,
       }),
-    );
+      scheduledAt: emailTimeFor(),
+    });
     if (!notice.sent) {
       console.error({
         actionName: "replyContactThread",
