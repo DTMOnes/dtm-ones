@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -115,7 +116,7 @@ const JUMP_AFTER = 15;
  * without moving what is on screen. New messages scroll into view only when the reader
  * is already at the end. The dashboard's conversation page has the same hook.
  */
-function useChatScroll(count: number) {
+function useChatScroll(count: number, firstNew: number | null | undefined) {
   const [start, setStart] = useState(() => Math.max(0, count - PAGE_SIZE));
   const endRef = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
@@ -141,7 +142,16 @@ function useChatScroll(count: number) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useLayoutEffect(toEnd, []);
+  // Opens at the "new messages" line, or else at the newest message. firstNew is
+  // undefined until known (the landing reads it from the browser after hydrating).
+  const opened = useRef(false);
+  useLayoutEffect(() => {
+    if (opened.current || firstNew === undefined) return;
+    opened.current = true;
+    const line = listRef.current?.querySelector("[data-new-line]");
+    if (line) line.scrollIntoView({ block: "start" });
+    else toEnd();
+  }, [firstNew]);
 
   useLayoutEffect(() => {
     if (count > shown.current && atEnd.current) toEnd();
@@ -212,6 +222,31 @@ function useAutoRefresh() {
   }, [router]);
 }
 
+const seenCache = new Map<string, string | null>();
+
+/**
+ * The newest message this browser had shown last time (read once per page load, so
+ * the marks stay while the page is open); undefined while rendering on the server.
+ */
+function useSeenUpTo(key: string) {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => {
+      if (!seenCache.has(key)) {
+        let value: string | null = null;
+        try {
+          value = localStorage.getItem(key);
+        } catch {
+          // Storage blocked: treated like a first visit in this browser.
+        }
+        seenCache.set(key, value);
+      }
+      return seenCache.get(key) ?? null;
+    },
+    () => undefined,
+  );
+}
+
 export default function ConversationView({
   token,
   conversation,
@@ -233,8 +268,37 @@ export default function ConversationView({
   const inARow = messages.length - 1 - lastStaff;
   const atLimit = inARow >= 20;
   const answered = lastStaff >= 0;
+  // DTMones replies after the last visit in this browser are new, until the next visit
+  // or until the person sends a message. Keyed by the first message's time, not the token.
+  const seenKey = `dtmones-conversation-seen:${messages[0]?.createdAt}`;
+  const seenUpTo = useSeenUpTo(seenKey);
+  const [readFrom, setReadFrom] = useState<number | null>(null);
+  // First visit in this browser (e.g. the phone, from the email): replies after the
+  // person's own last message are the new ones.
+  const lastOwn = messages.findLast((m) => m.author === "person");
+  const since = new Date(seenUpTo ?? lastOwn?.createdAt ?? 0).getTime();
+  const firstAfter = messages.findIndex(
+    (m) => new Date(m.createdAt).getTime() > since,
+  );
+  const from =
+    readFrom ??
+    (seenUpTo === undefined || firstAfter < 0 ? messages.length : firstAfter);
+  const isNew = (m: { author: string }, index: number) =>
+    index >= from && m.author === "staff";
+  const firstNew = messages.findIndex(isNew);
+  const newCount = messages.filter(isNew).length;
+  useEffect(() => {
+    try {
+      localStorage.setItem(seenKey, messages.at(-1)?.createdAt ?? "");
+    } catch {
+      // Storage blocked: nothing to remember.
+    }
+  }, [seenKey, messages]);
   const { start, endRef, listRef, farUp, jumpToEnd, loadEarlier, followEnd } =
-    useChatScroll(messages.length);
+    useChatScroll(
+      messages.length,
+      seenUpTo === undefined ? undefined : firstNew < 0 ? null : firstNew,
+    );
 
   // New replies show up without reloading: the page data is fetched again, typing stays.
   // If DTMones closes it meanwhile, the page sends the person to /conversation/closed.
@@ -243,6 +307,7 @@ export default function ConversationView({
   const send = useAction(replyContactThreadAction, {
     onSuccess: () => {
       setBody("");
+      setReadFrom(messages.length);
       followEnd();
       router.refresh();
     },
@@ -262,6 +327,9 @@ export default function ConversationView({
       onClick={jumpToEnd}
     >
       <ChevronDownIcon />
+      {newCount > 0 ? (
+        <span className={extra.jumpCount}>{newCount}</span>
+      ) : null}
     </button>
   ) : null;
 
@@ -308,18 +376,22 @@ export default function ConversationView({
           {messages.slice(start).map((message, index) => {
             const staff = message.author === "staff";
             return (
-              <li
-                key={start + index}
-                className={staff ? extra.fromStaff : extra.fromPerson}
-              >
-                <p className={extra.meta}>
-                  {staff ? "DTMones" : t.you} ·{" "}
-                  <LocalTime value={message.createdAt} lang={lang} />
-                </p>
-                <p className={extra.body}>
-                  <MessageText text={message.body} />
-                </p>
-              </li>
+              <Fragment key={start + index}>
+                {start + index === firstNew ? (
+                  <li data-new-line className={extra.newLine}>
+                    {t.newMessages(newCount)}
+                  </li>
+                ) : null}
+                <li className={staff ? extra.fromStaff : extra.fromPerson}>
+                  <p className={extra.meta}>
+                    {staff ? "DTMones" : t.you} ·{" "}
+                    <LocalTime value={message.createdAt} lang={lang} />
+                  </p>
+                  <p className={extra.body}>
+                    <MessageText text={message.body} />
+                  </p>
+                </li>
+              </Fragment>
             );
           })}
         </ol>

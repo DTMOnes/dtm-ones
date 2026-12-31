@@ -30,5 +30,7 @@ export type ContactThreadRow = {
 export type ContactThread = Omit<ContactThreadRow, "lastMessage"> & {
   phone: string;
   language: "en" | "es";
+  /** When Staff last opened it before this visit; the person's later messages are new. */
+  staffReadAt: Date | null;
   messages: ContactThreadMessage[];
 };

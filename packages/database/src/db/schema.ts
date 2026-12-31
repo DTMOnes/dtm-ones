@@ -478,6 +478,8 @@ export const contactThreads = pgTable(
     status: contactThreadStatus("status").notNull().default("new"),
     /** Null until the landing reports the auto-reply; then whether it went out. */
     autoReplySent: boolean("auto_reply_sent"),
+    /** When Staff last opened the conversation; later messages from the person show as new. */
+    staffReadAt: timestamp("staff_read_at", { withTimezone: true }),
     /** Set when Staff close the conversation: the person can read it but not reply. */
     closedAt: timestamp("closed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

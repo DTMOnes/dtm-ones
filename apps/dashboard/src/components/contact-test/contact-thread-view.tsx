@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -14,11 +15,13 @@ import {
   ArrowLeftIcon,
   CaretDownIcon,
   LockSimpleIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
 
 import { closeContactThreadAction } from "@/actions/contact-test/closeContactThread";
+import { deleteContactThreadAction } from "@/actions/contact-test/deleteContactThread";
 import { resendContactThreadEmailAction } from "@/actions/contact-test/resendContactThreadEmail";
 import { sendContactThreadReplyAction } from "@/actions/contact-test/sendContactThreadReply";
 import { ContactRequestField } from "@/components/contacts/contact-request-field";
@@ -132,7 +135,7 @@ const JUMP_AFTER = 15;
  * more above without moving what is on screen. New messages scroll into view only when
  * the reader is already at the end, so reading older ones isn't interrupted.
  */
-function useChatScroll(count: number) {
+function useChatScroll(count: number, firstNew: number | null | undefined) {
   const [start, setStart] = useState(() => Math.max(0, count - PAGE_SIZE));
   const endRef = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
@@ -158,7 +161,16 @@ function useChatScroll(count: number) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useLayoutEffect(toEnd, []);
+  // Opens at the "new messages" line, or else at the newest message. firstNew is
+  // undefined until known (the landing reads it from the browser after hydrating).
+  const opened = useRef(false);
+  useLayoutEffect(() => {
+    if (opened.current || firstNew === undefined) return;
+    opened.current = true;
+    const line = listRef.current?.querySelector("[data-new-line]");
+    if (line) line.scrollIntoView({ block: "start" });
+    else toEnd();
+  }, [firstNew]);
 
   useLayoutEffect(() => {
     if (count > shown.current && atEnd.current) toEnd();
@@ -201,10 +213,26 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
   const router = useRouter();
   const [body, setBody] = useState("");
   const [closeOpen, setCloseOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const name = `${thread.firstName} ${thread.lastName}`;
   const closed = thread.closedAt !== null;
+  // The person's messages from readFrom on are new: those after Staff last opened the
+  // conversation (kept while it stays open). Sending a reply marks them read.
+  const [readFrom, setReadFrom] = useState(() => {
+    const readAt = thread.staffReadAt
+      ? new Date(thread.staffReadAt).getTime()
+      : -Infinity;
+    const index = thread.messages.findIndex(
+      (m) => new Date(m.createdAt).getTime() > readAt,
+    );
+    return index < 0 ? thread.messages.length : index;
+  });
+  const isNew = (m: { author: string }, index: number) =>
+    index >= readFrom && m.author === "person";
+  const firstNew = thread.messages.findIndex(isNew);
+  const newCount = thread.messages.filter(isNew).length;
   const { start, endRef, listRef, farUp, jumpToEnd, loadEarlier, followEnd } =
-    useChatScroll(thread.messages.length);
+    useChatScroll(thread.messages.length, firstNew < 0 ? null : firstNew);
 
   const showError = ({
     error,
@@ -222,6 +250,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
     // if it fails, the reply shows "Email not sent" on the next refresh.
     onSuccess: () => {
       setBody("");
+      setReadFrom(thread.messages.length);
       followEnd();
       router.refresh();
     },
@@ -248,6 +277,14 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
     onError: showError,
   });
 
+  const remove = useAction(deleteContactThreadAction, {
+    onSuccess: () => {
+      toast.success("Conversation deleted.");
+      router.replace("/contact-test");
+    },
+    onError: showError,
+  });
+
   // Round button above the reply box when the reader is far up the chat.
   const jumpButton = farUp ? (
     <Button
@@ -258,6 +295,11 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
       className="absolute right-6 bottom-full mb-3 size-11 rounded-full shadow-lg md:right-10"
     >
       <CaretDownIcon weight="bold" />
+      {newCount > 0 ? (
+        <span className="bg-destructive absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full text-[11px] font-bold text-white">
+          {newCount}
+        </span>
+      ) : null}
     </Button>
   ) : null;
 
@@ -285,7 +327,52 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
               {contactThreadStatusLabel(thread)}
             </span>
           </div>
-          {closed ? null : (
+          {closed ? (
+            <AlertDialog
+              open={deleteOpen}
+              onOpenChange={(next) =>
+                !remove.isExecuting && setDeleteOpen(next)
+              }
+            >
+              <AlertDialogTrigger asChild>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="shrink-0"
+                >
+                  <TrashIcon data-icon="inline-start" />
+                  <span className="sm:hidden">Delete</span>
+                  <span className="hidden sm:inline">Delete conversation</span>
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete conversation</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    The conversation with {name}, their contact details and
+                    every message are deleted for good. It can&apos;t be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel
+                    type="button"
+                    disabled={remove.isExecuting}
+                  >
+                    Keep it
+                  </AlertDialogCancel>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={remove.isExecuting}
+                    onClick={() => remove.execute({ threadId: thread.id })}
+                  >
+                    Delete for good
+                  </Button>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : (
             <AlertDialog
               open={closeOpen}
               onOpenChange={(next) => !close.isExecuting && setCloseOpen(next)}
@@ -377,50 +464,66 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
             </Button>
           </li>
         ) : null}
-        {thread.messages.slice(start).map((message) => {
+        {thread.messages.slice(start).map((message, index) => {
           const staff = message.author === "staff";
           return (
-            <li
-              key={message.id}
-              className={cn(
-                "flex max-w-[85%] flex-col gap-1 rounded-lg px-4 py-3",
-                staff ? "bg-primary/10 self-end" : "bg-muted/60 self-start",
-              )}
-            >
-              <p className="text-muted-foreground text-xs font-medium">
-                {staff ? "DTM" : thread.firstName} ·{" "}
-                <LocalTime value={message.createdAt} />
-              </p>
-              <p className="text-sm break-words whitespace-pre-wrap">
-                <MessageText text={message.body} />
-              </p>
-              {staff && message.emailSent === false ? (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-destructive text-xs font-medium">
-                    Email not sent
-                  </span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    disabled={resend.isExecuting}
-                    onClick={() => resend.execute({ messageId: message.id })}
-                  >
-                    Send email again
-                  </Button>
-                </div>
+            <Fragment key={message.id}>
+              {start + index === firstNew ? (
+                <li
+                  data-new-line
+                  className="text-destructive flex scroll-mt-36 items-center gap-3 py-1 text-xs font-bold tracking-[0.14em] uppercase"
+                >
+                  <span className="bg-destructive/60 h-px flex-1" />
+                  {newCount === 1
+                    ? "1 new message"
+                    : `${newCount} new messages`}
+                  <span className="bg-destructive/60 h-px flex-1" />
+                </li>
               ) : null}
-            </li>
+              <li
+                className={cn(
+                  "flex max-w-[85%] flex-col gap-1 rounded-lg px-4 py-3",
+                  staff ? "bg-primary/10 self-end" : "bg-muted/60 self-start",
+                )}
+              >
+                <p className="text-muted-foreground text-xs font-medium">
+                  {staff ? "DTM" : thread.firstName} ·{" "}
+                  <LocalTime value={message.createdAt} />
+                </p>
+                <p className="text-sm break-words whitespace-pre-wrap">
+                  <MessageText text={message.body} />
+                </p>
+                {staff && message.emailSent === false ? (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-destructive text-xs font-medium">
+                      Email not sent
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      disabled={resend.isExecuting}
+                      onClick={() => resend.execute({ messageId: message.id })}
+                    >
+                      Send email again
+                    </Button>
+                  </div>
+                ) : null}
+              </li>
+            </Fragment>
           );
         })}
       </ol>
 
       {closed ? (
-        <p className="text-muted-foreground bg-muted/45 sticky bottom-0 rounded-lg px-4 py-3 text-sm">
+        // Opaque bar like the reply box, so the chat doesn't show through it.
+        <div className="bg-background sticky bottom-0 z-10 -mx-6 border-t px-6 pt-3 pb-4 md:-mx-10 md:px-10">
           {jumpButton}
-          Closed on <LocalTime value={thread.closedAt!} />. {thread.firstName}{" "}
-          can no longer read or answer it; their link says it&apos;s closed.
-        </p>
+          <p className="text-muted-foreground bg-muted/45 rounded-lg px-4 py-3 text-sm">
+            Closed on <LocalTime value={thread.closedAt!} />. {thread.firstName}{" "}
+            can no longer read or answer it; their link says it&apos;s closed.
+          </p>
+        </div>
       ) : (
         <form
           // Stays at the bottom while scrolling up through the chat.

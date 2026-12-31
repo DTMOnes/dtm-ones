@@ -88,6 +88,8 @@ export const CONVERSATION_COPY = {
     you: "You",
     earlier: "Load more",
     toEnd: "Go to the latest message",
+    newMessages: (n: number) =>
+      n === 1 ? "1 new message" : `${n} new messages`,
     waiting:
       "We received your message and will reply soon. We'll email you when we do.",
     limit:
@@ -106,6 +108,8 @@ export const CONVERSATION_COPY = {
     you: "Tú",
     earlier: "Cargar más",
     toEnd: "Ir al último mensaje",
+    newMessages: (n: number) =>
+      n === 1 ? "1 mensaje nuevo" : `${n} mensajes nuevos`,
     waiting:
       "Recibimos tu mensaje y te responderemos pronto. Te avisaremos por correo cuando lo hagamos.",
     limit:

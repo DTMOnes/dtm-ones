@@ -64,6 +64,7 @@ export async function getContactThread(
       ...threadColumns,
       phone: threads.phone,
       language: threads.language,
+      staffReadAt: threads.staffReadAt,
     })
     .from(threads)
     .where(eq(threads.id, id));
@@ -84,15 +85,44 @@ export async function getContactThread(
   return { ...thread, messages: rows };
 }
 
-/** Opening a conversation with a new message from the person marks it read. */
-export async function markContactThreadRead(
+/**
+ * Opening a conversation records the newest message Staff saw (the next visit marks
+ * only later ones as new) and turns New into Read.
+ */
+export async function markContactThreadSeen(
   db: Database,
   id: string,
+  seenUpTo: Date,
 ): Promise<void> {
   await db
     .update(threads)
-    .set({ status: "read" })
-    .where(sql`${threads.id} = ${id} AND ${threads.status} = 'new'`);
+    .set({
+      staffReadAt: seenUpTo,
+      status: sql`CASE WHEN ${threads.status} = 'new' THEN 'read'::contact_thread_status ELSE ${threads.status} END`,
+    })
+    .where(eq(threads.id, id));
+}
+
+/** Deletes a closed conversation and its messages for good. Open ones must be closed first. */
+export async function deleteClosedContactThread(
+  db: Database,
+  id: string,
+): Promise<void> {
+  const [row] = await db
+    .delete(threads)
+    .where(sql`${threads.id} = ${id} AND ${threads.closedAt} IS NOT NULL`)
+    .returning({ id: threads.id });
+  if (row) return;
+  const [exists] = await db
+    .select({ id: threads.id })
+    .from(threads)
+    .where(eq(threads.id, id));
+  if (!exists) {
+    throw new NotFoundError("Conversation");
+  }
+  throw new ConflictError(
+    "Only closed conversations can be deleted. Close it first, then delete it.",
+  );
 }
 
 export async function closeContactThread(
@@ -140,7 +170,7 @@ export async function addStaffReply(
     .returning({ id: messages.id });
   await db
     .update(threads)
-    .set({ status: "replied", updatedAt: new Date() })
+    .set({ status: "replied", staffReadAt: sql`now()`, updatedAt: new Date() })
     .where(eq(threads.id, params.threadId));
   return { messageId: message!.id };
 }
