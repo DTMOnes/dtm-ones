@@ -1,7 +1,6 @@
 import { asc, desc, eq, sql } from "drizzle-orm";
 import { schema, type Database } from "@dtm/database";
 import {
-  opensEmailWindow,
   sendEmail,
   staffReplyEmail,
   type EmailResult,
@@ -146,19 +145,20 @@ export async function addStaffReply(
   return { messageId: message!.id };
 }
 
-/** Whether the newest staff message gets its own email: see opensEmailWindow. */
-export async function staffReplyOpensEmailWindow(
+/** The newest staff message of a conversation: only its email goes out (see waitForQuiet). */
+export async function latestStaffMessageId(
   db: Database,
   threadId: string,
-): Promise<boolean> {
-  const rows = await db
-    .select({ createdAt: messages.createdAt })
+): Promise<string | null> {
+  const [row] = await db
+    .select({ id: messages.id })
     .from(messages)
     .where(
       sql`${messages.threadId} = ${threadId} AND ${messages.author} = 'staff'`,
     )
-    .orderBy(asc(messages.createdAt));
-  return opensEmailWindow(rows.map((r) => r.createdAt));
+    .orderBy(desc(messages.createdAt))
+    .limit(1);
+  return row?.id ?? null;
 }
 
 /** Emails the person the private link for a staff message and records the result. */
@@ -166,7 +166,6 @@ export async function sendStaffReplyEmail(
   db: Database,
   messageId: string,
   keys: { resendApiKey?: string; contactLinkKey?: string },
-  scheduledAt?: Date,
 ): Promise<EmailResult> {
   const [row] = await db
     .select({
@@ -195,14 +194,14 @@ export async function sendStaffReplyEmail(
         row.tokenEncrypted,
         keys.contactLinkKey,
       );
-      result = await sendEmail(keys.resendApiKey, {
-        ...staffReplyEmail({
+      result = await sendEmail(
+        keys.resendApiKey,
+        staffReplyEmail({
           to: row.email,
           firstName: row.firstName,
           url: CONVERSATION_URL + token,
         }),
-        scheduledAt,
-      });
+      );
     } catch (error) {
       result = {
         sent: false,

@@ -75,28 +75,52 @@ function MessageText({ text }: { text: string }) {
   );
 }
 
+let stopEase: (() => void) | null = null;
+
 /**
- * Scrolls the page to y with an ease-out curve (fast, then settling). Instant for
- * people whose device asks for less motion.
+ * Scrolls the page with an ease-out curve (fast, then settling) to target(), read on
+ * every frame so a message arriving meanwhile still ends at the real bottom. Instant
+ * with reduced motion; the reader's wheel, keys or touch stop it; a second call
+ * replaces the first.
  */
-function easeScrollTo(y: number) {
+function easeScrollTo(target: () => number) {
+  stopEase?.();
   const from = window.scrollY;
-  const distance = y - from;
+  const distance = Math.abs(target() - from);
   if (
-    Math.abs(distance) < 2 ||
+    distance < 2 ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
-    window.scrollTo(0, y);
+    window.scrollTo(0, target());
     return;
   }
-  const duration = Math.min(900, 450 + Math.abs(distance) / 8);
-  const started = performance.now();
-  const step = (now: number) => {
-    const t = Math.min(1, (now - started) / duration);
-    window.scrollTo(0, from + distance * (1 - (1 - t) ** 3));
-    if (t < 1) requestAnimationFrame(step);
+  const duration = Math.min(900, 450 + distance / 8);
+  const listeners = new AbortController();
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    listeners.abort();
+    if (stopEase === stop) stopEase = null;
   };
-  requestAnimationFrame(step);
+  stopEase = stop;
+  let started = 0;
+  const step = (now: number) => {
+    if (!started) {
+      started = now;
+      // Added on the first frame, so the click that started it doesn't stop it.
+      for (const name of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+        window.addEventListener(name, stop, {
+          passive: true,
+          signal: listeners.signal,
+        });
+      }
+    }
+    const t = Math.min(1, (now - started) / duration);
+    window.scrollTo(0, from + (target() - from) * (1 - (1 - t) ** 3));
+    if (t < 1) frame = requestAnimationFrame(step);
+    else stop();
+  };
+  frame = requestAnimationFrame(step);
 }
 
 const PAGE_SIZE = 20;
@@ -155,8 +179,12 @@ function useChatScroll(count: number) {
     farUp,
     jumpToEnd: () => {
       atEnd.current = true;
-      const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
-      easeScrollTo(window.scrollY + end - window.innerHeight);
+      // Where the end of the chat meets the bottom of the screen, within the page.
+      easeScrollTo(() => {
+        const end = endRef.current?.getBoundingClientRect().bottom ?? 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        return Math.min(max, window.scrollY + end - window.innerHeight);
+      });
     },
     loadEarlier: () => {
       heightBefore.current = document.documentElement.scrollHeight;
@@ -190,16 +218,11 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
   };
 
   const send = useAction(sendContactThreadReplyAction, {
-    onSuccess: ({ data }) => {
+    // The reply showing up in the chat is the confirmation. Its email goes 15 s later;
+    // if it fails, the reply shows "Email not sent" on the next refresh.
+    onSuccess: () => {
       setBody("");
       followEnd();
-      // The reply showing up in the chat is the confirmation; only a failed email says so.
-      if (data?.email && !data.email.sent) {
-        toast.error(
-          `Reply saved, but the email was not sent: ${data.email.reason} Use Send email again.`,
-          { duration: 15_000 },
-        );
-      }
       router.refresh();
     },
     onError: showError,

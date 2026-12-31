@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { linkParts } from "./allowed-links";
-import { opensEmailWindow } from "./contact-email";
+import { lastBurst } from "./contact-email";
 
 const links = (text: string) =>
   linkParts(text)
@@ -35,15 +35,17 @@ test("the text around links is kept as it is", () => {
   );
 });
 
-test("one email per 2 minutes, from the message that opens the window", () => {
-  const at = (min: number) => new Date(Date.UTC(2026, 0, 1, 12, 0, min * 60));
-  const opens = (...mins: number[]) => opensEmailWindow(mins.map(at));
-  assert.equal(opens(0), true);
-  assert.equal(opens(0, 1), false);
-  assert.equal(opens(0, 1, 1.9), false);
-  assert.equal(opens(0, 1, 2), true);
-  // 2.5 is under 2 minutes after 1, but 1 rode in the email of 0, so 2.5 opens.
-  assert.equal(opens(0, 1, 2.5), true);
-  assert.equal(opens(0, 2.5, 4), false);
-  assert.equal(opensEmailWindow([]), false);
+test("one email carries the messages sent under 15 seconds apart", () => {
+  const at = (sec: number) => ({
+    sec,
+    createdAt: new Date(Date.UTC(2026, 0, 1, 12, 0, sec)),
+  });
+  const burst = (...secs: number[]) =>
+    lastBurst(secs.map(at)).map((m) => m.sec);
+  // 5 messages in 10 seconds: one email with all five.
+  assert.deepEqual(burst(0, 2, 5, 8, 10), [0, 2, 5, 8, 10]);
+  // 2 messages, a pause, 2 more: the second email has only the last two.
+  assert.deepEqual(burst(0, 10, 40, 50), [40, 50]);
+  assert.deepEqual(burst(0), [0]);
+  assert.deepEqual(burst(), []);
 });

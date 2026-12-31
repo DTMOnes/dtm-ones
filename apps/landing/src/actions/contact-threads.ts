@@ -1,11 +1,12 @@
 "use server";
 
+import { after } from "next/server";
 import {
   autoReplyEmail,
   EMAIL_REPLY_TO,
-  emailTimeFor,
-  opensEmailWindow,
+  lastBurst,
   sendEmail,
+  waitForQuiet,
   staffNoticeEmail,
 } from "@dtm/database/contact-email";
 import {
@@ -118,33 +119,36 @@ export const replyContactThreadAction = actionClient
       );
     }
 
-    // One notice per 2 minutes: a message sent soon after another rides in its email.
-    // The first message is the form's, which sends no notice, so it doesn't count.
-    const conversation = await getContactConversation(db, tokenHash);
-    const times = (conversation?.messages ?? [])
-      .slice(1)
-      .filter((m) => m.author === "person")
-      .map((m) => m.createdAt);
-    if (!opensEmailWindow(times)) {
-      return { ok: true as const };
-    }
+    // The notice waits 15 s and goes only if the person sent nothing newer meanwhile; the
+    // newest message's wait sends it, with the whole burst. The first message is the
+    // form's, which sends no notice, so it never counts.
+    const personMessages = async () =>
+      ((await getContactConversation(db, tokenHash))?.messages ?? [])
+        .slice(1)
+        .filter((m) => m.author === "person");
+    const sentSoFar = (await personMessages()).length;
+    after(async () => {
+      await waitForQuiet();
+      const messages = await personMessages();
+      if (messages.length !== sentSoFar) return;
 
-    // Saved: if the notice fails, the dashboard still shows the conversation as New.
-    const notice = await sendEmail(env.RESEND_API_KEY, {
-      ...staffNoticeEmail({
-        to: EMAIL_REPLY_TO,
-        name: `${result.firstName} ${result.lastName}`,
-        body: parsedInput.body,
-        threadId: result.threadId,
-      }),
-      scheduledAt: emailTimeFor(),
+      // Saved: if the notice fails, the dashboard still shows the conversation as New.
+      const notice = await sendEmail(
+        env.RESEND_API_KEY,
+        staffNoticeEmail({
+          to: EMAIL_REPLY_TO,
+          name: `${result.firstName} ${result.lastName}`,
+          bodies: lastBurst(messages).map((m) => m.body),
+          threadId: result.threadId,
+        }),
+      );
+      if (!notice.sent) {
+        console.error({
+          actionName: "replyContactThread",
+          notice: notice.reason,
+        });
+      }
     });
-    if (!notice.sent) {
-      console.error({
-        actionName: "replyContactThread",
-        notice: notice.reason,
-      });
-    }
 
     return { ok: true as const };
   });
