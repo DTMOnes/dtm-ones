@@ -347,3 +347,9 @@
     flex: 1;
   }
 }
+
+/* The full-size photo fills the tall column by height (sizes asks for 1200px). This
+   framing keeps the shoes and most of the hoop; img.photo outranks the shared .photo. */
+img.photo {
+  object-position: 22% 30%;
+}

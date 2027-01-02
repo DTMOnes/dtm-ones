@@ -487,7 +487,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
                 )}
               >
                 <p className="text-muted-foreground text-xs font-medium">
-                  {staff ? "DTM" : thread.firstName} ·{" "}
+                  {staff ? "DTMones" : thread.firstName} ·{" "}
                   <LocalTime value={message.createdAt} />
                 </p>
                 <p className="text-sm break-words whitespace-pre-wrap">
