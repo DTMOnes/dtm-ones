@@ -34,7 +34,7 @@ export default function Page() {
 
       <h2>Contact form</h2>
       <p>
-        Send a ContactRequest only for a genuine inquiry: seeking representation
+        Use the contact form only for a genuine inquiry: seeking representation
         or looking for a player. Do not submit spam, automated messages, or
         false contact details. Submitting the form does not create an agency
         relationship.
