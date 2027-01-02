@@ -13,7 +13,7 @@ export const deleteContactThreadAction = staffActionClient
   .action(async ({ parsedInput }) => {
     await deleteClosedContactThread(db, parsedInput.threadId);
 
-    revalidatePath("/contact-test");
+    revalidatePath("/contacts");
 
     return { ok: true as const };
   });

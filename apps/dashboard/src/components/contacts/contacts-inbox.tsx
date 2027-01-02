@@ -7,6 +7,7 @@ import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
 
 import { markContactRequestReadAction } from "@/actions/contacts/markContactRequestRead";
+import { InboxSections } from "@/components/contact-test/contact-test-list";
 import { ContactRequestCard } from "@/components/contacts/contact-request-card";
 import { ContactRequestDialog } from "@/components/contacts/contact-request-dialog";
 import { ContactRequestFilter } from "@/components/contacts/contact-request-filter";
@@ -138,10 +139,14 @@ export function ContactsInbox({ requests }: ContactsInboxProps) {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col gap-8">
       <div className="flex flex-col gap-6">
-        <PageHeader
-          title="Inbox"
-          description="Messages submitted from the public contact form."
-        />
+        <div className="flex flex-col gap-4">
+          <PageHeader title="Inbox" />
+          <InboxSections active="earlier" earlier={requests.length} />
+          <p className="bg-muted/45 text-muted-foreground rounded-lg px-4 py-3 text-sm">
+            Messages sent with the previous contact form, before conversations.
+            They&apos;re kept here to read; answer them by email or phone.
+          </p>
+        </div>
         <ContactRequestFilter
           value={filter}
           counts={counts}

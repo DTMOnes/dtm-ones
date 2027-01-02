@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import ContactView from "./contact-view";
+import ContactTestView from "@/components/ContactTest/contact-test-view";
 
 export const metadata: Metadata = {
   title: "Contact | DTMones",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactView />;
+  return <ContactTestView />;
 }

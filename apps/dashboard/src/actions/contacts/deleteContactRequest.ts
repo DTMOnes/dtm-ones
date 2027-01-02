@@ -13,7 +13,7 @@ export const deleteContactRequestAction = staffActionClient
   .action(async ({ parsedInput }) => {
     await deleteContactRequest(db, parsedInput.id);
 
-    revalidatePath("/contacts");
+    revalidatePath("/contacts/earlier");
 
     return { ok: true as const };
   });

@@ -13,7 +13,7 @@ export const closeContactThreadAction = staffActionClient
   .action(async ({ parsedInput }) => {
     await closeContactThread(db, parsedInput.threadId);
 
-    revalidatePath("/contact-test");
+    revalidatePath("/contacts");
 
     return { ok: true as const };
   });

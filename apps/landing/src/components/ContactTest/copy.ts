@@ -1,4 +1,4 @@
-/** Hand-written page texts for /contact-test-2 (the EN/ES button switches them). */
+/** Hand-written page texts for /contact (the EN/ES button switches them). */
 export const COPY = {
   en: {
     kicker: "Get in touch",

@@ -1,5 +1,5 @@
 /*
- * Contact Test emails, sent with Resend's HTTP API (no SDK). Callers save to the
+ * Contact emails, sent with Resend's HTTP API (no SDK). Callers save to the
  * database first and email second: a failed email never loses a message.
  */
 
@@ -156,7 +156,7 @@ export function staffReplyEmail(params: {
   };
 }
 
-/** Sent when the /contact-test-2 form is sent, in the language the person picked. */
+/** Sent when the /contact form is sent, in the language the person picked. */
 export function autoReplyEmail(params: {
   to: string;
   firstName: string;
@@ -207,7 +207,7 @@ export function staffNoticeEmail(params: {
   bodies: string[];
   threadId: string;
 }): Email {
-  const url = `${DASHBOARD_URL}/contact-test/${params.threadId}`;
+  const url = `${DASHBOARD_URL}/contacts/${params.threadId}`;
   const quotes = params.bodies.map(
     (body) =>
       `<span style="display:block;border-left:3px solid #e10a1e;padding:4px 0 4px 12px;color:#0a1530">${escapeHtml(body).replaceAll("\n", "<br>")}</span>`,
@@ -216,18 +216,18 @@ export function staffNoticeEmail(params: {
   return {
     to: params.to,
     subject: several
-      ? `${params.bodies.length} new replies from ${params.name} (Contact Test)`
-      : `New reply from ${params.name} (Contact Test)`,
+      ? `${params.bodies.length} new replies from ${params.name}`
+      : `New reply from ${params.name}`,
     html: layout({
-      kicker: "Contact Test",
+      kicker: "Inbox",
       title: ["New reply", "from the web"],
       paragraphs: [
-        `<strong style="color:#0a1530">${escapeHtml(params.name)}</strong> answered in Contact Test:`,
+        `<strong style="color:#0a1530">${escapeHtml(params.name)}</strong> answered on their private page:`,
         ...quotes,
         "Reply from the dashboard so they get an email with their private link.",
       ],
       button: { label: "Open in dashboard", url },
     }),
-    text: `${params.name} answered in Contact Test:\n\n${params.bodies.join("\n\n")}\n\nOpen in dashboard: ${url}`,
+    text: `${params.name} answered on their private page:\n\n${params.bodies.join("\n\n")}\n\nOpen in dashboard: ${url}`,
   };
 }

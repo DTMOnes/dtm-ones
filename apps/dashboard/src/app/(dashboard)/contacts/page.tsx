@@ -1,32 +1,55 @@
-import { Suspense } from "react";
-import { desc } from "drizzle-orm";
+import {
+  ContactTestFilter,
+  ContactTestIntro,
+  ContactTestList,
+} from "@/components/contact-test/contact-test-list";
+import { AutoRefresh } from "@/components/contact-test/auto-refresh";
+import { PageShell } from "@/components/page/page-frame";
 import { schema } from "@dtm/database";
 
-import { ContactsInbox } from "@/components/contacts/contacts-inbox";
-import { PageShell } from "@/components/page/page-frame";
 import { db } from "@/lib/db";
+import {
+  CONTACT_THREAD_FILTERS,
+  contactThreadState,
+  matchesContactThreadFilter,
+  type ContactThreadFilter,
+} from "@/utils/contact-thread-labels";
+import { listContactThreads } from "@/utils/contact-threads";
 
-export default async function Page() {
-  const requests = await db.query.contactRequests.findMany({
-    columns: {
-      id: true,
-      reason: true,
-      firstName: true,
-      lastName: true,
-      email: true,
-      phone: true,
-      message: true,
-      status: true,
-      createdAt: true,
-    },
-    orderBy: [desc(schema.contactRequests.createdAt)],
-  });
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status } = await searchParams;
+  const filter = CONTACT_THREAD_FILTERS.find((f) => f.value === status)?.value;
+  const [threads, earlier] = await Promise.all([
+    listContactThreads(db),
+    db.$count(schema.contactRequests),
+  ]);
+  const states = threads.map(contactThreadState);
+
+  const counts = { all: threads.length } as Record<
+    ContactThreadFilter | "all",
+    number
+  >;
+  for (const f of CONTACT_THREAD_FILTERS) {
+    counts[f.value] = states.filter((s) =>
+      matchesContactThreadFilter(s, f.value),
+    ).length;
+  }
 
   return (
     <PageShell>
-      <Suspense>
-        <ContactsInbox requests={requests} />
-      </Suspense>
+      <AutoRefresh />
+      <ContactTestIntro earlier={earlier} />
+      <ContactTestFilter counts={counts} active={filter} />
+      <ContactTestList
+        threads={threads.filter((_, i) =>
+          matchesContactThreadFilter(states[i], filter),
+        )}
+        filtered={Boolean(filter)}
+      />
     </PageShell>
   );
 }

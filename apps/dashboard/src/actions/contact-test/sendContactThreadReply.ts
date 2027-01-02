@@ -40,7 +40,7 @@ export const sendContactThreadReplyAction = staffActionClient
       });
     });
 
-    revalidatePath("/contact-test");
+    revalidatePath("/contacts");
 
     return { ok: true as const };
   });

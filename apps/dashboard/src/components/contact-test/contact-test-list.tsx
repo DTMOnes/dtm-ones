@@ -38,18 +38,58 @@ import {
   type ContactThreadState,
 } from "@/utils/contact-thread-labels";
 
-export function ContactTestIntro() {
+/** Conversations / Earlier messages: the two parts of the Inbox. */
+export function InboxSections({
+  active,
+  earlier,
+}: {
+  active: "conversations" | "earlier";
+  earlier: number;
+}) {
+  const sections = [
+    { value: "conversations", label: "Conversations", href: "/contacts" },
+    {
+      value: "earlier",
+      label: `Earlier messages (${earlier})`,
+      href: "/contacts/earlier",
+    },
+  ] as const;
+  return (
+    <nav aria-label="Inbox sections" className="flex gap-6 border-b">
+      {sections.map((section) => {
+        const current = section.value === active;
+        return (
+          <Link
+            key={section.value}
+            href={section.href}
+            aria-current={current ? "page" : undefined}
+            className={cn(
+              "-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors",
+              current
+                ? "border-primary text-foreground"
+                : "text-muted-foreground hover:text-foreground border-transparent",
+            )}
+          >
+            {section.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function ContactTestIntro({ earlier }: { earlier: number }) {
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Contact Test" status="In testing" />
+      <PageHeader title="Inbox" />
+      <InboxSections active="conversations" earlier={earlier} />
       <div className="bg-muted/45 text-muted-foreground flex flex-col gap-2 rounded-lg px-4 py-3 text-sm">
         <p>
-          Messages sent from the hidden page{" "}
+          Messages sent from{" "}
           <span className="text-foreground font-medium">
-            dtmones.com/contact-test-2
+            dtmones.com/contact
           </span>
-          . It isn&apos;t linked anywhere on the public site, so only people
-          with the direct link can open it.
+          .
         </p>
         <p>
           Write your reply by hand and press Send reply. The person gets an
@@ -107,9 +147,7 @@ export function ContactTestFilter({
           <Link
             key={filter.label}
             href={
-              filter.value
-                ? `/contact-test?status=${filter.value}`
-                : "/contact-test"
+              filter.value ? `/contacts?status=${filter.value}` : "/contacts"
             }
             aria-current={current ? "true" : undefined}
             className={buttonVariants({
@@ -145,7 +183,7 @@ export function ContactTestList({
       <ListEmpty
         icon={ChatsCircleIcon}
         title="No conversations yet"
-        description="Messages sent from dtmones.com/contact-test-2 will show up here."
+        description="Messages sent from dtmones.com/contact will show up here."
       />
     );
   }
@@ -163,7 +201,7 @@ export function ContactTestList({
             asChild
             className={cn(closed && "opacity-60 hover:opacity-80")}
           >
-            <Link href={`/contact-test/${thread.id}`}>
+            <Link href={`/contacts/${thread.id}`}>
               <ItemMedia variant="icon">
                 {closed ? <LockSimpleIcon /> : <ChatsCircleIcon />}
               </ItemMedia>

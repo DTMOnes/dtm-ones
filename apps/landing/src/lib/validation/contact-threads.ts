@@ -36,7 +36,7 @@ const MESSAGES = {
   },
 } as const;
 
-/** The /contact-test-2 form; its errors follow the page language. */
+/** The /contact form; its errors follow the page language. */
 export function contactThreadSchema(lang: "en" | "es" = "en") {
   const m = MESSAGES[lang];
   return z.object({
