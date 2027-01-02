@@ -24,8 +24,9 @@ import type { ContactRequest } from "@/types/contact-request";
 import {
   contactRequestName,
   contactRequestReasonLabel,
-  formatContactRequestDate,
 } from "@/utils/contact-request-labels";
+
+import { LocalDate } from "./local-date";
 
 type ContactRequestDialogProps = {
   request: ContactRequest | null;
@@ -155,7 +156,11 @@ export function ContactRequestDialog({
                   <DialogTitle className="min-w-0 flex-1 truncate">
                     {name}
                   </DialogTitle>
-                  <CopyValueButton label="Name" value={name} disabled={isBusy} />
+                  <CopyValueButton
+                    label="Name"
+                    value={name}
+                    disabled={isBusy}
+                  />
                 </div>
               </ContactRequestField>
             ) : null}
@@ -195,7 +200,10 @@ export function ContactRequestDialog({
           </div>
         </DialogHeader>
 
-        <ContactRequestField label="Message" className="min-h-0 overflow-hidden">
+        <ContactRequestField
+          label="Message"
+          className="min-h-0 overflow-hidden"
+        >
           <div
             tabIndex={0}
             aria-label="Message"
@@ -208,7 +216,7 @@ export function ContactRequestDialog({
         <DialogFooter className="-mx-5 -mb-5 flex-col p-5 sm:justify-between">
           <ContactRequestField label="Received">
             <p className="text-sm">
-              {formatContactRequestDate(request.createdAt)}
+              <LocalDate value={request.createdAt} />
             </p>
           </ContactRequestField>
           <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
