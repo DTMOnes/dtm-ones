@@ -32,13 +32,15 @@ export default function Page() {
         do not set those cookies ourselves.
       </p>
 
-      <h2>ContactRequests</h2>
+      <h2>Contact form</h2>
       <p>If you use the contact form, we collect:</p>
       <ul>
         <li>Inquiry reason (seeking representation or looking for a player)</li>
+        <li>First and last name</li>
         <li>Email address</li>
         <li>Phone number</li>
-        <li>Message</li>
+        <li>The language you write in</li>
+        <li>Every message you and DTMones send in your conversation</li>
       </ul>
       <p>
         Staff use that information to respond to your inquiry. We do not sell it
@@ -46,11 +48,6 @@ export default function Page() {
       </p>
 
       <h2>Private conversations</h2>
-      <p>
-        If you write to us from the conversation form, we also collect your
-        first and last name, the language you write in, and every message you
-        and DTMones send in that conversation.
-      </p>
       <ul>
         <li>
           You get a private link to your conversation, on the page and by email.
@@ -68,8 +65,8 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        To have your conversation deleted, ask us through the{" "}
-        <Link href="/contact">contact form</Link>.
+        To have your conversation deleted, ask us in the conversation itself or
+        through the <Link href="/contact">contact form</Link>.
       </p>
 
       <h2>Browsing</h2>
