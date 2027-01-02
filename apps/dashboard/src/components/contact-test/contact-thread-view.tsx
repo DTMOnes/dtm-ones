@@ -304,7 +304,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
   ) : null;
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-8">
+    <div className="flex w-full max-w-3xl flex-col gap-8 wrap-anywhere">
       {/* Stays at the top while scrolling the chat. */}
       <header className="bg-background sticky top-0 z-20 -mx-6 -mt-6 flex flex-col gap-2 border-b px-6 pt-4 pb-3 md:-mx-10 md:-mt-10 md:px-10 md:pt-6">
         <Button
@@ -490,7 +490,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
                   {staff ? "DTMones" : thread.firstName} ·{" "}
                   <LocalTime value={message.createdAt} />
                 </p>
-                <p className="text-sm break-words whitespace-pre-wrap">
+                <p className="text-sm whitespace-pre-wrap">
                   <MessageText text={message.body} />
                 </p>
                 {staff && message.emailSent === false ? (
