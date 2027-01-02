@@ -18,8 +18,9 @@ import {
   contactRequestName,
   contactRequestReasonLabel,
   contactRequestStatusLabel,
-  formatContactRequestDate,
 } from "@/utils/contact-request-labels";
+
+import { LocalDate } from "./local-date";
 
 type ContactRequestCardProps = {
   request: ContactRequest;
@@ -66,7 +67,7 @@ export function ContactRequestCard({
         </ItemTitle>
         <ItemDescription>
           {name ? `${request.email} · ` : null}
-          {formatContactRequestDate(request.createdAt)}
+          <LocalDate value={request.createdAt} />
           {request.message
             ? ` - ${contactRequestMessagePreview(request.message)}`
             : null}

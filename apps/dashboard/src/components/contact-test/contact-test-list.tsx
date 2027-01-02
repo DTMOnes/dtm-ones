@@ -28,8 +28,8 @@ import type { ContactThreadRow } from "@/types/contact-thread";
 import {
   contactRequestMessagePreview,
   contactRequestReasonLabel,
-  formatContactRequestDate,
 } from "@/utils/contact-request-labels";
+import { LocalDate } from "@/components/contacts/local-date";
 import {
   CONTACT_THREAD_FILTERS,
   contactThreadState,
@@ -215,9 +215,7 @@ export function ContactTestList({
                 </ItemTitle>
                 <ItemDescription>
                   {thread.email} ·{" "}
-                  {formatContactRequestDate(
-                    last?.createdAt ?? thread.createdAt,
-                  )}
+                  <LocalDate value={last?.createdAt ?? thread.createdAt} />
                   {last
                     ? ` - ${last.author === "staff" ? "You: " : ""}${contactRequestMessagePreview(last.body)}`
                     : null}
