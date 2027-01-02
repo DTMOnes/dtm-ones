@@ -26,12 +26,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // The hidden test page of the contact form became /contact.
-  async redirects() {
-    return [
-      { source: "/contact-test-2", destination: "/contact", permanent: true },
-    ];
-  },
 };
 
 export default nextConfig;
