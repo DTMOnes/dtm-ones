@@ -5,6 +5,7 @@ import {
 } from "@/components/contact-test/contact-test-list";
 import { AutoRefresh } from "@/components/contact-test/auto-refresh";
 import { PageShell } from "@/components/page/page-frame";
+import { eq } from "drizzle-orm";
 import { schema } from "@dtm/database";
 
 import { db } from "@/lib/db";
@@ -25,7 +26,8 @@ export default async function Page({
   const filter = CONTACT_THREAD_FILTERS.find((f) => f.value === status)?.value;
   const [threads, earlier] = await Promise.all([
     listContactThreads(db),
-    db.$count(schema.contactRequests),
+    // Earlier messages shows a number only while some are unread.
+    db.$count(schema.contactRequests, eq(schema.contactRequests.status, "new")),
   ]);
   const states = threads.map(contactThreadState);
 

@@ -141,7 +141,7 @@ export function ContactsInbox({ requests }: ContactsInboxProps) {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
           <PageHeader title="Inbox" />
-          <InboxSections active="earlier" earlier={requests.length} />
+          <InboxSections active="earlier" earlier={counts.new} />
           <p className="bg-muted/45 text-muted-foreground rounded-lg px-4 py-3 text-sm">
             Messages sent with the previous contact form, before conversations.
             They&apos;re kept here to read; answer them by email or phone.

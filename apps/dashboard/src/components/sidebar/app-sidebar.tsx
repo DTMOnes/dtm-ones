@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import {
-  EnvelopeSimpleIcon,
+  ChatsCircleIcon,
   FlagIcon,
   FolderIcon,
   GearSixIcon,
@@ -27,7 +27,7 @@ const inboxItems: MenuItem[] = [
   {
     title: "Inbox",
     url: "/contacts",
-    icon: EnvelopeSimpleIcon,
+    icon: ChatsCircleIcon,
   },
 ];
 

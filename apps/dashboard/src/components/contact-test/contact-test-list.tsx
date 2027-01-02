@@ -50,7 +50,7 @@ export function InboxSections({
     { value: "conversations", label: "Conversations", href: "/contacts" },
     {
       value: "earlier",
-      label: `Earlier messages (${earlier})`,
+      label: earlier > 0 ? `Earlier messages (${earlier})` : "Earlier messages",
       href: "/contacts/earlier",
     },
   ] as const;
