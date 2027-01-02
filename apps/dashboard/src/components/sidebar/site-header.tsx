@@ -20,12 +20,8 @@ const routeLabels: Array<{
   parentHref?: string;
   childLabel?: string;
 }> = [
-  { prefix: "/contacts", label: "Inbox" },
-  {
-    prefix: "/contact-test",
-    label: "Contact Test",
-    childLabel: "Conversation",
-  },
+  { prefix: "/contacts/earlier", label: "Earlier messages" },
+  { prefix: "/contacts", label: "Inbox", childLabel: "Conversation" },
   { prefix: "/clients", label: "Clients" },
   { prefix: "/legends", label: "Legends" },
   { prefix: "/national-teams", label: "National teams" },

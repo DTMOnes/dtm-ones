@@ -4,12 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function Loading() {
   return (
     <PageShell>
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-4 w-72" />
-        </div>
-        <Skeleton className="h-8 w-80" />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-20 w-full" />
       </div>
 
       <ListRowSkeleton />

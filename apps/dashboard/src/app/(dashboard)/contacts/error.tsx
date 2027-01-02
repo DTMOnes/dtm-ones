@@ -1,6 +1,6 @@
 "use client";
 
-import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { ChatsCircleIcon } from "@phosphor-icons/react";
 
 import { PageErrorState } from "@/components/page/page-error-state";
 
@@ -13,10 +13,10 @@ export default function Error({
   return (
     <PageErrorState
       title="Inbox"
-      description="Messages submitted from the public contact form."
-      icon={EnvelopeSimpleIcon}
+      description="Conversations from dtmones.com/contact."
+      icon={ChatsCircleIcon}
       errorTitle="Could not load the inbox"
-      errorDescription="Something went wrong while loading contact requests. Try again in a moment."
+      errorDescription="The database did not answer. If migration 0020 hasn't run on this database yet, the tables don't exist. Otherwise try again in a moment."
       reset={reset}
     />
   );

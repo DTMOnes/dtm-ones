@@ -280,7 +280,7 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
   const remove = useAction(deleteContactThreadAction, {
     onSuccess: () => {
       toast.success("Conversation deleted.");
-      router.replace("/contact-test");
+      router.replace("/contacts");
     },
     onError: showError,
   });
@@ -313,9 +313,9 @@ export function ContactThreadView({ thread }: { thread: ContactThread }) {
           size="sm"
           className="text-muted-foreground -ml-2 w-fit"
         >
-          <Link href="/contact-test">
+          <Link href="/contacts">
             <ArrowLeftIcon />
-            Contact Test
+            Inbox
           </Link>
         </Button>
         <div className="flex items-center justify-between gap-3">

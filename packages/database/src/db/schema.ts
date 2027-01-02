@@ -439,9 +439,9 @@ export const contactRequests = pgTable("contact_requests", {
 });
 
 /*
- * Contact Test (migrations/0020_contact_threads.sql): a conversation started from the
- * hidden /contact-test-2 form. Apart from contact_requests on purpose: the live /contact
- * flow stays untouched. The landing role has no table grant here, only EXECUTE on the
+ * Contact conversations (migrations/0020_contact_threads.sql): started from the /contact
+ * form. contact_requests keeps the messages sent with the previous form, read-only in the
+ * dashboard as Earlier messages. The landing role has no table grant here, only EXECUTE on the
  * contact_thread_* functions, which find a thread by the hash of its private link.
  */
 export const contactThreadLanguage = pgEnum("contact_thread_language", [

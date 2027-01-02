@@ -18,7 +18,7 @@ export const resendContactThreadEmailAction = staffActionClient
       contactLinkKey: env.CONTACT_LINK_KEY,
     });
 
-    revalidatePath("/contact-test");
+    revalidatePath("/contacts");
 
     if (!email.sent) {
       throw new AppError(

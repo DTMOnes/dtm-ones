@@ -10,7 +10,7 @@ import ContactTestForm from "./contact-test-form";
 import { COPY, type Lang } from "./copy";
 import extra from "./styles.module.scss";
 
-/** /contact-test-2: the /contact layout plus the EN/ES button and how the reply works. */
+/** /contact: the contact layout plus the EN/ES button and how the reply works. */
 export default function ContactTestView() {
   const [lang, setLang] = useState<Lang>("en");
   const t = COPY[lang];

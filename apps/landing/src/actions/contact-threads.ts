@@ -32,7 +32,7 @@ import {
 } from "@/lib/validation/contact-threads";
 import { AppError } from "@/utils/errors";
 
-/** /contact-test-2: saves the conversation, then emails the private link. */
+/** /contact: saves the conversation, then emails the private link. */
 export const createContactThreadAction = actionClient
   .metadata({ actionName: "createContactThread" })
   .inputSchema(contactThreadSchema())
@@ -40,7 +40,7 @@ export const createContactThreadAction = actionClient
     if (!env.CONTACT_LINK_KEY) {
       throw new AppError(
         "NOT_CONFIGURED",
-        "This form can't send messages right now. Please use dtmones.com/contact instead.",
+        "This form can't send messages right now. Please email us at contact.dtmones@gmail.com.",
       );
     }
     const token = createContactToken();

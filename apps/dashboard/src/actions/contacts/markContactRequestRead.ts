@@ -13,7 +13,7 @@ export const markContactRequestReadAction = staffActionClient
   .action(async ({ parsedInput }) => {
     const contactRequest = await markContactRequestRead(db, parsedInput.id);
 
-    revalidatePath("/contacts");
+    revalidatePath("/contacts/earlier");
 
     return { ok: true as const, contactRequest };
   });
