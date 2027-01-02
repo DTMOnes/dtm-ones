@@ -19,11 +19,11 @@ export default function ContactTestView() {
     <main className={styles.container} lang={lang}>
       <div className={styles.media}>
         <Image
-          className={styles.photo}
-          src="/assets/images/contact-dunk.jpg"
+          className={`${styles.photo} ${extra.photo}`}
+          src="/assets/images/contact-dunk-full.jpg"
           alt="A player dunking during a game"
           fill
-          sizes="(width < 1000px) 100vw, 42vw"
+          sizes="(width < 1000px) 100vw, 1200px"
           priority
         />
         <div className={styles.tint} aria-hidden />
